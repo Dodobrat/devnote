@@ -50,23 +50,25 @@ export function SaveNoteButton({
   return (
     <>
       <Tooltip>
-        <Tooltip.Trigger asChild>
-          <Button
-            size="icon"
-            variant="ghost"
-            className="relative shrink-0"
-            disabled={!codeMirrorInstance}
-            onClick={() => saveNote(codeMirrorInstance)}
-          >
-            <SaveIcon aria-hidden />
-            <span
-              className={cn(
-                "bg-primary pointer-events-none absolute top-1 left-6 inline-block size-3 rounded-full transition-transform",
-                isDirty ? "scale-100" : "scale-0",
-              )}
+        <Tooltip.Trigger
+          render={
+            <Button
+              size="icon"
+              variant="ghost"
+              className="relative shrink-0"
+              disabled={!codeMirrorInstance}
+              onClick={() => saveNote(codeMirrorInstance)}
             />
-            <span className="sr-only">Save note</span>
-          </Button>
+          }
+        >
+          <SaveIcon aria-hidden />
+          <span
+            className={cn(
+              "bg-primary pointer-events-none absolute top-1 left-6 inline-block size-3 rounded-full transition-transform",
+              isDirty ? "scale-100" : "scale-0",
+            )}
+          />
+          <span className="sr-only">Save note</span>
         </Tooltip.Trigger>
         <Tooltip.Content>
           <p>Save note</p>

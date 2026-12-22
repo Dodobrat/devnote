@@ -55,10 +55,8 @@ export function ResponsiveConfirmation({
 
         <Drawer.Footer className="pt-2">
           <Button onClick={onContinue}>{labels.continue}</Button>
-          <Drawer.Close asChild>
-            <Button variant="ghost" onClick={onCancel}>
-              {labels.cancel}
-            </Button>
+          <Drawer.Close render={<Button variant="ghost" onClick={onCancel} />}>
+            {labels.cancel}
           </Drawer.Close>
         </Drawer.Footer>
       </Drawer.Content>
@@ -111,8 +109,8 @@ export function ResponsiveDialog({
         {children}
 
         <Drawer.Footer className="pt-2">
-          <Drawer.Close asChild>
-            <Button variant="ghost">{labels.cancel}</Button>
+          <Drawer.Close render={<Button variant="ghost" />}>
+            {labels.cancel}
           </Drawer.Close>
         </Drawer.Footer>
       </Drawer.Content>

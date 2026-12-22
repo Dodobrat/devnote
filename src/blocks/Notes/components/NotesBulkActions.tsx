@@ -34,13 +34,15 @@ export function NotesBulkActions() {
     <>
       <DropdownMenu>
         <Tooltip>
-          <Tooltip.Trigger asChild>
-            <DropdownMenu.Trigger asChild>
-              <Button size="icon" variant="outline">
-                <EllipsisVerticalIcon />
-                <span className="sr-only">Notes actions</span>
-              </Button>
-            </DropdownMenu.Trigger>
+          <Tooltip.Trigger
+            render={
+              <DropdownMenu.Trigger
+                render={<Button size="icon" variant="outline" />}
+              />
+            }
+          >
+            <EllipsisVerticalIcon />
+            <span className="sr-only">Notes actions</span>
           </Tooltip.Trigger>
           <Tooltip.Content>
             <p>Notes actions</p>

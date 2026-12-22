@@ -1,4 +1,3 @@
-import { useCallback } from "react";
 import {
   type InfiniteData,
   infiniteQueryOptions,
@@ -299,64 +298,53 @@ export function useSaveNote(note?: NoteSchemaType) {
 
   const [, setPrevNote] = useEditorNotePrevStateAtom();
 
-  return useCallback(
-    (editor: EditorView | undefined) => {
-      if (!editor) return;
-      const cursorPosition = getCurrentCursorPosition(editor);
+  return (editor: EditorView | undefined) => {
+    if (!editor) return;
+    const cursorPosition = getCurrentCursorPosition(editor);
 
-      if (note?.id) {
-        return update(
-          { id: note.id, note: editor.state.doc.toString() },
-          {
-            onSuccess: (_, variables) => {
-              setPrevNote(variables.note || "");
-
-              if (note.isPinned) {
-                queryClient.setQueryData(
-                  notesQueryKeys.pinnedList(),
-                  updateNoteListCache(variables),
-                );
-              } else {
-                queryClient.setQueryData(
-                  notesQueryKeys.unpinnedList(),
-                  updateNoteListCache(variables),
-                );
-              }
-            },
-          },
-        );
-      }
-
-      return create(
-        { note: editor.state.doc.toString() },
+    if (note?.id) {
+      return update(
+        { id: note.id, note: editor.state.doc.toString() },
         {
-          onSuccess: (res) => {
-            toast.success(`${res.title} was created`);
+          onSuccess: (_, variables) => {
+            setPrevNote(variables.note || "");
 
-            queryClient.refetchQueries({
-              queryKey: notesQueryKeys.list(),
-            });
-
-            navigate({
-              to: "/note/$noteId",
-              params: { noteId: res.id },
-              state: { cursorPosition },
-              ignoreBlocker: true,
-            });
+            if (note.isPinned) {
+              queryClient.setQueryData(
+                notesQueryKeys.pinnedList(),
+                updateNoteListCache(variables),
+              );
+            } else {
+              queryClient.setQueryData(
+                notesQueryKeys.unpinnedList(),
+                updateNoteListCache(variables),
+              );
+            }
           },
         },
       );
-    },
-    [
-      note?.id,
-      note?.isPinned,
-      create,
-      update,
-      setPrevNote,
-      queryClient,
-      navigate,
-    ],
-  );
+    }
+
+    return create(
+      { note: editor.state.doc.toString() },
+      {
+        onSuccess: (res) => {
+          toast.success(`${res.title} was created`);
+
+          queryClient.refetchQueries({
+            queryKey: notesQueryKeys.list(),
+          });
+
+          navigate({
+            to: "/note/$noteId",
+            params: { noteId: res.id },
+            state: { cursorPosition },
+            ignoreBlocker: true,
+          });
+        },
+      },
+    );
+  };
 }
 
 function updateNoteListCache(

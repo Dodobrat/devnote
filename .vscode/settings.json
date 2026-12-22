@@ -8,5 +8,5 @@
   "files.readonlyInclude": {
     "**/routeTree.gen.ts": true
   },
-  "cSpell.words": ["devnote", "vaul"]
+  "cSpell.words": ["devnote"]
 }

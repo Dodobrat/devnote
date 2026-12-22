@@ -20,7 +20,9 @@ function fallbackRender({ error }: FallbackProps) {
   console.log("FALLBACK ERROR", error);
   // TODO: log error
 
-  const errorMessage = knownErrors[error?.message] || "Something went boom";
+  const errorMessage =
+    (error instanceof Error && knownErrors[error.message]) ||
+    "Something went boom";
 
   return (
     <div role="alert" className="grid gap-4">
@@ -165,14 +167,12 @@ function Code(props: React.ComponentProps<"code">) {
     }
   }, [props.className, props.children, isHljsLoaded]);
 
-  const isParentPre = ref.current?.parentElement?.tagName === "PRE";
-
   return (
     <code
       {...props}
       className={cn(
         props.className,
-        isParentPre && "block! overflow-x-auto! p-4!",
+        "[pre>&]:block! [pre>&]:overflow-x-auto! [pre>&]:p-4!",
       )}
       ref={ref}
     />

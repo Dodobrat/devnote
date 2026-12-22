@@ -28,7 +28,8 @@ function CommandDialog({
   className,
   showCloseButton = true,
   ...props
-}: React.ComponentProps<typeof Dialog> & {
+}: Omit<React.ComponentProps<typeof Dialog>, "children"> & {
+  children: React.ReactNode;
   title?: string;
   description?: string;
   shouldFilter?: React.ComponentProps<typeof Command>["shouldFilter"];
@@ -37,17 +38,17 @@ function CommandDialog({
 }) {
   return (
     <Dialog {...props}>
-      <Dialog.Header className="sr-only">
-        <Dialog.Title>{title}</Dialog.Title>
-        <Dialog.Description>{description}</Dialog.Description>
-      </Dialog.Header>
       <Dialog.Content
         className={cn(
-          "md:top-safe-offset-[20vh] top-safe-offset-4 translate-y-0 overflow-hidden p-0",
+          "top-[calc(1rem+env(safe-area-inset-top))] translate-y-0 overflow-hidden p-0 md:top-[calc(20vh+env(safe-area-inset-top))]",
           className,
         )}
         showCloseButton={showCloseButton}
       >
+        <Dialog.Header className="sr-only">
+          <Dialog.Title>{title}</Dialog.Title>
+          <Dialog.Description>{description}</Dialog.Description>
+        </Dialog.Header>
         <CommandPrimitive
           shouldFilter={shouldFilter}
           className="[&_[cmdk-group-heading]]:text-muted-foreground **:data-[slot=command-input-wrapper]:h-12 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group]]:px-2 [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-input-wrapper]_svg]:size-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3 [&_[cmdk-item]_svg]:size-5"

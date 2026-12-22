@@ -30,9 +30,7 @@ function PageHeader({ title }: { title?: string }) {
   return (
     <header className="bg-background top-safe-offset-0 sticky-header-mask sticky z-40 mx-4 flex h-16 shrink-0 items-center gap-2">
       <Tooltip>
-        <Tooltip.Trigger asChild>
-          <Sidebar.Trigger variant="outline" />
-        </Tooltip.Trigger>
+        <Tooltip.Trigger render={<Sidebar.Trigger variant="outline" />} />
         <Tooltip.Content>
           <p>Toggle sidebar</p>
         </Tooltip.Content>
@@ -70,9 +68,7 @@ function PageEditorHeader({
   return (
     <header className="bg-background top-safe-offset-0 sticky-header-mask sticky z-40 mx-4 flex h-16 shrink-0 items-center gap-2">
       <Tooltip>
-        <Tooltip.Trigger asChild>
-          <Sidebar.Trigger variant="outline" />
-        </Tooltip.Trigger>
+        <Tooltip.Trigger render={<Sidebar.Trigger variant="outline" />} />
         <Tooltip.Content>
           <p>Toggle sidebar</p>
         </Tooltip.Content>

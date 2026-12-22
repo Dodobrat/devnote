@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   closestCenter,
   DndContext,
@@ -20,7 +20,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Link, useRouterState } from "@tanstack/react-router";
+import { useRouterState } from "@tanstack/react-router";
 import {
   GripVerticalIcon,
   HandIcon,
@@ -31,6 +31,7 @@ import {
 import { TagList } from "~/components/TagList";
 import {
   Button,
+  ButtonLink,
   Separator,
   Sidebar,
   Tooltip,
@@ -60,14 +61,17 @@ export function NotesList({
   disableReorder?: boolean;
 }) {
   const [items, setItems] = useState(notes);
+  const [prevNotes, setPrevNotes] = useState(notes);
   const [activeNote, setActiveNote] = useState<NoteSchemaType | null>(null);
 
   const reorderPinnedMutation = useReorderPinnedNotes();
   const reorderUnpinnedMutation = useReorderUnpinnedNotes();
 
-  useEffect(() => {
+  // The local order is only ahead of the query while a reorder is being saved
+  if (notes !== prevNotes) {
+    setPrevNotes(notes);
     setItems(notes);
-  }, [notes]);
+  }
 
   const sensors = useSensors(useSensor(PointerSensor));
 
@@ -221,53 +225,51 @@ function NoteItem({
         )}
         {...rest}
       >
-        <Button
-          asChild
+        <ButtonLink
           variant="ghost"
           className="flex h-auto flex-col items-start gap-0 overflow-hidden rounded-lg p-1 whitespace-normal"
+          to="/note/$noteId"
+          params={{ noteId: note.id }}
+          title={note.title}
         >
-          <Link
-            to="/note/$noteId"
-            params={{ noteId: note.id }}
-            title={note.title}
-          >
-            <div className="flex w-full items-center gap-1 pr-10">
-              {bulkDeleteMode && <MarkNoteForDeletion note={note} />}
-              {exportMode && <MarkNoteForExport note={note} />}
+          <div className="flex w-full items-center gap-1 pr-10">
+            {bulkDeleteMode && <MarkNoteForDeletion note={note} />}
+            {exportMode && <MarkNoteForExport note={note} />}
 
-              {!isInNotesActionMode && (
-                <Tooltip>
-                  <Tooltip.Trigger asChild>
+            {!isInNotesActionMode && (
+              <Tooltip>
+                <Tooltip.Trigger
+                  render={
                     <Button
                       size="icon"
                       variant={isDisabledReorder ? "secondary" : "ghost"}
                       className="cursor-grab"
                       {...listeners}
                       disabled={isDisabledReorder}
-                    >
-                      <GripVerticalIcon />
-                      <span className="sr-only">Reorder</span>
-                    </Button>
-                  </Tooltip.Trigger>
-                  <Tooltip.Content>
-                    <p>Reorder</p>
-                  </Tooltip.Content>
-                </Tooltip>
-              )}
-
-              <p className="grow truncate font-semibold">{note.title}</p>
-            </div>
-
-            {Boolean(note.tags.length) && (
-              <div className="w-full overflow-hidden opacity-50 group-hover/menu-item:opacity-100 pointer-coarse:opacity-100">
-                <TagList
-                  tags={note.tags}
-                  className="flex-nowrap overflow-auto overscroll-contain p-2"
-                />
-              </div>
+                    />
+                  }
+                >
+                  <GripVerticalIcon />
+                  <span className="sr-only">Reorder</span>
+                </Tooltip.Trigger>
+                <Tooltip.Content>
+                  <p>Reorder</p>
+                </Tooltip.Content>
+              </Tooltip>
             )}
-          </Link>
-        </Button>
+
+            <p className="grow truncate font-semibold">{note.title}</p>
+          </div>
+
+          {Boolean(note.tags.length) && (
+            <div className="w-full overflow-hidden opacity-50 group-hover/menu-item:opacity-100 pointer-coarse:opacity-100">
+              <TagList
+                tags={note.tags}
+                className="flex-nowrap overflow-auto overscroll-contain p-2"
+              />
+            </div>
+          )}
+        </ButtonLink>
 
         <NoteActions
           note={note}
@@ -295,17 +297,19 @@ function NoteItem({
       {!isInNotesActionMode && (
         <div className="grid grid-cols-[auto_auto_1fr_auto] gap-1">
           <Tooltip>
-            <Tooltip.Trigger asChild>
-              <Button
-                size="icon"
-                variant={isDisabledReorder ? "secondary" : "ghost"}
-                className="cursor-grab"
-                {...listeners}
-                disabled={isDisabledReorder}
-              >
-                <HandIcon />
-                <span className="sr-only">Reorder</span>
-              </Button>
+            <Tooltip.Trigger
+              render={
+                <Button
+                  size="icon"
+                  variant={isDisabledReorder ? "secondary" : "ghost"}
+                  className="cursor-grab"
+                  {...listeners}
+                  disabled={isDisabledReorder}
+                />
+              }
+            >
+              <HandIcon />
+              <span className="sr-only">Reorder</span>
             </Tooltip.Trigger>
             <Tooltip.Content>
               <p>Reorder</p>
@@ -327,33 +331,29 @@ function NoteItem({
 
       <Separator className="col-span-full" />
 
-      <Button
-        asChild
+      <ButtonLink
         variant="ghost"
         className="col-span-full inline-grid h-auto justify-start gap-0 overflow-hidden px-2 whitespace-normal"
+        to="/note/$noteId"
+        params={{ noteId: note.id }}
+        title={note.title}
       >
-        <Link
-          to="/note/$noteId"
-          params={{ noteId: note.id }}
-          title={note.title}
-        >
-          <p className={cn("truncate font-semibold", !isMinimal && "text-lg")}>
-            {note.title}
+        <p className={cn("truncate font-semibold", !isMinimal && "text-lg")}>
+          {note.title}
+        </p>
+        {!isMinimal && (
+          <p className="text-muted-foreground line-clamp-2 break-words">
+            {note.note.slice(0, 100)}
           </p>
-          {!isMinimal && (
-            <p className="text-muted-foreground line-clamp-2 break-words">
-              {note.note.slice(0, 100)}
-            </p>
-          )}
+        )}
 
-          {Boolean(note.tags.length) && (
-            <TagList
-              tags={note.tags}
-              className="pt-2 opacity-50 group-hover/menu-item:opacity-100 pointer-coarse:opacity-100"
-            />
-          )}
-        </Link>
-      </Button>
+        {Boolean(note.tags.length) && (
+          <TagList
+            tags={note.tags}
+            className="pt-2 opacity-50 group-hover/menu-item:opacity-100 pointer-coarse:opacity-100"
+          />
+        )}
+      </ButtonLink>
     </Sidebar.MenuItem>
   );
 }

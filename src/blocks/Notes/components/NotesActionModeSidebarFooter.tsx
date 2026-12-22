@@ -53,15 +53,17 @@ function NoteBulkDeleteMode() {
 
         <div className="flex items-center gap-2">
           <Tooltip>
-            <Tooltip.Trigger asChild>
-              <Button
-                size="icon"
-                variant="ghost"
-                onClick={resetBulkDeleteQueue}
-              >
-                <RotateCcwIcon />
-                <span className="sr-only">Disable bulk delete mode</span>
-              </Button>
+            <Tooltip.Trigger
+              render={
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={resetBulkDeleteQueue}
+                />
+              }
+            >
+              <RotateCcwIcon />
+              <span className="sr-only">Disable bulk delete mode</span>
             </Tooltip.Trigger>
             <Tooltip.Content>
               <p>Disable bulk delete mode</p>
@@ -69,16 +71,18 @@ function NoteBulkDeleteMode() {
           </Tooltip>
 
           <Tooltip>
-            <Tooltip.Trigger asChild>
-              <Button
-                size="icon"
-                variant="destructive"
-                disabled={!queueSize}
-                onClick={() => setBulkDeleteConfirmDialog(true)}
-              >
-                <Trash2Icon />
-                <span className="sr-only">Delete selected notes</span>
-              </Button>
+            <Tooltip.Trigger
+              render={
+                <Button
+                  size="icon"
+                  variant="destructive"
+                  disabled={!queueSize}
+                  onClick={() => setBulkDeleteConfirmDialog(true)}
+                />
+              }
+            >
+              <Trash2Icon />
+              <span className="sr-only">Delete selected notes</span>
             </Tooltip.Trigger>
             <Tooltip.Content>
               <p>Delete selected notes</p>
@@ -132,11 +136,17 @@ function NoteExportMode() {
 
         <div className="flex items-center gap-2">
           <Tooltip>
-            <Tooltip.Trigger asChild>
-              <Button size="icon" variant="ghost" onClick={resetExportQueue}>
-                <RotateCcwIcon />
-                <span className="sr-only">Disable export mode</span>
-              </Button>
+            <Tooltip.Trigger
+              render={
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={resetExportQueue}
+                />
+              }
+            >
+              <RotateCcwIcon />
+              <span className="sr-only">Disable export mode</span>
             </Tooltip.Trigger>
             <Tooltip.Content>
               <p>Disable export mode</p>
@@ -144,15 +154,17 @@ function NoteExportMode() {
           </Tooltip>
 
           <Tooltip>
-            <Tooltip.Trigger asChild>
-              <Button
-                size="icon"
-                disabled={!queueSize}
-                onClick={() => setExportConfirmDialog(true)}
-              >
-                <FileUpIcon />
-                <span className="sr-only">Export selected notes</span>
-              </Button>
+            <Tooltip.Trigger
+              render={
+                <Button
+                  size="icon"
+                  disabled={!queueSize}
+                  onClick={() => setExportConfirmDialog(true)}
+                />
+              }
+            >
+              <FileUpIcon />
+              <span className="sr-only">Export selected notes</span>
             </Tooltip.Trigger>
             <Tooltip.Content>
               <p>Export selected notes</p>

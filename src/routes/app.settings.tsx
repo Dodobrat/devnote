@@ -1,8 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { LaptopMinimalIcon, MoonIcon, PencilIcon, SunIcon } from "lucide-react";
 
 import { Page } from "~/components/Page";
-import { Button, Tabs } from "~/components/ui";
+import { ButtonLink, Tabs } from "~/components/ui";
 import { ThemeMode, type ThemeModeKey, useTheme } from "~/context";
 import {
   useEditorAutosaveAtom,
@@ -68,15 +68,13 @@ function RouteComponent() {
             title="Welcome message"
             description="Edit the message that appears when creating a new note"
           >
-            <Button
-              asChild
+            <ButtonLink
               className="h-auto min-h-10 leading-tight whitespace-normal"
+              to="/note/welcome"
             >
-              <Link to="/note/welcome">
-                <PencilIcon aria-hidden />
-                Edit Welcome Message
-              </Link>
-            </Button>
+              <PencilIcon aria-hidden />
+              Edit Welcome Message
+            </ButtonLink>
           </Page.Section>
         </div>
       </Page>

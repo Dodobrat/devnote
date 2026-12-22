@@ -5,9 +5,9 @@ export const intBoolSchema = z.number().int().min(0).max(1); // 0 or 1
 export const titleSchema = z.string().trim().min(2).max(100);
 
 export const noteSchema = z.object({
-  id: z.string().uuid(),
-  createdAt: z.date({ coerce: true }),
-  updatedAt: z.date({ coerce: true }).nullable(),
+  id: z.uuid(),
+  createdAt: z.coerce.date(),
+  updatedAt: z.coerce.date().nullable(),
   title: titleSchema,
   order: intSchema,
   isPinned: intBoolSchema,
@@ -24,7 +24,7 @@ export const updateNoteSchema = noteSchema
     tags: true,
   })
   .partial()
-  .merge(noteSchema.pick({ id: true }));
+  .extend({ id: noteSchema.shape.id });
 
 export type NoteSchemaType = z.infer<typeof noteSchema>;
 export type UpdateNoteSchemaType = z.infer<typeof updateNoteSchema>;

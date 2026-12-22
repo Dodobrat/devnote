@@ -503,7 +503,7 @@ async function handleDBQuery<TData>(
     return await query();
   } catch (error) {
     if (error instanceof ZodError) {
-      throw new Error(`Validation error: ${error.message}`);
+      throw new Error(`Validation error: ${error.message}`, { cause: error });
     } else {
       throw error;
     }

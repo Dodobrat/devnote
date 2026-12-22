@@ -11,15 +11,17 @@ export function NotePinAction({ note }: { note: NoteSchemaType }) {
   if (note.isPinned) {
     return (
       <Tooltip>
-        <Tooltip.Trigger asChild>
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={() => unpinMutation.mutate(note.id)}
-          >
-            <PinOffIcon />
-            <span className="sr-only">Unpin</span>
-          </Button>
+        <Tooltip.Trigger
+          render={
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={() => unpinMutation.mutate(note.id)}
+            />
+          }
+        >
+          <PinOffIcon />
+          <span className="sr-only">Unpin</span>
         </Tooltip.Trigger>
         <Tooltip.Content>
           <p>Unpin</p>
@@ -30,15 +32,17 @@ export function NotePinAction({ note }: { note: NoteSchemaType }) {
 
   return (
     <Tooltip>
-      <Tooltip.Trigger asChild>
-        <Button
-          size="icon"
-          variant="ghost"
-          onClick={() => pinMutation.mutate(note.id)}
-        >
-          <PinIcon />
-          <span className="sr-only">Pin</span>
-        </Button>
+      <Tooltip.Trigger
+        render={
+          <Button
+            size="icon"
+            variant="ghost"
+            onClick={() => pinMutation.mutate(note.id)}
+          />
+        }
+      >
+        <PinIcon />
+        <span className="sr-only">Pin</span>
       </Tooltip.Trigger>
       <Tooltip.Content>
         <p>Pin</p>

@@ -32,11 +32,13 @@ export function NoteTagAction({ note }: { note: NoteSchemaType }) {
   return (
     <>
       <Tooltip>
-        <Tooltip.Trigger asChild>
-          <Button size="icon" variant="ghost" onClick={() => setOpen(true)}>
-            <TagsIcon />
-            <span className="sr-only">Manage Tags</span>
-          </Button>
+        <Tooltip.Trigger
+          render={
+            <Button size="icon" variant="ghost" onClick={() => setOpen(true)} />
+          }
+        >
+          <TagsIcon />
+          <span className="sr-only">Manage Tags</span>
         </Tooltip.Trigger>
         <Tooltip.Content>
           <p>Manage Tags</p>
@@ -129,15 +131,17 @@ function TagActionButton({ tag, note }: { tag: string; note: NoteSchemaType }) {
         </Button>
 
         <Tooltip>
-          <Tooltip.Trigger asChild>
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={() => setDeleteConfirmDialog(true)}
-            >
-              <Trash2Icon className="text-destructive" />
-              <span className="sr-only">Delete tag</span>
-            </Button>
+          <Tooltip.Trigger
+            render={
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={() => setDeleteConfirmDialog(true)}
+              />
+            }
+          >
+            <Trash2Icon className="text-destructive" />
+            <span className="sr-only">Delete tag</span>
           </Tooltip.Trigger>
           <Tooltip.Content>
             <p>Delete tag</p>
@@ -211,11 +215,13 @@ function AddTagForm({ value, onValueChange, disabledAdd }: AddTagFormProps) {
           placeholder="Search for a tag or create a new one"
         />
         <Tooltip>
-          <Tooltip.Trigger asChild>
-            <Button size="icon" disabled={createTagDisabled}>
-              <CirclePlusIcon />
-              <span className="sr-only">Create new tag</span>
-            </Button>
+          <Tooltip.Trigger
+            render={
+              <Button type="submit" size="icon" disabled={createTagDisabled} />
+            }
+          >
+            <CirclePlusIcon />
+            <span className="sr-only">Create new tag</span>
           </Tooltip.Trigger>
           <Tooltip.Content>
             <p>Create new tag</p>

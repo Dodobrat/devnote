@@ -1,2 +1,5 @@
 index.html
 dev-dist
+dist
+package-lock.json
+src/routeTree.gen.ts

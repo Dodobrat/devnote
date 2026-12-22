@@ -136,16 +136,20 @@ function NoteTagsFilter({ query, setQuery }: NoteTagsFilterProps) {
   return (
     <DropdownMenu>
       <Tooltip>
-        <Tooltip.Trigger asChild>
-          <DropdownMenu.Trigger asChild>
-            <Button size="icon" variant="outline" className="relative">
-              <FunnelIcon />
-              {hasTagFilterApplied && (
-                <span className="bg-foreground absolute -top-1 -right-1 size-4 rounded-full" />
-              )}
-              <span className="sr-only">Filter</span>
-            </Button>
-          </DropdownMenu.Trigger>
+        <Tooltip.Trigger
+          render={
+            <DropdownMenu.Trigger
+              render={
+                <Button size="icon" variant="outline" className="relative" />
+              }
+            />
+          }
+        >
+          <FunnelIcon />
+          {hasTagFilterApplied && (
+            <span className="bg-foreground absolute -top-1 -right-1 size-4 rounded-full" />
+          )}
+          <span className="sr-only">Filter</span>
         </Tooltip.Trigger>
         <Tooltip.Content>
           <p>Filter</p>

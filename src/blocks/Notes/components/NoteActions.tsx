@@ -56,13 +56,17 @@ export function NoteActions({
     <>
       <DropdownMenu>
         <Tooltip>
-          <Tooltip.Trigger asChild>
-            <DropdownMenu.Trigger asChild>
-              <Button size="icon" variant="ghost" className={className}>
-                <EllipsisVerticalIcon />
-                <span className="sr-only">Note actions</span>
-              </Button>
-            </DropdownMenu.Trigger>
+          <Tooltip.Trigger
+            render={
+              <DropdownMenu.Trigger
+                render={
+                  <Button size="icon" variant="ghost" className={className} />
+                }
+              />
+            }
+          >
+            <EllipsisVerticalIcon />
+            <span className="sr-only">Note actions</span>
           </Tooltip.Trigger>
           <Tooltip.Content>
             <p>Note actions</p>
@@ -109,7 +113,7 @@ export function NoteActions({
             </div>
           </div>
           <DropdownMenu.Separator />
-          <DropdownMenu.Item onSelect={() => setManageTagsDialog(true)}>
+          <DropdownMenu.Item onClick={() => setManageTagsDialog(true)}>
             <TagsIcon className="text-muted-foreground" />
             <span>Manage Tags</span>
           </DropdownMenu.Item>

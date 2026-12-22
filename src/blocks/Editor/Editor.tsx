@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { type ImperativePanelHandle } from "react-resizable-panels";
+import {
+  type PanelImperativeHandle,
+  useDefaultLayout,
+} from "react-resizable-panels";
 import { type EditorView } from "codemirror";
 import { Columns2Icon, EyeIcon, EyeOffIcon } from "lucide-react";
 
@@ -25,21 +28,26 @@ type EditorProps = React.PropsWithChildren<{
   saveNote: (editor: EditorView | undefined) => void;
 }>;
 
-const MIN_RESIZE_PANEL_SIZE = 20;
+const MIN_RESIZE_PANEL_SIZE = "20%";
 
 export function Editor({ children, title, saveNote }: EditorProps) {
   const isMobile = useIsMobile();
   const [showEditorPreview, setShowEditorPreview] = useShowEditorPreviewAtom();
   const [isSynced] = useEditorSyncScrollAtom();
 
-  const editorResizePanelRef = useRef<ImperativePanelHandle>(null);
+  const editorResizePanelRef = useRef<PanelImperativeHandle>(null);
   const editorOutputRef = useRef<HTMLDivElement>(null);
   const [isEvenPanels, setIsEvenPanels] = useState(false);
+
+  const { defaultLayout, onLayoutChanged } = useDefaultLayout({
+    id: storeKeys.editorLayout,
+    panelIds: showEditorPreview ? ["editor", "preview"] : ["editor"],
+  });
 
   const resetPanelSize = () => {
     const panel = editorResizePanelRef.current;
     if (!panel) return;
-    panel.resize(50);
+    panel.resize("50%");
   };
 
   useKeyDownEvent((e) => {
@@ -62,15 +70,17 @@ export function Editor({ children, title, saveNote }: EditorProps) {
         <div className="flex items-center">
           {isMobile && (
             <Tooltip>
-              <Tooltip.Trigger asChild>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  onClick={() => setShowEditorPreview((v) => !v)}
-                >
-                  {showEditorPreview ? <EyeOffIcon /> : <EyeIcon />}
-                  <span className="sr-only">Toggle editor preview</span>
-                </Button>
+              <Tooltip.Trigger
+                render={
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => setShowEditorPreview((v) => !v)}
+                  />
+                }
+              >
+                {showEditorPreview ? <EyeOffIcon /> : <EyeIcon />}
+                <span className="sr-only">Toggle editor preview</span>
               </Tooltip.Trigger>
               <Tooltip.Content>
                 <p>Toggle editor preview</p>
@@ -80,15 +90,17 @@ export function Editor({ children, title, saveNote }: EditorProps) {
 
           {!isMobile && !showEditorPreview && (
             <Tooltip>
-              <Tooltip.Trigger asChild>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  onClick={() => setShowEditorPreview(true)}
-                >
-                  <EyeIcon />
-                  <span className="sr-only">Toggle editor preview</span>
-                </Button>
+              <Tooltip.Trigger
+                render={
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => setShowEditorPreview(true)}
+                  />
+                }
+              >
+                <EyeIcon />
+                <span className="sr-only">Toggle editor preview</span>
               </Tooltip.Trigger>
               <Tooltip.Content>
                 <p>Toggle editor preview</p>
@@ -99,16 +111,18 @@ export function Editor({ children, title, saveNote }: EditorProps) {
           {!isMobile && showEditorPreview && (
             <div className="inline-flex items-center gap-1 rounded-lg border">
               <Tooltip>
-                <Tooltip.Trigger asChild>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    disabled={isEvenPanels}
-                    onClick={resetPanelSize}
-                  >
-                    <Columns2Icon />
-                    <span className="sr-only">Reset preview size</span>
-                  </Button>
+                <Tooltip.Trigger
+                  render={
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      disabled={isEvenPanels}
+                      onClick={resetPanelSize}
+                    />
+                  }
+                >
+                  <Columns2Icon />
+                  <span className="sr-only">Reset preview size</span>
                 </Tooltip.Trigger>
                 <Tooltip.Content>
                   <p>Reset preview size</p>
@@ -116,15 +130,17 @@ export function Editor({ children, title, saveNote }: EditorProps) {
               </Tooltip>
               <div className="bg-border h-6 w-px" />
               <Tooltip>
-                <Tooltip.Trigger asChild>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    onClick={() => setShowEditorPreview(false)}
-                  >
-                    <EyeOffIcon />
-                    <span className="sr-only">Toggle editor preview</span>
-                  </Button>
+                <Tooltip.Trigger
+                  render={
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => setShowEditorPreview(false)}
+                    />
+                  }
+                >
+                  <EyeOffIcon />
+                  <span className="sr-only">Toggle editor preview</span>
                 </Tooltip.Trigger>
                 <Tooltip.Content>
                   <p>Toggle editor preview</p>
@@ -143,15 +159,15 @@ export function Editor({ children, title, saveNote }: EditorProps) {
           <EditorFocusManager />
 
           <Drawer open={showEditorPreview} onOpenChange={setShowEditorPreview}>
-            <Drawer.Header>
-              <Drawer.Title></Drawer.Title>
-              <Drawer.Description></Drawer.Description>
-            </Drawer.Header>
             <Drawer.Content>
+              <Drawer.Header className="sr-only">
+                <Drawer.Title>Preview</Drawer.Title>
+                <Drawer.Description>Rendered note preview</Drawer.Description>
+              </Drawer.Header>
               <EditorOutput />
               <Drawer.Footer>
-                <Drawer.Close asChild>
-                  <Button variant="outline">Cancel</Button>
+                <Drawer.Close render={<Button variant="outline" />}>
+                  Cancel
                 </Drawer.Close>
               </Drawer.Footer>
             </Drawer.Content>
@@ -162,18 +178,16 @@ export function Editor({ children, title, saveNote }: EditorProps) {
       {!isMobile && (
         <div className="max-h-[calc(100svh_-_var(--spacing)*16)] grow overflow-auto">
           <Resizable
-            direction="horizontal"
-            autoSaveId={storeKeys.editorLayout}
-            onLayout={([left, right]) => {
-              const isEven = Math.abs(left - right) < 1;
-              setIsEvenPanels(isEven);
+            defaultLayout={defaultLayout}
+            onLayoutChange={({ editor, preview }) => {
+              setIsEvenPanels(Math.abs(editor - preview) < 1);
             }}
+            onLayoutChanged={onLayoutChanged}
           >
             <Resizable.Panel
               id="editor"
-              order={0}
               minSize={MIN_RESIZE_PANEL_SIZE}
-              ref={editorResizePanelRef}
+              panelRef={editorResizePanelRef}
             >
               <CodeMirrorEditor
                 saveNote={saveNote}
@@ -203,11 +217,7 @@ export function Editor({ children, title, saveNote }: EditorProps) {
             {showEditorPreview && (
               <>
                 <Resizable.Handle withHandle />
-                <Resizable.Panel
-                  id="preview"
-                  order={1}
-                  minSize={MIN_RESIZE_PANEL_SIZE}
-                >
+                <Resizable.Panel id="preview" minSize={MIN_RESIZE_PANEL_SIZE}>
                   <EditorOutput ref={editorOutputRef} />
                 </Resizable.Panel>
               </>

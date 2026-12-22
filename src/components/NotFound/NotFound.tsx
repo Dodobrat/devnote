@@ -1,7 +1,5 @@
-import { Link } from "@tanstack/react-router";
-
 import { Page } from "../Page";
-import { Button } from "../ui";
+import { ButtonLink } from "../ui";
 
 export function NotFound() {
   return (
@@ -17,9 +15,7 @@ export function NotFound() {
               Please check the URL or go back to the homepage
             </p>
           </header>
-          <Button asChild>
-            <Link to="/note/new">Create new note</Link>
-          </Button>
+          <ButtonLink to="/note/new">Create new note</ButtonLink>
         </section>
       </Page>
     </>

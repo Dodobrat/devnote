@@ -1,7 +1,7 @@
-import { type ErrorComponentProps, Link } from "@tanstack/react-router";
+import { type ErrorComponentProps } from "@tanstack/react-router";
 
 import { Page } from "../Page";
-import { Button } from "../ui";
+import { ButtonLink } from "../ui";
 
 export function PageErrorBoundary(props: ErrorComponentProps) {
   console.log(props.error);
@@ -20,11 +20,9 @@ export function PageErrorBoundary(props: ErrorComponentProps) {
               We will investigate the case and fix it soon
             </p>
           </header>
-          <Button asChild>
-            <Link to="." reloadDocument>
-              Reload page
-            </Link>
-          </Button>
+          <ButtonLink to="." reloadDocument>
+            Reload page
+          </ButtonLink>
         </section>
       </Page>
     </>

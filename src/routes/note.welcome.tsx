@@ -54,32 +54,36 @@ function WelcomeMessageEditActions() {
     <>
       <div className="flex">
         <Tooltip>
-          <Tooltip.Trigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              disabled={!canReset}
-              onClick={() => setShowConfirmReset(true)}
-            >
-              <RotateCcwIcon />
-              <span className="sr-only">Reset to default</span>
-            </Button>
+          <Tooltip.Trigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon"
+                disabled={!canReset}
+                onClick={() => setShowConfirmReset(true)}
+              />
+            }
+          >
+            <RotateCcwIcon />
+            <span className="sr-only">Reset to default</span>
           </Tooltip.Trigger>
           <Tooltip.Content>
             <p>Reset to default</p>
           </Tooltip.Content>
         </Tooltip>
         <Tooltip>
-          <Tooltip.Trigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              disabled={!canSave}
-              onClick={() => setWelcomeNote(note)}
-            >
-              <SaveIcon />
-              <span className="sr-only">Save note</span>
-            </Button>
+          <Tooltip.Trigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon"
+                disabled={!canSave}
+                onClick={() => setWelcomeNote(note)}
+              />
+            }
+          >
+            <SaveIcon />
+            <span className="sr-only">Save note</span>
           </Tooltip.Trigger>
           <Tooltip.Content>
             <p>Save note</p>
