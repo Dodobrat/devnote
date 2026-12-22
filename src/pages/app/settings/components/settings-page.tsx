@@ -5,11 +5,9 @@ import {
   LaptopMinimalIcon,
   type LucideIcon,
   MoonIcon,
-  PencilIcon,
   SunIcon,
 } from "lucide-react";
 
-import { ButtonLink } from "~/components/button-link";
 import { PageContent } from "~/components/route/page-content";
 import { PageHeader } from "~/components/route/page-header";
 import { PageSection } from "~/components/route/page-section";
@@ -64,7 +62,6 @@ export function SettingsPage() {
               ))}
             </div>
           </PageSection>
-
           <SwitchSection
             title={t("settingsAutosave")}
             description={t("settingsAutosaveDescription")}
@@ -80,16 +77,6 @@ export function SettingsPage() {
             description={t("settingsInstallButtonDescription")}
             atom={installButtonAtom}
           />
-
-          <PageSection
-            title={t("settingsWelcome")}
-            description={t("settingsWelcomeDescription")}
-          >
-            <ButtonLink to="/note/welcome">
-              <PencilIcon data-icon="inline-start" />
-              {t("settingsWelcomeEdit")}
-            </ButtonLink>
-          </PageSection>
         </div>
       </PageContent>
     </>

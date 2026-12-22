@@ -45,7 +45,6 @@ export const en = {
 
   // Navigation
   navNewNote: "Create new note",
-  navWelcomeNote: "Edit welcome message",
   navChangelog: "Changelog",
   navSettings: "Settings",
 
@@ -215,12 +214,12 @@ export const en = {
 
   // Editor
   editorLabel: "Note text",
+  editorPlaceholder: "Start typing...",
   editorSave: "Save note",
   editorSaveFailed: "Failed to save the note",
   editorAutosaveOn: "Autosave is enabled",
   editorAutosaveOff: "Autosave is disabled",
   editorAutosaveOffNew: "Autosave is disabled while creating a note",
-  editorAutosaveOffWelcome: "Autosave is disabled while editing welcome note",
   editorUnsavedTitle: "Discard unsaved changes?",
   editorUnsavedDescription:
     "You will lose your changes if you don't save them.",
@@ -270,13 +269,6 @@ export const en = {
   completionTableRight: "Right Aligned Table",
   completionTableCenter: "Center Aligned Table",
 
-  // Welcome note
-  welcomeTitle: "Welcome Message",
-  welcomeReset: "Reset to default",
-  welcomeResetTitle: "Reset the welcome message?",
-  welcomeResetDescription:
-    "This action cannot be undone. You will lose your changes.",
-
   // Settings
   settingsTheme: "Theme",
   settingsThemeDescription: "Choose a theme that suits your preference",
@@ -292,8 +284,4 @@ export const en = {
   settingsInstallButton: "Install button",
   settingsInstallButtonDescription:
     "Show the button that installs the app, when the browser offers it",
-  settingsWelcome: "Welcome message",
-  settingsWelcomeDescription:
-    "Edit the message that appears when creating a new note",
-  settingsWelcomeEdit: "Edit Welcome Message",
 } as const;

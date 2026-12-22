@@ -17,7 +17,6 @@
 - Simplified the sidebar notes list to a single compact design
 - Dialogs on mobile instead of drawers
 - Import takes `.md` and `.zip` files at once
-- The welcome message lists the keyboard shortcuts
 - Settings use switches and buttons instead of tabs, easier to reach with the keyboard
 
 ### Fixes
@@ -35,6 +34,7 @@
 - Sidebar links variants
 - Editor preview, along with its shortcuts and the sync scroll setting
 - Sidebar notes variants
+- The welcome message: a new note starts empty
 
 ---
 

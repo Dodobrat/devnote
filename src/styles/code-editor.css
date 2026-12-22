@@ -29,6 +29,10 @@
     padding-inline: 0;
   }
 
+  & .cm-editor .cm-placeholder {
+    color: var(--muted-foreground);
+  }
+
   & .cm-editor .cm-activeLine {
     background: color-mix(in oklab, var(--foreground) 8%, transparent);
   }

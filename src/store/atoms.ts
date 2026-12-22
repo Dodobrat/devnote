@@ -3,7 +3,6 @@ import { atomWithStorage, createJSONStorage } from "jotai/utils";
 import z from "zod";
 
 import { PINNED_FOLDER_ID } from "~/constants/folders";
-import { WELCOME_TEXT } from "~/constants/welcome-text";
 import type { Note } from "~/schemas/notes/notes";
 import { themeSchema } from "~/schemas/preferences";
 
@@ -17,7 +16,6 @@ const storeKeys = {
   openFolders: "devnote.sidebar.openFolders",
   autosave: "devnote.editor.autosave",
   lastOpenedNote: "devnote.editor.lastOpenedNote",
-  welcomeNote: "devnote.editor.note.welcome",
   containedWidth: "devnote.editor.containedWidth",
 } as const;
 
@@ -91,12 +89,6 @@ export const containedWidthAtom = atomWithValidatedStorage(
   storeKeys.containedWidth,
   z.boolean(),
   true,
-);
-
-export const welcomeNoteAtom = atomWithValidatedStorage(
-  storeKeys.welcomeNote,
-  z.string(),
-  WELCOME_TEXT,
 );
 
 // The id of the note the app opens on; empty when there is none.

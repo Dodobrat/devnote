@@ -58,6 +58,7 @@ export function CodeEditor({
       onChange={onChange}
       theme={EDITOR_THEMES[resolvedTheme]}
       basicSetup={BASIC_SETUP}
+      placeholder={t("editorPlaceholder")}
       extensions={[
         markdownLanguageSupport,
         hyperlinks,

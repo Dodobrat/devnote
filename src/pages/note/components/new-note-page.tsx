@@ -3,12 +3,12 @@ import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import type { EditorView } from "@uiw/react-codemirror";
-import { useAtomValue, useSetAtom } from "jotai";
+import { useSetAtom } from "jotai";
 
 import { notesApi } from "~/api/notes/notes";
 import { toast } from "~/components/ui/toast";
 import { noteQueryKeys } from "~/queries/notes/notes";
-import { setFolderOpenAtom, welcomeNoteAtom } from "~/store/atoms";
+import { setFolderOpenAtom } from "~/store/atoms";
 
 import { useDraft } from "../hooks/use-draft";
 import { NoteEditor } from "./note-editor";
@@ -25,7 +25,7 @@ export function NewNotePage() {
   const queryClient = useQueryClient();
   const { folderId } = routeApi.useSearch();
   const setFolderOpen = useSetAtom(setFolderOpenAtom);
-  const { draft, setDraft, isDirty } = useDraft(useAtomValue(welcomeNoteAtom));
+  const { draft, setDraft, isDirty } = useDraft("");
   const viewRef = useRef<EditorView>(null);
 
   const createMutation = useMutation({

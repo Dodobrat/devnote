@@ -5,7 +5,6 @@ import { useNavigate } from "@tanstack/react-router";
 import { useAtom } from "jotai";
 import {
   MilestoneIcon,
-  PencilIcon,
   PlusIcon,
   StickyNoteIcon,
   TerminalIcon,
@@ -144,13 +143,6 @@ function PageCommands({ prompt, onDone }: CommandsProps & { prompt: string }) {
           <PlusIcon />
           {t("navNewNote")}
           <CommandShortcut>{SHORTCUT_LABELS.newNote}</CommandShortcut>
-        </CommandItem>
-        <CommandItem
-          keywords={["/note/welcome"]}
-          onSelect={() => goTo("/note/welcome")}
-        >
-          <PencilIcon />
-          {t("navWelcomeNote")}
         </CommandItem>
         {APP_PAGES.map(({ to, label, Icon }) => (
           <CommandItem key={to} keywords={[to]} onSelect={() => goTo(to)}>

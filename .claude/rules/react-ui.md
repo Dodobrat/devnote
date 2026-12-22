@@ -70,8 +70,8 @@ paths:
 ## i18n
 
 - The app is in English only, but no user-visible string is hardcoded, including `aria-label`, `placeholder`, `title` and toasts.
-  Keys go in `locales/resources/en.ts`, under their feature's comment. Not in there: the changelog, the welcome message and the
-  markdown the completions insert.
+  Keys go in `locales/resources/en.ts`, under their feature's comment. Not in there: the changelog and the markdown the
+  completions insert.
 - A second language is a file in `locales/resources/` typed `satisfies Record<keyof typeof en, string>`, an entry in
   `locales/i18n.ts`, a persisted setting to pick it, `<html lang>`, and the `locale` of every `date-fns` `format`.
 - Interpolate (`t("key", { name })`), never concatenate translated fragments. Plurals use `_one` / `_other`.

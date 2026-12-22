@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-// The text being edited, over the one that is saved. A text saved elsewhere (another tab, a reset) comes in unless the
+// The text being edited, over the one that is saved. A text saved elsewhere (in another tab) comes in unless the
 // user has changes of their own, which stay.
 export function useDraft(savedText: string) {
   const [draft, setDraft] = useState(savedText);

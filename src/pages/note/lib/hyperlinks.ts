@@ -6,7 +6,7 @@ import type { Extension } from "@uiw/react-codemirror";
 
 // Web addresses, and paths of the app itself.
 const LINK =
-  /https?:\/\/[^\s]+|\/(?:note\/(?:new|welcome|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})|app\/(?:changelog|settings))/gi;
+  /https?:\/\/[^\s]+|\/(?:note\/(?:new|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})|app\/(?:changelog|settings))/gi;
 
 // Punctuation after a link belongs to the sentence, not to the address.
 const TRAILING_PUNCTUATION = /[.,;!?)'"\]]$/;

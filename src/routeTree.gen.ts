@@ -14,7 +14,6 @@ import { Route as AppChangelogRouteImport } from './routes/app/changelog'
 import { Route as AppSettingsRouteImport } from './routes/app/settings'
 import { Route as NoteNoteIdRouteImport } from './routes/note/$noteId'
 import { Route as NoteNewRouteImport } from './routes/note/new'
-import { Route as NoteWelcomeRouteImport } from './routes/note/welcome'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -41,11 +40,6 @@ const NoteNewRoute = NoteNewRouteImport.update({
   path: '/note/new',
   getParentRoute: () => rootRouteImport,
 } as any)
-const NoteWelcomeRoute = NoteWelcomeRouteImport.update({
-  id: '/note/welcome',
-  path: '/note/welcome',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -53,7 +47,6 @@ export interface FileRoutesByFullPath {
   '/app/settings': typeof AppSettingsRoute
   '/note/$noteId': typeof NoteNoteIdRoute
   '/note/new': typeof NoteNewRoute
-  '/note/welcome': typeof NoteWelcomeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -61,7 +54,6 @@ export interface FileRoutesByTo {
   '/app/settings': typeof AppSettingsRoute
   '/note/$noteId': typeof NoteNoteIdRoute
   '/note/new': typeof NoteNewRoute
-  '/note/welcome': typeof NoteWelcomeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -70,25 +62,13 @@ export interface FileRoutesById {
   '/app/settings': typeof AppSettingsRoute
   '/note/$noteId': typeof NoteNoteIdRoute
   '/note/new': typeof NoteNewRoute
-  '/note/welcome': typeof NoteWelcomeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
-    | '/app/changelog'
-    | '/app/settings'
-    | '/note/$noteId'
-    | '/note/new'
-    | '/note/welcome'
+    '/' | '/app/changelog' | '/app/settings' | '/note/$noteId' | '/note/new'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/app/changelog'
-    | '/app/settings'
-    | '/note/$noteId'
-    | '/note/new'
-    | '/note/welcome'
+  to: '/' | '/app/changelog' | '/app/settings' | '/note/$noteId' | '/note/new'
   id:
     | '__root__'
     | '/'
@@ -96,7 +76,6 @@ export interface FileRouteTypes {
     | '/app/settings'
     | '/note/$noteId'
     | '/note/new'
-    | '/note/welcome'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -105,7 +84,6 @@ export interface RootRouteChildren {
   AppSettingsRoute: typeof AppSettingsRoute
   NoteNoteIdRoute: typeof NoteNoteIdRoute
   NoteNewRoute: typeof NoteNewRoute
-  NoteWelcomeRoute: typeof NoteWelcomeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -145,13 +123,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NoteNewRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/note/welcome': {
-      id: '/note/welcome'
-      path: '/note/welcome'
-      fullPath: '/note/welcome'
-      preLoaderRoute: typeof NoteWelcomeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -161,7 +132,6 @@ const rootRouteChildren: RootRouteChildren = {
   AppSettingsRoute: AppSettingsRoute,
   NoteNoteIdRoute: NoteNoteIdRoute,
   NoteNewRoute: NoteNewRoute,
-  NoteWelcomeRoute: NoteWelcomeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
