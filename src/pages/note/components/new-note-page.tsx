@@ -1,19 +1,21 @@
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import type { EditorView } from "@uiw/react-codemirror";
-import { useAtomValue } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
 
 import { notesApi } from "~/api/notes/notes";
 import { toast } from "~/components/ui/toast";
 import { noteQueryKeys } from "~/queries/notes/notes";
-import { welcomeNoteAtom } from "~/store/atoms";
+import { setFolderOpenAtom, welcomeNoteAtom } from "~/store/atoms";
 
 import { useDraft } from "../hooks/use-draft";
 import { NoteEditor } from "./note-editor";
 import { SaveNoteButton } from "./save-note-button";
 import { UnsavedChangesGuard } from "./unsaved-changes-guard";
+
+const routeApi = getRouteApi("/note/new");
 
 const CREATE_MUTATION_KEY = [...noteQueryKeys.all(), "create"];
 
@@ -21,6 +23,8 @@ export function NewNotePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { folderId } = routeApi.useSearch();
+  const setFolderOpen = useSetAtom(setFolderOpenAtom);
   const { draft, setDraft, isDirty } = useDraft(useAtomValue(welcomeNoteAtom));
   const viewRef = useRef<EditorView>(null);
 
@@ -28,6 +32,7 @@ export function NewNotePage() {
     mutationKey: CREATE_MUTATION_KEY,
     mutationFn: notesApi.create,
     onSuccess: async (note) => {
+      setFolderOpen({ id: note.folderId, isOpen: true });
       void queryClient.invalidateQueries({ queryKey: noteQueryKeys.all() });
       toast.add({
         type: "success",
@@ -46,7 +51,7 @@ export function NewNotePage() {
     // Asked from the cache: `isPending` is from the last render, so a shortcut pressed twice would create two notes.
     const isCreating =
       queryClient.isMutating({ mutationKey: CREATE_MUTATION_KEY }) > 0;
-    if (!isCreating) createMutation.mutate({ note: draft });
+    if (!isCreating) createMutation.mutate({ note: draft, folderId });
   };
 
   return (

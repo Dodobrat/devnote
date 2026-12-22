@@ -1,6 +1,7 @@
 import { atom, createStore } from "jotai";
 import z from "zod";
 
+import { PINNED_FOLDER_ID } from "~/constants/folders";
 import { WELCOME_TEXT } from "~/constants/welcome-text";
 import type { Note } from "~/schemas/notes/notes";
 import { themeSchema } from "~/schemas/preferences";
@@ -31,6 +32,13 @@ export const installButtonAtom = atomWithValidatedStorage(
   true,
 );
 
+// The ids of the folders whose content the sidebar shows.
+export const openFoldersAtom = atomWithValidatedStorage(
+  storeKeys.openFolders,
+  z.array(z.string()),
+  [PINNED_FOLDER_ID],
+);
+
 export const autosaveAtom = atomWithValidatedStorage(
   storeKeys.autosave,
   z.boolean(),
@@ -54,6 +62,16 @@ export const lastOpenedNoteAtom = atomWithValidatedStorage(
   storeKeys.lastOpenedNote,
   z.string(),
   "",
+);
+
+// Setters
+
+export const setFolderOpenAtom = atom(
+  null,
+  (get, set, { id, isOpen }: { id: string; isOpen: boolean }) => {
+    const otherIds = get(openFoldersAtom).filter((other) => other !== id);
+    set(openFoldersAtom, isOpen ? [...otherIds, id] : otherIds);
+  },
 );
 
 // Session atoms

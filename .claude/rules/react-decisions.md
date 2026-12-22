@@ -35,8 +35,13 @@ only as `react-data.md` says. What is read from local storage may be old, hand-e
 
 ## Drag and drop
 
-Notes cannot be reordered in the UI for now; it is being reworked. `notesApi.reorder` stays for it, and each group of notes keeps
-its `order` without gaps.
+- A note or folder is in one folder (`folderId`, `parentId`). The top level and the pinned notes are folders too, but only their
+  ids exist (`constants/folders.ts`): they are not in the `folders` store. Pinned means being in that folder, there is no flag.
+- In a folder, the folders come first, then the notes. Each kind keeps its own `order`, without gaps.
+- `buildNoteTree` shows what is in a folder that is gone at the top level: a note is never stored but not shown. Deleting a folder
+  moves what is in it one level up, and never deletes a note.
+- Where a drag lands is decided in `getDrop` (`lib/notes/note-tree.ts`), not by dnd-kit, and shown as a line or a highlighted
+  folder: the items do not shift. dnd-kit is for the pointer only. Whatever can be dragged also moves from its menu and with keys.
 
 ## PWA
 

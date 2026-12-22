@@ -3,45 +3,47 @@ import {
   writeInTransaction,
   type WriteTransaction,
 } from "~/api/database";
-import { NOTES_PAGE_SIZE } from "~/constants/query";
+import { PINNED_FOLDER_ID, ROOT_FOLDER_ID } from "~/constants/folders";
 import { StorageError } from "~/lib/errors";
 import { matchesNoteSearch } from "~/lib/notes/note-search";
 import { getNoteTitle } from "~/lib/notes/note-title";
+import { LAST_INDEX } from "~/lib/notes/note-tree";
 import { uuid } from "~/lib/utils";
 import {
   type Note,
   noteSchema,
-  type NotesPage,
-  notesPageSchema,
   type NoteUpdate,
   noteUpdateSchema,
 } from "~/schemas/notes/notes";
 
-type NotesTransaction = WriteTransaction<["notes"]>;
+import { hasFolder } from "./folders";
+import { byOrder, putInOrder, UNORDERED } from "./order";
 
-const byOrder = (a: Note, b: Note) => a.order - b.order;
+type NotesTransaction = WriteTransaction<["folders", "notes"]>;
 
-const listGroup = async (
+const writeNotes = <Result>(
+  write: (transaction: NotesTransaction) => Promise<Result>,
+) => writeInTransaction(["folders", "notes"], write);
+
+const listInFolder = async (
   transaction: NotesTransaction,
-  isPinned: Note["isPinned"],
+  folderId: Note["folderId"],
 ) => {
   const notes = await transaction
     .objectStore("notes")
-    .index("isPinned")
-    .getAll(isPinned);
+    .index("folderId")
+    .getAll(folderId);
   return notes.sort(byOrder);
 };
 
-// Pinned and unpinned notes are each numbered from 0, without gaps.
-const putInOrder = async (
+const putNotesInOrder = (
   transaction: NotesTransaction,
   notes: readonly Note[],
-) => {
-  const store = transaction.objectStore("notes");
-  for (const [order, note] of notes.entries())
-    if (note.order !== order)
-      await store.put(noteSchema.parse({ ...note, order }));
-};
+) =>
+  putInOrder({
+    items: notes,
+    put: (note) => transaction.objectStore("notes").put(noteSchema.parse(note)),
+  });
 
 const getOrThrow = async (transaction: NotesTransaction, id: Note["id"]) => {
   const note = await transaction.objectStore("notes").get(id);
@@ -49,41 +51,36 @@ const getOrThrow = async (transaction: NotesTransaction, id: Note["id"]) => {
   return note;
 };
 
-const setPinned = ({ id, isPinned }: Pick<Note, "id" | "isPinned">) =>
-  writeInTransaction(["notes"], async (transaction) => {
+// `index` counts the notes in the new folder without the moved one.
+const move = ({
+  id,
+  folderId,
+  index,
+}: Pick<Note, "id" | "folderId"> & { index: number }) =>
+  writeNotes(async (transaction) => {
     const note = await getOrThrow(transaction, id);
-    if (note.isPinned === isPinned) return;
+    if (!(await hasFolder(transaction, folderId)))
+      throw new StorageError("errorStorageFolderNotFound");
 
-    const leftNotes = await listGroup(transaction, note.isPinned);
-    const joinedNotes = await listGroup(transaction, isPinned);
-    // `order` is one no position has, so the moved note is always written.
-    const movedNote = { ...note, isPinned, order: -1 };
-
-    await putInOrder(
+    const joinedNotes = await listInFolder(transaction, folderId);
+    await putNotesInOrder(
       transaction,
-      leftNotes.filter((other) => other.id !== id),
+      joinedNotes
+        .filter((other) => other.id !== id)
+        .toSpliced(index, 0, { ...note, folderId, order: UNORDERED }),
     );
-    // A pinned note goes last, an unpinned one back on top.
-    await putInOrder(
-      transaction,
-      isPinned ? [...joinedNotes, movedNote] : [movedNote, ...joinedNotes],
-    );
+    if (note.folderId !== folderId)
+      await putNotesInOrder(
+        transaction,
+        await listInFolder(transaction, note.folderId),
+      );
   });
 
 export const notesApi = {
-  // One page of the pinned or the unpinned notes, in the user's order.
-  search: async ({
-    isPinned,
-    cursor,
-  }: Pick<Note, "isPinned"> & { cursor: number }): Promise<NotesPage> => {
-    const notes = await (
-      await getDatabase()
-    ).getAllFromIndex("notes", "isPinned", isPinned);
-    const nextCursor = cursor + NOTES_PAGE_SIZE;
-    return notesPageSchema.parse({
-      notes: notes.sort(byOrder).slice(cursor, nextCursor),
-      nextCursor: nextCursor < notes.length ? nextCursor : null,
-    });
+  // Every note; those in the same folder are in the user's order.
+  list: async (): Promise<Note[]> => {
+    const notes = await (await getDatabase()).getAll("notes");
+    return noteSchema.array().parse(notes.sort(byOrder));
   },
 
   // Every note whose title has the text, or a tag that has it after `tag:`.
@@ -101,9 +98,12 @@ export const notesApi = {
     return note ? noteSchema.parse(note) : null;
   },
 
-  // A new note goes on top of the unpinned ones.
-  create: ({ note }: Pick<Note, "note">): Promise<Note> =>
-    writeInTransaction(["notes"], async (transaction) => {
+  // A new note goes on top of the notes in its folder. If that folder is gone, the note is still saved, at the top level.
+  create: ({
+    note,
+    folderId = ROOT_FOLDER_ID,
+  }: Pick<Note, "note"> & Partial<Pick<Note, "folderId">>): Promise<Note> =>
+    writeNotes(async (transaction) => {
       const now = new Date();
       const newNote = noteSchema.parse({
         id: uuid(),
@@ -111,19 +111,21 @@ export const notesApi = {
         updatedAt: null,
         title: getNoteTitle({ text: note, now }),
         order: 0,
-        isPinned: 0,
+        folderId: (await hasFolder(transaction, folderId))
+          ? folderId
+          : ROOT_FOLDER_ID,
         isProtected: 0,
         note,
         tags: [],
       } satisfies Note);
-      const unpinnedNotes = await listGroup(transaction, 0);
+      const otherNotes = await listInFolder(transaction, newNote.folderId);
       await transaction.objectStore("notes").add(newNote);
-      await putInOrder(transaction, [newNote, ...unpinnedNotes]);
+      await putNotesInOrder(transaction, [newNote, ...otherNotes]);
       return newNote;
     }),
 
   update: (update: NoteUpdate): Promise<Note> =>
-    writeInTransaction(["notes"], async (transaction) => {
+    writeNotes(async (transaction) => {
       const changes = noteUpdateSchema.parse(update);
       const note = noteSchema.parse({
         ...(await getOrThrow(transaction, changes.id)),
@@ -134,31 +136,26 @@ export const notesApi = {
       return note;
     }),
 
-  pin: (id: Note["id"]) => setPinned({ id, isPinned: 1 }),
+  move,
 
-  unpin: (id: Note["id"]) => setPinned({ id, isPinned: 0 }),
+  // A pinned note goes last of the pinned ones, an unpinned one to the top of the top level.
+  pin: (id: Note["id"]) =>
+    move({ id, folderId: PINNED_FOLDER_ID, index: LAST_INDEX }),
 
-  // No screen uses it while the drag and drop of the notes list is being reworked.
-  reorder: ({
-    ids,
-    isPinned,
-  }: Pick<Note, "isPinned"> & { ids: readonly Note["id"][] }) =>
-    writeInTransaction(["notes"], async (transaction) => {
-      const notes = await listGroup(transaction, isPinned);
-      const moved = ids.flatMap(
-        (id) => notes.find((note) => note.id === id) ?? [],
-      );
-      const rest = notes.filter((note) => !ids.includes(note.id));
-      await putInOrder(transaction, [...moved, ...rest]);
-    }),
+  unpin: (id: Note["id"]) => move({ id, folderId: ROOT_FOLDER_ID, index: 0 }),
 
   delete: (ids: readonly Note["id"][]) =>
-    writeInTransaction(["notes"], async (transaction) => {
+    writeNotes(async (transaction) => {
+      const folderIds = new Set<Note["folderId"]>();
       for (const id of ids) {
-        await getOrThrow(transaction, id);
+        const { folderId } = await getOrThrow(transaction, id);
+        folderIds.add(folderId);
         await transaction.objectStore("notes").delete(id);
       }
-      await putInOrder(transaction, await listGroup(transaction, 1));
-      await putInOrder(transaction, await listGroup(transaction, 0));
+      for (const folderId of folderIds)
+        await putNotesInOrder(
+          transaction,
+          await listInFolder(transaction, folderId),
+        );
     }),
 };

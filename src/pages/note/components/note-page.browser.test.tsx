@@ -21,7 +21,7 @@ describe("a note", () => {
       .element(page.getByRole("heading", { level: 1, name: "Welcome home" }))
       .toBeVisible();
     expect(router.state.location.pathname).toMatch(/^\/note\/.{36}$/);
-    const { notes } = await notesApi.search({ isPinned: 0, cursor: 0 });
+    const notes = await notesApi.list();
     expect(notes.map(({ note }) => note)).toEqual(["# Welcome home"]);
 
     // The cursor is where it was.

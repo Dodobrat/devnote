@@ -21,8 +21,8 @@ A test protects behaviour: it fails when what a caller or user gets changes, nev
 
 - `renderApp(path)` (`~/testing/render-app`) renders the app as `main.tsx` does and returns the `router`. The setup empties the
   database and resets the settings before each test (`~/testing/stored-data`); a new atom that a test changes is reset there.
-- Arrange notes and tags with `notesApi` and `tagsApi`, act as a user, then assert what is on the screen, and what is stored where
-  that is the point.
+- Arrange notes, folders and tags with `notesApi`, `foldersApi` and `tagsApi`, act as a user, then assert what is on the
+  screen, and what is stored where that is the point.
 - Find elements as users do: by role and accessible name, then by label. No CSS classes, no `nth()`.
 - Assertions retry (`expect.element`, `expect.poll`); never a fixed wait.
 - A `console.error` or `console.warn` fails the test that logged it. Fix the cause; `allowConsole(/pattern/)` only for what a test

@@ -1,12 +1,9 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  keepPreviousData,
-  useQuery,
-  useSuspenseInfiniteQuery,
-} from "@tanstack/react-query";
-import { SearchIcon } from "lucide-react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { FolderPlusIcon, SearchIcon } from "lucide-react";
 
+import { IconActionButton } from "~/components/icon-action-button";
 import { QueryError } from "~/components/query-error";
 import { ShortcutKey } from "~/components/shortcut-key";
 import {
@@ -18,28 +15,43 @@ import {
   SidebarMenuItem,
   SidebarMenuSkeleton,
 } from "~/components/ui/sidebar";
+import { ROOT_FOLDER_ID } from "~/constants/folders";
 import { SHORTCUT_LABELS } from "~/lib/keyboard";
-import {
-  noteSearchQueryOptions,
-  notesQueryOptions,
-} from "~/queries/notes/notes";
-import type { Note } from "~/schemas/notes/notes";
+import { noteSearchQueryOptions } from "~/queries/notes/notes";
 
-import { LoadMoreNotes } from "./load-more-notes";
+import { NewFolderDialog } from "./folder-name-dialog";
 import { NoteTagsFilter } from "./note-tags-filter";
 import { NotesBulkMenu } from "./notes-bulk-menu";
 import { NotesList } from "./notes-list";
+import { NotesTree } from "./notes-tree";
 
 const SKELETON_COUNT = 5;
 
 export function SidebarNotes() {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
+  const [isNewFolderOpen, setIsNewFolderOpen] = useState(false);
 
   return (
     <>
       <SidebarGroup className="pb-0">
-        <SidebarGroupLabel render={<h2 />}>{t("notesTitle")}</SidebarGroupLabel>
+        <div className="flex items-center justify-between">
+          <SidebarGroupLabel render={<h2 />}>
+            {t("notesTitle")}
+          </SidebarGroupLabel>
+          <IconActionButton
+            label={t("foldersNew")}
+            variant="ghost"
+            onClick={() => setIsNewFolderOpen(true)}
+          >
+            <FolderPlusIcon />
+          </IconActionButton>
+          <NewFolderDialog
+            parentId={ROOT_FOLDER_ID}
+            open={isNewFolderOpen}
+            onClose={() => setIsNewFolderOpen(false)}
+          />
+        </div>
         <SidebarGroupContent className="flex items-center gap-2">
           <div className="relative grow">
             <SidebarInput
@@ -65,31 +77,7 @@ export function SidebarNotes() {
         </SidebarGroupContent>
       </SidebarGroup>
 
-      {search ? <FoundNotes search={search} /> : <AllNotes />}
-    </>
-  );
-}
-
-function AllNotes() {
-  const { t } = useTranslation();
-  const pinnedNotes = useSuspenseInfiniteQuery(
-    notesQueryOptions({ isPinned: 1 }),
-  );
-  const unpinnedNotes = useSuspenseInfiniteQuery(
-    notesQueryOptions({ isPinned: 0 }),
-  );
-
-  if (pinnedNotes.data.length + unpinnedNotes.data.length === 0)
-    return <NotesMessage>{t("notesEmpty")}</NotesMessage>;
-
-  return (
-    <>
-      <NotesSection title={t("notesPinned")} notes={pinnedNotes.data}>
-        <LoadMoreNotes query={pinnedNotes} />
-      </NotesSection>
-      <NotesSection title={t("notesUnpinned")} notes={unpinnedNotes.data}>
-        <LoadMoreNotes query={unpinnedNotes} />
-      </NotesSection>
+      {search ? <FoundNotes search={search} /> : <NotesTree />}
     </>
   );
 }
@@ -106,22 +94,13 @@ function FoundNotes({ search }: { search: string }) {
   if (!notes) return null;
   if (notes.length === 0)
     return <NotesMessage>{t("notesNothingFound")}</NotesMessage>;
-  return <NotesSection title={t("notesSearchResults")} notes={notes} />;
-}
-
-function NotesSection({
-  title,
-  notes,
-  children,
-}: React.PropsWithChildren<{ title: string; notes: readonly Note[] }>) {
-  if (notes.length === 0) return null;
-
   return (
     <SidebarGroup>
-      <SidebarGroupLabel render={<h3 />}>{title}</SidebarGroupLabel>
+      <SidebarGroupLabel render={<h3 />}>
+        {t("notesSearchResults")}
+      </SidebarGroupLabel>
       <SidebarGroupContent>
         <NotesList notes={notes} />
-        {children}
       </SidebarGroupContent>
     </SidebarGroup>
   );

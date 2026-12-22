@@ -3,6 +3,7 @@ export const storeKeys = {
   theme: "devnote.theme",
   sidebarOpen: "devnote.sidebar",
   installButton: "devnote.sidebar.installButton",
+  openFolders: "devnote.sidebar.openFolders",
   autosave: "devnote.editor.autosave",
   lastOpenedNote: "devnote.editor.lastOpenedNote",
   welcomeNote: "devnote.editor.note.welcome",

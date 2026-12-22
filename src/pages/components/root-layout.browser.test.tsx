@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
+import { foldersApi } from "~/api/notes/folders";
 import { notesApi } from "~/api/notes/notes";
 import { tagsApi } from "~/api/notes/tags";
+import { PINNED_FOLDER_ID, ROOT_FOLDER_ID } from "~/constants/folders";
 import { leaveSplashAfterFirstRoute } from "~/lib/splash";
 import { autosaveAtom, jotaiStore } from "~/store/atoms";
 import { MODIFIER_KEY } from "~/testing/keys";
@@ -83,6 +85,99 @@ describe("the sidebar", () => {
     await expect
       .element(page.getByRole("link", { name: "From a file" }))
       .toBeInTheDocument();
+  });
+});
+
+describe("the folders", () => {
+  const link = (name: string) => page.getByRole("link", { name });
+  const folder = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  // In steps, as a hand moves: a drag starts after the first few pixels.
+  const DRAG = { steps: 10 };
+  const getFolderOf = async (id: string) => (await notesApi.get(id))?.folderId;
+
+  it("start with the pinned notes, open", async () => {
+    const { id } = await notesApi.create({ note: "Important" });
+    await notesApi.pin(id);
+    await renderApp("/app/settings");
+    await expect
+      .element(folder("Pinned Notes"))
+      .toHaveAttribute("aria-expanded", "true");
+    await expect.element(link("Important")).toBeVisible();
+    await folder("Pinned Notes").click();
+    await expect.element(link("Important")).not.toBeInTheDocument();
+  });
+
+  it("are made in each other, and a new note in them", async () => {
+    await renderApp("/app/settings");
+    await page.getByRole("button", { name: "New folder" }).click();
+    await page.getByRole("textbox", { name: "Name" }).fill("Work");
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+
+    await page.getByRole("button", { name: "Actions of Work" }).click();
+    await page.getByRole("menuitem", { name: "New folder" }).click();
+    await page.getByRole("textbox", { name: "Name" }).fill("Project");
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+
+    await page.getByRole("button", { name: "Actions of Project" }).click();
+    await page.getByRole("menuitem", { name: "New note" }).click();
+    await page.getByRole("button", { name: "Save note" }).click();
+    await expect.element(link("Welcome")).toBeVisible();
+
+    const [note] = await notesApi.list();
+    const foldersById = new Map(
+      (await foldersApi.list()).map((folder) => [folder.id, folder]),
+    );
+    const project = foldersById.get(note.folderId);
+    expect(project?.name).toBe("Project");
+    expect(foldersById.get(project?.parentId ?? "")?.name).toBe("Work");
+  });
+
+  it("take a dragged note, and the click after the drag does not open it", async () => {
+    await foldersApi.create({ name: "Work", parentId: ROOT_FOLDER_ID });
+    const { id } = await notesApi.create({ note: "Dragged" });
+    const { router } = await renderApp("/app/settings");
+
+    await link("Dragged").dropTo(folder("Work"), DRAG);
+    const [{ id: workId }] = await foldersApi.list();
+    await expect.poll(() => getFolderOf(id)).toBe(workId);
+    expect(router.state.location.pathname).toBe("/app/settings");
+
+    await folder("Work").click();
+    await link("Dragged").dropTo(folder("Pinned Notes"), DRAG);
+    await expect.poll(() => getFolderOf(id)).toBe(PINNED_FOLDER_ID);
+  });
+
+  it("are used with the keyboard alone", async () => {
+    await foldersApi.create({ name: "Work", parentId: ROOT_FOLDER_ID });
+    await notesApi.create({ note: "Second" });
+    const { id } = await notesApi.create({ note: "First" });
+    await renderApp("/app/settings");
+
+    await expect.element(folder("Work")).toBeVisible();
+    (folder("Work").element() as HTMLElement).focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect
+      .element(folder("Work"))
+      .toHaveAttribute("aria-expanded", "true");
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.element(link("First")).toHaveFocus();
+
+    await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+    await expect
+      .element(page.getByText("First moved, 2 of 2"))
+      .toBeInTheDocument();
+    await expect.element(link("First")).toHaveFocus();
+
+    await page.getByRole("link", { name: "First" }).hover();
+    await userEvent.keyboard("{Tab}{Enter}");
+    await page.getByRole("menuitem", { name: "Move to folder" }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Work" })
+      .click();
+    const [{ id: workId }] = await foldersApi.list();
+    await expect.poll(() => getFolderOf(id)).toBe(workId);
   });
 });
 

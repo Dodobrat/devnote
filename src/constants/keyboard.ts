@@ -10,4 +10,7 @@ export const SIDEBAR_SHORTCUT_KEY = "b";
 export const KEYS = {
   enter: "Enter",
   arrowDown: "ArrowDown",
+  arrowUp: "ArrowUp",
+  arrowLeft: "ArrowLeft",
+  arrowRight: "ArrowRight",
 } as const;

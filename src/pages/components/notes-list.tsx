@@ -12,36 +12,47 @@ import {
 import type { Note } from "~/schemas/notes/notes";
 import { notesSelectionAtom } from "~/store/atoms";
 
+// Notes without their folders.
 export function NotesList({ notes }: { notes: readonly Note[] }) {
-  const [selection, setSelection] = useAtom(notesSelectionAtom);
-
-  const toggleNote = (id: Note["id"]) => {
-    if (!selection) return;
-    const ids = new Set(selection.ids);
-    if (!ids.delete(id)) ids.add(id);
-    setSelection({ ...selection, ids });
-  };
-
   return (
     <SidebarMenu>
       {notes.map((note) => (
         <SidebarMenuItem key={note.id}>
-          {selection ? (
-            <SelectableNote
-              note={note}
-              isSelected={selection.ids.has(note.id)}
-              onToggle={() => toggleNote(note.id)}
-            />
-          ) : (
-            <NoteLink note={note} />
-          )}
+          <NoteItem note={note} />
         </SidebarMenuItem>
       ))}
     </SidebarMenu>
   );
 }
 
-function NoteLink({ note }: { note: Note }) {
+type NoteItemProps = { note: Note } & Pick<
+  React.ComponentProps<typeof SidebarMenuButton>,
+  "style"
+>;
+
+// A link to the note, or a toggle while notes are picked for a bulk action.
+export function NoteItem({ note, style }: NoteItemProps) {
+  const [selection, setSelection] = useAtom(notesSelectionAtom);
+
+  if (!selection) return <NoteLink note={note} style={style} />;
+
+  const toggleNote = () => {
+    const ids = new Set(selection.ids);
+    if (!ids.delete(note.id)) ids.add(note.id);
+    setSelection({ ...selection, ids });
+  };
+
+  return (
+    <SelectableNote
+      note={note}
+      style={style}
+      isSelected={selection.ids.has(note.id)}
+      onToggle={toggleNote}
+    />
+  );
+}
+
+function NoteLink({ note, style }: NoteItemProps) {
   const { isMobile } = useSidebar();
   const matchRoute = useMatchRoute();
   const linkProps = {
@@ -52,7 +63,9 @@ function NoteLink({ note }: { note: Note }) {
   return (
     <>
       <SidebarMenuButton
+        data-tree-item
         className="pr-9"
+        style={style}
         isActive={Boolean(matchRoute(linkProps))}
         title={note.title}
         render={<Link {...linkProps} />}
@@ -71,10 +84,10 @@ function NoteLink({ note }: { note: Note }) {
 
 function SelectableNote({
   note,
+  style,
   isSelected,
   onToggle,
-}: {
-  note: Note;
+}: NoteItemProps & {
   isSelected: boolean;
   onToggle: () => void;
 }) {
@@ -82,6 +95,8 @@ function SelectableNote({
 
   return (
     <SidebarMenuButton
+      data-tree-item
+      style={style}
       aria-pressed={isSelected}
       title={note.title}
       onClick={onToggle}

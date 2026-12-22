@@ -2,12 +2,12 @@ import z from "zod";
 
 import { zodI18nKey } from "~/lib/zod-error-map";
 
+import { folderIdSchema } from "./folders";
+
 const TITLE_MIN_LENGTH = 2;
 const TITLE_MAX_LENGTH = 100;
 
-const countSchema = z.number().int();
-
-// IndexedDB cannot index booleans, so the flags are stored as 0 or 1.
+// IndexedDB cannot index booleans, so a flag is stored as 0 or 1.
 const flagSchema = z.number().int().min(0).max(1);
 
 export const noteTitleSchema = z
@@ -23,7 +23,7 @@ export const noteSchema = z.object({
   updatedAt: z.coerce.date().nullable(),
   title: noteTitleSchema,
   order: z.coerce.number().int(),
-  isPinned: flagSchema,
+  folderId: folderIdSchema,
   isProtected: flagSchema,
   note: z.string(),
   tags: z.array(z.string().min(1)),
@@ -35,12 +35,5 @@ export const noteUpdateSchema = noteSchema
   .partial()
   .extend({ id: noteSchema.shape.id });
 export type NoteUpdate = z.infer<typeof noteUpdateSchema>;
-
-export const notesPageSchema = z.object({
-  notes: z.array(noteSchema),
-  // Where the next page starts; `null` on the last one.
-  nextCursor: countSchema.nullable(),
-});
-export type NotesPage = z.infer<typeof notesPageSchema>;
 
 export const noteTitleFormSchema = z.object({ title: noteTitleSchema });

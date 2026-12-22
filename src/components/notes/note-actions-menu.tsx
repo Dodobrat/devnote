@@ -6,6 +6,7 @@ import {
   ArrowUpRightIcon,
   DownloadIcon,
   EllipsisVerticalIcon,
+  FolderInputIcon,
   LinkIcon,
   PencilIcon,
   PinIcon,
@@ -24,6 +25,7 @@ import {
   DropdownMenuSeparator,
 } from "~/components/ui/dropdown-menu";
 import { toast } from "~/components/ui/toast";
+import { PINNED_FOLDER_ID } from "~/constants/folders";
 import { useDeleteNotes } from "~/hooks/use-delete-notes";
 import { downloadFile } from "~/lib/download-file";
 import { normalizeError } from "~/lib/normalize-error";
@@ -33,6 +35,7 @@ import type { Note } from "~/schemas/notes/notes";
 
 import { EditNoteTitleDialog } from "./edit-note-title-dialog";
 import { ManageTagsDialog } from "./manage-tags-dialog";
+import { MoveToFolderDialog } from "./move-to-folder-dialog";
 import { NoteDetails } from "./note-details";
 
 type NoteActionsMenuProps = {
@@ -40,7 +43,7 @@ type NoteActionsMenuProps = {
   className?: string;
 } & Pick<React.ComponentProps<typeof DropdownMenuContent>, "side" | "align">;
 
-type NoteDialog = "tags" | "title" | "delete";
+type NoteDialog = "tags" | "title" | "move" | "delete";
 
 export function NoteActionsMenu({
   note,
@@ -54,8 +57,10 @@ export function NoteActionsMenu({
   const [openDialog, setOpenDialog] = useState<NoteDialog | null>(null);
   const closeDialog = () => setOpenDialog(null);
 
+  const isPinned = note.folderId === PINNED_FOLDER_ID;
+
   const pinMutation = useMutation({
-    mutationFn: note.isPinned ? notesApi.unpin : notesApi.pin,
+    mutationFn: isPinned ? notesApi.unpin : notesApi.pin,
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: noteQueryKeys.all() }),
     // A toast: the menu it was picked from is closed by then.
@@ -117,8 +122,12 @@ export function NoteActionsMenu({
             {t("noteEditTitle")}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => pinMutation.mutate(note.id)}>
-            {note.isPinned ? <PinOffIcon /> : <PinIcon />}
-            {t(note.isPinned ? "noteUnpin" : "notePin")}
+            {isPinned ? <PinOffIcon /> : <PinIcon />}
+            {t(isPinned ? "noteUnpin" : "notePin")}
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setOpenDialog("move")}>
+            <FolderInputIcon />
+            {t("foldersMove")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => void copyLink()}>
@@ -152,6 +161,12 @@ export function NoteActionsMenu({
       <EditNoteTitleDialog
         note={note}
         open={openDialog === "title"}
+        onClose={closeDialog}
+      />
+      <MoveToFolderDialog
+        item={{ type: "note", id: note.id }}
+        name={note.title}
+        open={openDialog === "move"}
         onClose={closeDialog}
       />
       <ConfirmDialog

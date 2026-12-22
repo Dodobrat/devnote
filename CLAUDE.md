@@ -4,7 +4,7 @@ An offline, installable notes app for developers: markdown notes in a CodeMirror
 TypeScript strict + Vite, TanStack Router (file-based) / Query / Form, zod, Jotai, Tailwind v4, shadcn on Base UI
 (`base-nova`), CodeMirror 6, i18next. The alias `~/*` is `src/*`.
 
-There is no back-end. Notes and tags live in the user's own browser (IndexedDB), and that is their only copy: a bug in
+There is no back-end. Notes, folders and tags live in the user's own browser (IndexedDB), and that is their only copy: a bug in
 `api/` can lose them for good. Settings live in local storage.
 
 Detailed rules load by path from `.claude/rules/`:
@@ -71,7 +71,7 @@ No `index.ts` barrels anywhere: import the file itself, so only what is used is 
 | Page              | `<name>-page.tsx` → `<Name>Page`                 | `note-page.tsx`         |
 | Its pending state | `<Name>PagePending`, in the same file            | `NotePagePending`       |
 | Hook              | `use-*.ts` → `use*`                              | `use-draft.ts`          |
-| Requests          | `<feature>Api`, members start with a verb        | `notesApi.search`       |
+| Requests          | `<feature>Api`, members start with a verb        | `notesApi.list`         |
 | Query options     | `<feature>QueryOptions`, `<feature>QueryKeys`    | `noteQueryOptions`      |
 | Schema and type   | `<name>Schema`, `<Name>`                         | `noteSchema`, `Note`    |
 | Atom              | `<name>Atom`                                     | `autosaveAtom`          |

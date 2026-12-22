@@ -1,0 +1,202 @@
+import { useEffect, useEffectEvent, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { pointerIntersection } from "@dnd-kit/collision";
+import { useDraggable, useDroppable } from "@dnd-kit/react";
+import { cn } from "cn";
+import { useAtomValue, useSetAtom } from "jotai";
+import { FolderIcon, FolderOpenIcon, PinIcon } from "lucide-react";
+
+import { SidebarMenu, SidebarMenuButton } from "~/components/ui/sidebar";
+import { PINNED_FOLDER_ID, ROOT_FOLDER_ID } from "~/constants/folders";
+import { KEYS } from "~/constants/keyboard";
+import { NOTES_PAGE_SIZE } from "~/constants/query";
+import { findSiblings, isBuiltInFolder } from "~/lib/notes/note-tree";
+import type { Folder } from "~/schemas/notes/folders";
+import {
+  notesSelectionAtom,
+  openFoldersAtom,
+  setFolderOpenAtom,
+} from "~/store/atoms";
+
+import { FolderActionsMenu } from "./folder-actions-menu";
+import { LoadMoreNotes } from "./load-more-notes";
+import { NoteItem } from "./notes-list";
+import { type NamedTreeItem, useNotesTree } from "./notes-tree-context";
+
+// How long a drag stays on a closed folder before it opens.
+const OPEN_FOLDER_DELAY_MS = 600;
+
+// Padding instead of a margin: the item stays as wide as the sidebar, so there is no gap beside it to drop on.
+const getIndent = (depth: number) => ({
+  paddingInlineStart: `${0.5 + depth}rem`,
+});
+
+type FolderContentsProps = { folderId: string; depth: number };
+
+export function FolderContents({ folderId, depth }: FolderContentsProps) {
+  const { t } = useTranslation();
+  const { tree } = useNotesTree();
+  const [notesLimit, setNotesLimit] = useState(NOTES_PAGE_SIZE);
+  const { folders = [], notes = [] } = tree.get(folderId) ?? {};
+  const isRoot = folderId === ROOT_FOLDER_ID;
+
+  return (
+    <>
+      {isRoot && (
+        <TreeFolder
+          folder={{ id: PINNED_FOLDER_ID, name: t("notesPinned") }}
+          depth={depth}
+        />
+      )}
+      {folders.map((folder) => (
+        <TreeFolder key={folder.id} folder={folder} depth={depth} />
+      ))}
+      {notes.slice(0, notesLimit).map((note) => (
+        <li key={note.id}>
+          <TreeRow item={{ type: "note", id: note.id, name: note.title }}>
+            <NoteItem note={note} style={getIndent(depth)} />
+          </TreeRow>
+        </li>
+      ))}
+      {notes.length > notesLimit && (
+        <li>
+          <LoadMoreNotes
+            key={notesLimit}
+            onReached={() => setNotesLimit(notesLimit + NOTES_PAGE_SIZE)}
+          />
+        </li>
+      )}
+      {!isRoot && folders.length + notes.length === 0 && (
+        <li
+          className="py-1 text-xs text-muted-foreground"
+          style={getIndent(depth)}
+        >
+          {t("foldersEmpty")}
+        </li>
+      )}
+    </>
+  );
+}
+
+function TreeFolder({
+  folder,
+  depth,
+}: {
+  folder: Pick<Folder, "id" | "name">;
+  depth: number;
+}) {
+  const { id, name } = folder;
+  const { drop } = useNotesTree();
+  const isOpen = useAtomValue(openFoldersAtom).includes(id);
+  const setFolderOpen = useSetAtom(setFolderOpenAtom);
+  const openFolder = useEffectEvent(() => setFolderOpen({ id, isOpen: true }));
+
+  const isWaitingToOpen =
+    !isOpen && drop?.placement === "inside" && drop.target.id === id;
+  useEffect(() => {
+    if (!isWaitingToOpen) return;
+    const timeout = setTimeout(openFolder, OPEN_FOLDER_DELAY_MS);
+    return () => clearTimeout(timeout);
+  }, [isWaitingToOpen]);
+
+  const OpenableIcon = isOpen ? FolderOpenIcon : FolderIcon;
+  const Icon = id === PINNED_FOLDER_ID ? PinIcon : OpenableIcon;
+
+  return (
+    <li>
+      <TreeRow item={{ type: "folder", id, name }}>
+        <SidebarMenuButton
+          data-tree-item
+          aria-expanded={isOpen}
+          className="pr-9"
+          style={getIndent(depth)}
+          title={name}
+          onClick={() => setFolderOpen({ id, isOpen: !isOpen })}
+        >
+          <Icon />
+          <span>{name}</span>
+        </SidebarMenuButton>
+        <FolderActionsMenu
+          folder={folder}
+          className="absolute top-0 right-0 opacity-0 group-hover/menu-item:opacity-100 focus-visible:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100"
+        />
+      </TreeRow>
+      {isOpen && (
+        <SidebarMenu
+          aria-label={name}
+          // The line goes down from the middle of the folder's icon, over the background of the items.
+          className="relative before:pointer-events-none before:absolute before:inset-y-0 before:left-(--folder-line) before:z-10 before:w-px before:bg-sidebar-border"
+          style={{ "--folder-line": `${1 + depth}rem` } as React.CSSProperties}
+        >
+          <FolderContents folderId={id} depth={depth + 1} />
+        </SidebarMenu>
+      )}
+    </li>
+  );
+}
+
+// What a note and a folder have in common: they are dragged, dropped on, and moved with Alt and the arrows. Not the `li`,
+// which for a folder has everything in the folder in it.
+function TreeRow({
+  item,
+  children,
+}: React.PropsWithChildren<{ item: NamedTreeItem }>) {
+  const { tree, drop, onMove } = useNotesTree();
+  const isSelecting = useAtomValue(notesSelectionAtom) !== null;
+  const canMove = !isSelecting && !isBuiltInFolder(item.id);
+
+  const id = `${item.type}:${item.id}`;
+  const { ref: draggableRef, isDragSource } = useDraggable({
+    id,
+    data: { item },
+    disabled: !canMove,
+  });
+  const { ref: droppableRef } = useDroppable({
+    id,
+    data: { item },
+    collisionDetector: pointerIntersection,
+  });
+  const isDropTarget =
+    drop?.target.type === item.type && drop.target.id === item.id;
+
+  const moveWithKeys = (event: React.KeyboardEvent<HTMLElement>) => {
+    const { key, altKey, target, currentTarget } = event;
+    const step = { [KEYS.arrowUp]: -1, [KEYS.arrowDown]: 1 }[key];
+    if (!altKey || !step || !canMove) return;
+    // React also sends the keys of the item's open menu and dialogs here.
+    if (!(target instanceof Node && currentTarget.contains(target))) return;
+    event.preventDefault();
+    const siblings = findSiblings({ tree, item });
+    if (!siblings) return;
+    const index = siblings.ids.indexOf(item.id) + step;
+    if (index >= 0 && index < siblings.ids.length)
+      void onMove({ item, folderId: siblings.folderId, index });
+  };
+
+  return (
+    <div
+      ref={(element) => {
+        draggableRef(element);
+        droppableRef(element);
+      }}
+      onKeyDown={moveWithKeys}
+      className={cn(
+        "group/menu-item relative rounded-md",
+        isDragSource && "opacity-50",
+        isDropTarget &&
+          drop.placement === "inside" &&
+          "bg-sidebar-accent ring-1 ring-sidebar-ring",
+      )}
+    >
+      {children}
+      {isDropTarget && drop.placement !== "inside" && (
+        <span
+          className={cn(
+            "pointer-events-none absolute inset-x-0 h-0.5 bg-primary",
+            drop.placement === "before" ? "-top-px" : "-bottom-px",
+          )}
+        />
+      )}
+    </div>
+  );
+}

@@ -4,8 +4,12 @@ import {
   type IDBPTransaction,
   openDB,
   type StoreNames,
+  unwrap,
 } from "idb";
 
+import { PINNED_FOLDER_ID, ROOT_FOLDER_ID } from "~/constants/folders";
+import { StorageError } from "~/lib/errors";
+import type { Folder } from "~/schemas/notes/folders";
 import type { Note } from "~/schemas/notes/notes";
 
 interface NotesDatabase extends DBSchema {
@@ -14,10 +18,14 @@ interface NotesDatabase extends DBSchema {
     value: Note;
     indexes: {
       order: number;
-      isPinned: number;
+      folderId: string;
       title: string;
       tags: string;
     };
+  };
+  folders: {
+    key: string;
+    value: Folder;
   };
   tags: {
     key: string;
@@ -30,25 +38,76 @@ type StoreNameList = [StoreName, ...StoreName[]];
 
 // Users have their notes under this name and version: a change to the stores needs a new version and an upgrade step.
 const DATABASE_NAME = "devnotes-db";
-const DATABASE_VERSION = 2;
+const DATABASE_VERSION = 3;
+
+type UpgradeTransaction = IDBPTransaction<
+  NotesDatabase,
+  StoreName[],
+  "versionchange"
+>;
+
+// Before version 3 a note was pinned or not. Now it is in a folder, and the pinned ones are in a folder of their own. Each
+// of the two keeps its order. The notes are not checked here: one that is not valid is still the user's.
+const moveNotesToFolders = async (transaction: UpgradeTransaction) => {
+  let cursor = await transaction.objectStore("notes").openCursor();
+  while (cursor) {
+    const { isPinned, ...note } = cursor.value as Note & { isPinned?: number };
+    await cursor.update({
+      ...note,
+      folderId: isPinned ? PINNED_FOLDER_ID : ROOT_FOLDER_ID,
+    });
+    cursor = await cursor.continue();
+  }
+};
+
+const openDatabase = () =>
+  new Promise<IDBPDatabase<NotesDatabase>>((resolve, reject) => {
+    openDB<NotesDatabase>(DATABASE_NAME, DATABASE_VERSION, {
+      upgrade(db, oldVersion, _newVersion, transaction) {
+        if (!db.objectStoreNames.contains("notes")) {
+          const notesStore = db.createObjectStore("notes", { keyPath: "id" });
+          notesStore.createIndex("order", "order");
+          notesStore.createIndex("title", "title");
+          notesStore.createIndex("tags", "tags", { multiEntry: true });
+        }
+        if (!db.objectStoreNames.contains("tags")) {
+          db.createObjectStore("tags", { keyPath: "name" });
+        }
+        if (oldVersion < 3) {
+          db.createObjectStore("folders", { keyPath: "id" });
+          const notesStore = transaction.objectStore("notes");
+          notesStore.createIndex("folderId", "folderId");
+          // Not `deleteIndex` of idb: its types only know the indexes there are now.
+          const { indexNames } = unwrap(notesStore);
+          if (indexNames.contains("isPinned"))
+            unwrap(notesStore).deleteIndex("isPinned");
+          // `openDB` reports a failure too.
+          transaction.done.catch(() => {});
+          // `openDB` does not wait for this. Without the abort, an error would leave some notes moved under the new version;
+          // with it, the database stays as it was and does not open.
+          moveNotesToFolders(transaction).catch(() => {
+            try {
+              transaction.abort();
+            } catch {
+              // The failed request has already ended it.
+            }
+          });
+        }
+      },
+      // Another tab still runs a version of the app that does not let go of the database. It is upgraded once that closes.
+      blocked: () => reject(new StorageError("errorStorageBlocked")),
+      // The other way around: a newer version of the app, in another tab, waits for this one.
+      blocking: (_currentVersion, _blockedVersion, event) => {
+        database = undefined;
+        (event.target as IDBDatabase).close();
+      },
+    }).then(resolve, reject);
+  });
 
 let database: Promise<IDBPDatabase<NotesDatabase>> | undefined;
 
 export function getDatabase() {
-  database ??= openDB<NotesDatabase>(DATABASE_NAME, DATABASE_VERSION, {
-    upgrade(db) {
-      if (!db.objectStoreNames.contains("notes")) {
-        const notesStore = db.createObjectStore("notes", { keyPath: "id" });
-        notesStore.createIndex("order", "order");
-        notesStore.createIndex("isPinned", "isPinned");
-        notesStore.createIndex("title", "title");
-        notesStore.createIndex("tags", "tags", { multiEntry: true });
-      }
-      if (!db.objectStoreNames.contains("tags")) {
-        db.createObjectStore("tags", { keyPath: "name" });
-      }
-    },
-  }).catch((error: unknown) => {
+  database ??= openDatabase().catch((error: unknown) => {
     // Lets the next request try to open it again.
     database = undefined;
     throw error;

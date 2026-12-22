@@ -11,6 +11,10 @@ export const en = {
   error: "Something went wrong",
   errorTryAgain: "Try again",
   errorInvalidData: "The data is not valid.",
+  errorStorageBlocked:
+    "DevNote is open in another tab that runs an older version. Close that tab, then try again.",
+  errorStorageFolderInItself: "A folder cannot go into itself.",
+  errorStorageFolderNotFound: "This folder no longer exists.",
   errorStorageNoteNotFound: "This note no longer exists.",
   errorStorageTagExists: "This tag already exists.",
   errorStorageTagNotFound: "This tag no longer exists.",
@@ -69,7 +73,6 @@ export const en = {
   notesTitle: "Notes",
   notesSearch: "Search notes",
   notesPinned: "Pinned Notes",
-  notesUnpinned: "Unpinned Notes",
   notesSearchResults: "Search result",
   notesEmpty: "No notes",
   notesNothingFound: "No notes found",
@@ -81,6 +84,28 @@ export const en = {
   notesExport: "Export",
   notesBulkDelete: "Bulk Delete",
   notesSelected: "{{count}} Selected",
+
+  // Folders
+  foldersTopLevel: "Top level",
+  foldersEmpty: "Empty",
+  foldersActions: "Actions of {{name}}",
+  foldersNewNote: "New note",
+  foldersNew: "New folder",
+  foldersNewDescription: "A folder can hold notes and other folders.",
+  foldersCreate: "Create",
+  foldersRename: "Rename",
+  foldersRenameTitle: "Rename folder",
+  foldersRenameDescription: "The notes in the folder stay as they are.",
+  foldersName: "Name",
+  foldersNamePlaceholder: "Enter a folder name",
+  foldersMove: "Move to folder",
+  foldersMoveTitle: "Move {{name}}",
+  foldersMoveDescription: "Select the folder to move it to.",
+  foldersMoveFailed: "Failed to move {{name}}",
+  foldersMoved: "{{name}} moved, {{position}} of {{count}}",
+  foldersDeleteTitle: "Delete the folder {{name}}?",
+  foldersDeleteDescription:
+    "Only the folder is deleted. The notes and folders in it move one level up.",
 
   // Bulk actions
   notesDeleteSelected: "Delete selected notes",

@@ -24,7 +24,7 @@ leaveSplashAfterFirstRoute(router);
 
 createRoot(rootElement).render(
   <StrictMode>
-    <SpeedInsights />
+    {import.meta.env.PROD && <SpeedInsights />}
     <App queryClient={queryClient} router={router} />
   </StrictMode>,
 );

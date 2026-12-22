@@ -23,6 +23,7 @@ const example = "Hello, World!";
 
 - **Keyboard Shortcuts**: Increase your productivity with a variety of shortcuts
 
+- **Folders**: Drag your notes into folders, and folders into each other
 - **Light / Dark mode**: Choose a theme that suits your preference
 - **Autosave**: Automatically save your work as you type
 
@@ -52,6 +53,12 @@ Use \`Ctrl\` instead of \`Cmd\` on Windows and Linux.
 - \`Cmd + L\`: Select the line, again for the next one
 - \`Cmd + Shift + L\`: Select every match of the selected text
 - \`Cmd + Alt + Up\` / \`Cmd + Alt + Down\`: Add a cursor above / below
+
+In the list of notes:
+
+- \`Up\` / \`Down\`: Go to the previous / next note or folder
+- \`Left\` / \`Right\`: Close / open a folder
+- \`Alt + Up\` / \`Alt + Down\`: Move a note or a folder up / down
 
 The editor also has the [default CodeMirror shortcuts](https://codemirror.net/docs/ref/#commands.defaultKeymap).
 
