@@ -68,6 +68,12 @@ declare module "@tanstack/react-router" {
 const rootElement = document.getElementById("app");
 if (!rootElement) throw new Error("index.html has no #app element");
 
+if (import.meta.env.DEV) {
+  const { seedNotes } = await import("~/lib/notes/seed-notes");
+  // The app reports by itself when the database does not open.
+  await seedNotes().catch(console.error);
+}
+
 leaveSplashAfterFirstRoute(router);
 
 createRoot(rootElement).render(

@@ -38,7 +38,7 @@ type StoreNameList = [StoreName, ...StoreName[]];
 
 // Users have their notes under this name and version: a change to the stores needs a new version and an upgrade step.
 const DATABASE_NAME = "devnotes-db";
-const DATABASE_VERSION = 3;
+const DATABASE_VERSION = 4;
 
 type UpgradeTransaction = IDBPTransaction<
   NotesDatabase,
@@ -58,6 +58,25 @@ const moveNotesToFolders = async (transaction: UpgradeTransaction) => {
     });
     cursor = await cursor.continue();
   }
+};
+
+// Version 4 gave notes and folders an icon and a color.
+const addAppearance = async (transaction: UpgradeTransaction) => {
+  const appearance = { icon: null, color: null };
+  const notesStore = transaction.objectStore("notes");
+  for (const note of await notesStore.getAll())
+    await notesStore.put({ ...note, ...appearance });
+  const foldersStore = transaction.objectStore("folders");
+  for (const folder of await foldersStore.getAll())
+    await foldersStore.put({ ...folder, ...appearance });
+};
+
+const upgradeStoredItems = async (
+  transaction: UpgradeTransaction,
+  oldVersion: number,
+) => {
+  if (oldVersion < 3) await moveNotesToFolders(transaction);
+  if (oldVersion < 4) await addAppearance(transaction);
 };
 
 const openDatabase = () =>
@@ -81,18 +100,18 @@ const openDatabase = () =>
           const { indexNames } = unwrap(notesStore);
           if (indexNames.contains("isPinned"))
             unwrap(notesStore).deleteIndex("isPinned");
-          // `openDB` reports a failure too.
-          transaction.done.catch(() => {});
-          // `openDB` does not wait for this. Without the abort, an error would leave some notes moved under the new version;
-          // with it, the database stays as it was and does not open.
-          moveNotesToFolders(transaction).catch(() => {
-            try {
-              transaction.abort();
-            } catch {
-              // The failed request has already ended it.
-            }
-          });
         }
+        // `openDB` reports a failure too.
+        transaction.done.catch(() => {});
+        // `openDB` does not wait for this. Without the abort, an error would leave some items changed under the new version;
+        // with it, the database stays as it was and does not open.
+        upgradeStoredItems(transaction, oldVersion).catch(() => {
+          try {
+            transaction.abort();
+          } catch {
+            // The failed request has already ended it.
+          }
+        });
       },
       // Another tab still runs a version of the app that does not let go of the database. It is upgraded once that closes.
       blocked: () => reject(new StorageError("errorStorageBlocked")),

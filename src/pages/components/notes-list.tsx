@@ -1,7 +1,8 @@
-import { Link, useMatchRoute } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { useAtom } from "jotai";
-import { SquareCheckBigIcon, SquareIcon } from "lucide-react";
+import { SquareCheckBigIcon, SquareIcon, StickyNoteIcon } from "lucide-react";
 
+import { ItemIcon } from "~/components/notes/item-icon";
 import { NoteActionsMenu } from "~/components/notes/note-actions-menu";
 import {
   SidebarMenu,
@@ -54,7 +55,6 @@ export function NoteItem({ note, style }: NoteItemProps) {
 
 function NoteLink({ note, style }: NoteItemProps) {
   const { isMobile } = useSidebar();
-  const matchRoute = useMatchRoute();
   const linkProps = {
     to: "/note/$noteId",
     params: { noteId: note.id },
@@ -66,10 +66,11 @@ function NoteLink({ note, style }: NoteItemProps) {
         data-tree-item
         className="pr-9"
         style={style}
-        isActive={Boolean(matchRoute(linkProps))}
         title={note.title}
-        render={<Link {...linkProps} />}
+        // Not `useMatchRoute`: it renders every note again on each navigation, the link only when it becomes active or stops.
+        render={<Link {...linkProps} activeProps={{ "data-active": "" }} />}
       >
+        <ItemIcon item={note} DefaultIcon={StickyNoteIcon} />
         <span>{note.title}</span>
       </SidebarMenuButton>
       <NoteActionsMenu

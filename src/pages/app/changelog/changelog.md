@@ -3,6 +3,7 @@
 ### Added
 
 - Folders in the sidebar: create, nest, rename and delete them, and drag notes and folders where you want them
+- Icons and colors for notes and folders, from `Icon and color` in their menu
 - Pinned notes are in a folder of their own, always the first one
 - The sidebar works with the arrow keys, and `Alt + Up` / `Alt + Down` moves a note or a folder
 - Setting to hide the install button

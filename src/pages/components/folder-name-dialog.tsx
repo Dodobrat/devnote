@@ -67,7 +67,7 @@ export function RenameFolderDialog({
         <FolderNameForm
           name={name}
           submitLabel={t("foldersRename")}
-          saveName={(newName) => foldersApi.rename({ id, name: newName })}
+          saveName={(newName) => foldersApi.update({ id, name: newName })}
           onDone={onClose}
         />
       </DialogContent>
@@ -83,7 +83,7 @@ function FolderNameForm({
 }: {
   name: string;
   submitLabel: string;
-  saveName: (name: string) => Promise<void>;
+  saveName: (name: string) => Promise<unknown>;
   onDone: () => void;
 }) {
   const { t } = useTranslation();

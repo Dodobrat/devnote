@@ -117,6 +117,8 @@ export const notesApi = {
         isProtected: 0,
         note,
         tags: [],
+        icon: null,
+        color: null,
       } satisfies Note);
       const otherNotes = await listInFolder(transaction, newNote.folderId);
       await transaction.objectStore("notes").add(newNote);

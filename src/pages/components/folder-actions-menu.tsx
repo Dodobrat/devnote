@@ -6,6 +6,7 @@ import {
   EllipsisVerticalIcon,
   FolderInputIcon,
   FolderPlusIcon,
+  PaletteIcon,
   PencilIcon,
   PlusIcon,
   Trash2Icon,
@@ -14,6 +15,7 @@ import {
 import { foldersApi } from "~/api/notes/folders";
 import { ConfirmDialog } from "~/components/confirm-dialog";
 import { IconMenuTrigger } from "~/components/icon-menu-trigger";
+import { AppearanceDialog } from "~/components/notes/appearance-dialog";
 import { MoveToFolderDialog } from "~/components/notes/move-to-folder-dialog";
 import {
   DropdownMenu,
@@ -29,13 +31,13 @@ import type { Folder } from "~/schemas/notes/folders";
 
 import { NewFolderDialog, RenameFolderDialog } from "./folder-name-dialog";
 
-type FolderDialog = "new" | "rename" | "move" | "delete";
+type FolderDialog = "new" | "rename" | "appearance" | "move" | "delete";
 
 export function FolderActionsMenu({
   folder,
   className,
 }: {
-  folder: Pick<Folder, "id" | "name">;
+  folder: Pick<Folder, "id" | "name" | "icon" | "color">;
   className?: string;
 }) {
   const { t } = useTranslation();
@@ -86,6 +88,10 @@ export function FolderActionsMenu({
                 <PencilIcon />
                 {t("foldersRename")}
               </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setOpenDialog("appearance")}>
+                <PaletteIcon />
+                {t("appearanceChange")}
+              </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setOpenDialog("move")}>
                 <FolderInputIcon />
                 {t("foldersMove")}
@@ -111,6 +117,12 @@ export function FolderActionsMenu({
       <RenameFolderDialog
         folder={folder}
         open={openDialog === "rename"}
+        onClose={closeDialog}
+      />
+      <AppearanceDialog
+        item={{ ...folder, type: "folder" }}
+        name={name}
+        open={openDialog === "appearance"}
         onClose={closeDialog}
       />
       <MoveToFolderDialog

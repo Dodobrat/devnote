@@ -1,19 +1,17 @@
 import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import { useAtom } from "jotai";
 
 import { notesApi } from "~/api/notes/notes";
 import { toast } from "~/components/ui/toast";
 import { noteQueryKeys } from "~/queries/notes/notes";
-import { lastOpenedNoteAtom } from "~/store/atoms";
+import { jotaiStore, lastOpenedNoteAtom } from "~/store/atoms";
 
 // Deletes the notes and leaves the page of one of them, if it is open, without asking about its unsaved text.
 export function useDeleteNotes({ onDeleted }: { onDeleted?: () => void } = {}) {
   const { t } = useTranslation();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [lastOpenedNoteId, setLastOpenedNoteId] = useAtom(lastOpenedNoteAtom);
 
   return useMutation({
     mutationFn: notesApi.delete,
@@ -23,7 +21,9 @@ export function useDeleteNotes({ onDeleted }: { onDeleted?: () => void } = {}) {
       );
       if (isOpen)
         await router.navigate({ to: "/note/new", ignoreBlocker: true });
-      if (ids.includes(lastOpenedNoteId)) setLastOpenedNoteId("");
+      // From the store: every note of the sidebar has this hook, and would render again whenever another note opens.
+      if (ids.includes(jotaiStore.get(lastOpenedNoteAtom)))
+        jotaiStore.set(lastOpenedNoteAtom, "");
       for (const id of ids)
         queryClient.removeQueries({ queryKey: noteQueryKeys.detail(id) });
       void queryClient.invalidateQueries({ queryKey: noteQueryKeys.all() });

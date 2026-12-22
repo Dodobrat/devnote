@@ -7,7 +7,7 @@ installable PWA that works offline. Notes stay in your browser (IndexedDB); ther
 
 ```sh
 npm install
-npm run dev # http://localhost:3000
+npm run dev
 ```
 
 | Command                     | What it does                                                            |

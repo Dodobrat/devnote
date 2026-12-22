@@ -2,6 +2,7 @@ import z from "zod";
 
 import { zodI18nKey } from "~/lib/zod-error-map";
 
+import { appearanceSchema } from "./appearance";
 import { folderIdSchema } from "./folders";
 
 const TITLE_MIN_LENGTH = 2;
@@ -27,11 +28,19 @@ export const noteSchema = z.object({
   isProtected: flagSchema,
   note: z.string(),
   tags: z.array(z.string().min(1)),
+  ...appearanceSchema.shape,
 });
 export type Note = z.infer<typeof noteSchema>;
 
 export const noteUpdateSchema = noteSchema
-  .pick({ isProtected: true, note: true, title: true, tags: true })
+  .pick({
+    isProtected: true,
+    note: true,
+    title: true,
+    tags: true,
+    icon: true,
+    color: true,
+  })
   .partial()
   .extend({ id: noteSchema.shape.id });
 export type NoteUpdate = z.infer<typeof noteUpdateSchema>;

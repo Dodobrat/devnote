@@ -95,7 +95,7 @@ Reference feature: notes (`schemas/notes/notes.ts`, `api/notes/notes.ts`, `queri
 
 # Commands
 
-- `npm run dev`: the dev server, on port 3000
+- `npm run dev`: the dev server. An address without notes gets example ones (`lib/notes/seed-notes.ts`)
 - `npm run types`: the type check
 - `npm run rules:fix`: ESLint, then Prettier
 - `npm run lint:tw-canonical -- --fix`: Tailwind classes in their canonical form

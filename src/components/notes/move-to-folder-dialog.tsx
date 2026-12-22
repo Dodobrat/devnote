@@ -27,6 +27,8 @@ import {
 import { foldersQueryOptions } from "~/queries/notes/folders";
 import { notesQueryOptions } from "~/queries/notes/notes";
 
+import { ItemIcon } from "./item-icon";
+
 type MoveToFolderDialogProps = {
   item: TreeItem;
   name: string;
@@ -86,7 +88,7 @@ function Destinations({
     <div className="grid gap-2">
       <MutationError error={moveMutation.error} />
       <ul>
-        {listDestinations({ tree, item }).map(({ id, name, depth }) => (
+        {listDestinations({ tree, item }).map(({ id, depth, ...folder }) => (
           <li key={id} style={{ paddingInlineStart: `${depth}rem` }}>
             <Button
               variant="ghost"
@@ -100,9 +102,9 @@ function Destinations({
                 )
               }
             >
-              <FolderIcon data-icon="inline-start" />
+              <ItemIcon item={folder} DefaultIcon={FolderIcon} />
               <span className="grow truncate text-left">
-                {getName({ id, name })}
+                {getName({ id, name: folder.name })}
               </span>
               {id === currentFolderId && <CheckIcon />}
             </Button>

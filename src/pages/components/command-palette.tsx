@@ -11,6 +11,7 @@ import {
   TerminalIcon,
 } from "lucide-react";
 
+import { ItemIcon } from "~/components/notes/item-icon";
 import { TagList } from "~/components/notes/tag-list";
 import { ShortcutKey } from "~/components/shortcut-key";
 import {
@@ -249,7 +250,7 @@ function NoteCommands({ prompt, onDone }: CommandsProps & { prompt: string }) {
             });
           }}
         >
-          <StickyNoteIcon />
+          <ItemIcon item={note} DefaultIcon={StickyNoteIcon} />
           <div className="grid gap-1">
             <span className="font-medium">{note.title}</span>
             <TagList tags={note.tags} />

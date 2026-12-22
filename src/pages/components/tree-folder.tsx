@@ -4,8 +4,14 @@ import { pointerIntersection } from "@dnd-kit/collision";
 import { useDraggable, useDroppable } from "@dnd-kit/react";
 import { cn } from "cn";
 import { useAtomValue, useSetAtom } from "jotai";
-import { FolderIcon, FolderOpenIcon, PinIcon } from "lucide-react";
+import {
+  ChevronRightIcon,
+  FolderIcon,
+  FolderOpenIcon,
+  PinIcon,
+} from "lucide-react";
 
+import { ItemIcon } from "~/components/notes/item-icon";
 import { SidebarMenu, SidebarMenuButton } from "~/components/ui/sidebar";
 import { PINNED_FOLDER_ID, ROOT_FOLDER_ID } from "~/constants/folders";
 import { KEYS } from "~/constants/keyboard";
@@ -31,6 +37,9 @@ const getIndent = (depth: number) => ({
   paddingInlineStart: `${0.5 + depth}rem`,
 });
 
+// The room of a folder's chevron, so the icons of its notes and folders are in one line.
+const CHEVRON_WIDTH = 1.25;
+
 type FolderContentsProps = { folderId: string; depth: number };
 
 export function FolderContents({ folderId, depth }: FolderContentsProps) {
@@ -44,7 +53,12 @@ export function FolderContents({ folderId, depth }: FolderContentsProps) {
     <>
       {isRoot && (
         <TreeFolder
-          folder={{ id: PINNED_FOLDER_ID, name: t("notesPinned") }}
+          folder={{
+            id: PINNED_FOLDER_ID,
+            name: t("notesPinned"),
+            icon: null,
+            color: null,
+          }}
           depth={depth}
         />
       )}
@@ -54,7 +68,7 @@ export function FolderContents({ folderId, depth }: FolderContentsProps) {
       {notes.slice(0, notesLimit).map((note) => (
         <li key={note.id}>
           <TreeRow item={{ type: "note", id: note.id, name: note.title }}>
-            <NoteItem note={note} style={getIndent(depth)} />
+            <NoteItem note={note} style={getIndent(depth + CHEVRON_WIDTH)} />
           </TreeRow>
         </li>
       ))}
@@ -69,7 +83,7 @@ export function FolderContents({ folderId, depth }: FolderContentsProps) {
       {!isRoot && folders.length + notes.length === 0 && (
         <li
           className="py-1 text-xs text-muted-foreground"
-          style={getIndent(depth)}
+          style={getIndent(depth + CHEVRON_WIDTH)}
         >
           {t("foldersEmpty")}
         </li>
@@ -82,7 +96,7 @@ function TreeFolder({
   folder,
   depth,
 }: {
-  folder: Pick<Folder, "id" | "name">;
+  folder: Pick<Folder, "id" | "name" | "icon" | "color">;
   depth: number;
 }) {
   const { id, name } = folder;
@@ -100,7 +114,6 @@ function TreeFolder({
   }, [isWaitingToOpen]);
 
   const OpenableIcon = isOpen ? FolderOpenIcon : FolderIcon;
-  const Icon = id === PINNED_FOLDER_ID ? PinIcon : OpenableIcon;
 
   return (
     <li>
@@ -108,12 +121,22 @@ function TreeFolder({
         <SidebarMenuButton
           data-tree-item
           aria-expanded={isOpen}
-          className="pr-9"
+          className="pr-9 font-medium"
           style={getIndent(depth)}
           title={name}
           onClick={() => setFolderOpen({ id, isOpen: !isOpen })}
         >
-          <Icon />
+          {/* With the weight of the name, it tells a folder from a note, as both can have the same icon. */}
+          <ChevronRightIcon
+            className={cn(
+              "-mr-1 text-muted-foreground transition-transform",
+              isOpen && "rotate-90",
+            )}
+          />
+          <ItemIcon
+            item={folder}
+            DefaultIcon={id === PINNED_FOLDER_ID ? PinIcon : OpenableIcon}
+          />
           <span>{name}</span>
         </SidebarMenuButton>
         <FolderActionsMenu
@@ -124,7 +147,7 @@ function TreeFolder({
       {isOpen && (
         <SidebarMenu
           aria-label={name}
-          // The line goes down from the middle of the folder's icon, over the background of the items.
+          // The line goes down from the middle of the folder's chevron, over the background of the items.
           className="relative before:pointer-events-none before:absolute before:inset-y-0 before:left-(--folder-line) before:z-10 before:w-px before:bg-sidebar-border"
           style={{ "--folder-line": `${1 + depth}rem` } as React.CSSProperties}
         >

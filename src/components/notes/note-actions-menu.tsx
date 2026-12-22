@@ -8,6 +8,7 @@ import {
   EllipsisVerticalIcon,
   FolderInputIcon,
   LinkIcon,
+  PaletteIcon,
   PencilIcon,
   PinIcon,
   PinOffIcon,
@@ -33,6 +34,7 @@ import { getExportFileNames } from "~/lib/notes/export-notes";
 import { noteQueryKeys } from "~/queries/notes/notes";
 import type { Note } from "~/schemas/notes/notes";
 
+import { AppearanceDialog } from "./appearance-dialog";
 import { EditNoteTitleDialog } from "./edit-note-title-dialog";
 import { ManageTagsDialog } from "./manage-tags-dialog";
 import { MoveToFolderDialog } from "./move-to-folder-dialog";
@@ -43,7 +45,7 @@ type NoteActionsMenuProps = {
   className?: string;
 } & Pick<React.ComponentProps<typeof DropdownMenuContent>, "side" | "align">;
 
-type NoteDialog = "tags" | "title" | "move" | "delete";
+type NoteDialog = "tags" | "title" | "appearance" | "move" | "delete";
 
 export function NoteActionsMenu({
   note,
@@ -121,6 +123,10 @@ export function NoteActionsMenu({
             <PencilIcon />
             {t("noteEditTitle")}
           </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setOpenDialog("appearance")}>
+            <PaletteIcon />
+            {t("appearanceChange")}
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={() => pinMutation.mutate(note.id)}>
             {isPinned ? <PinOffIcon /> : <PinIcon />}
             {t(isPinned ? "noteUnpin" : "notePin")}
@@ -161,6 +167,12 @@ export function NoteActionsMenu({
       <EditNoteTitleDialog
         note={note}
         open={openDialog === "title"}
+        onClose={closeDialog}
+      />
+      <AppearanceDialog
+        item={{ ...note, type: "note" }}
+        name={note.title}
+        open={openDialog === "appearance"}
         onClose={closeDialog}
       />
       <MoveToFolderDialog

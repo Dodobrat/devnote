@@ -90,15 +90,24 @@ export function listDestinations({
   tree: NoteTree;
   item: TreeItem;
 }) {
-  const destinations: { id: string; name: string; depth: number }[] = [];
-  const add = ({ id, name, depth }: (typeof destinations)[number]) => {
+  const destinations: (Pick<Folder, "id" | "name" | "icon" | "color"> & {
+    depth: number;
+  })[] = [];
+  const add = ({
+    id,
+    name,
+    icon,
+    color,
+    depth,
+  }: (typeof destinations)[number]) => {
     if (item.type === "folder" && item.id === id) return;
-    destinations.push({ id, name, depth });
+    destinations.push({ id, name, icon, color, depth });
     for (const folder of tree.get(id)?.folders ?? [])
-      add({ id: folder.id, name: folder.name, depth: depth + 1 });
+      add({ ...folder, depth: depth + 1 });
   };
-  add({ id: PINNED_FOLDER_ID, name: "", depth: 0 });
-  add({ id: ROOT_FOLDER_ID, name: "", depth: 0 });
+  const builtIn = { name: "", icon: null, color: null, depth: 0 };
+  add({ id: PINNED_FOLDER_ID, ...builtIn });
+  add({ id: ROOT_FOLDER_ID, ...builtIn });
   return destinations;
 }
 

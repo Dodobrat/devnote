@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Link, useMatchRoute } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { PlusIcon } from "lucide-react";
 
 import {
@@ -19,7 +19,6 @@ const LINKS = [
 
 export function SidebarLinks() {
   const { t } = useTranslation();
-  const matchRoute = useMatchRoute();
 
   return (
     <SidebarGroup>
@@ -28,8 +27,7 @@ export function SidebarLinks() {
           {LINKS.map(({ to, label, Icon }) => (
             <SidebarMenuItem key={to}>
               <SidebarMenuButton
-                isActive={Boolean(matchRoute({ to }))}
-                render={<Link to={to} />}
+                render={<Link to={to} activeProps={{ "data-active": "" }} />}
               >
                 <Icon />
                 <span>{t(label)}</span>

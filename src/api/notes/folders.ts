@@ -10,7 +10,12 @@ import {
   LAST_INDEX,
 } from "~/lib/notes/note-tree";
 import { uuid } from "~/lib/utils";
-import { type Folder, folderSchema } from "~/schemas/notes/folders";
+import {
+  type Folder,
+  folderSchema,
+  type FolderUpdate,
+  folderUpdateSchema,
+} from "~/schemas/notes/folders";
 import { noteSchema } from "~/schemas/notes/notes";
 
 import { byOrder, putInOrder, UNORDERED } from "./order";
@@ -69,21 +74,31 @@ export const foldersApi = {
     return folderSchema.array().parse(folders.sort(byOrder));
   },
 
-  // A new folder goes last of the folders in its parent.
+  // A new folder goes last of the folders in its parent. Returns its id.
   create: ({ name, parentId }: Pick<Folder, "name" | "parentId">) =>
-    writeFolders((transaction) =>
-      placeFolder(transaction, {
-        folder: { id: uuid(), name, parentId, order: UNORDERED },
-        index: LAST_INDEX,
-      }),
-    ),
-
-  rename: ({ id, name }: Pick<Folder, "id" | "name">) =>
     writeFolders(async (transaction) => {
-      const folder = await getOrThrow(transaction, id);
+      const id = uuid();
+      await placeFolder(transaction, {
+        folder: {
+          id,
+          name,
+          parentId,
+          order: UNORDERED,
+          icon: null,
+          color: null,
+        },
+        index: LAST_INDEX,
+      });
+      return id;
+    }),
+
+  update: (update: FolderUpdate) =>
+    writeFolders(async (transaction) => {
+      const changes = folderUpdateSchema.parse(update);
+      const folder = await getOrThrow(transaction, changes.id);
       await transaction
         .objectStore("folders")
-        .put(folderSchema.parse({ ...folder, name }));
+        .put(folderSchema.parse({ ...folder, ...changes }));
     }),
 
   // `index` counts the folders in the new parent without the moved one.

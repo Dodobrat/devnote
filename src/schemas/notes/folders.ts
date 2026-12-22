@@ -2,6 +2,8 @@ import z from "zod";
 
 import { zodI18nKey } from "~/lib/zod-error-map";
 
+import { appearanceSchema } from "./appearance";
+
 const NAME_MAX_LENGTH = 100;
 
 // A folder the user made, or one of `constants/folders.ts`.
@@ -19,7 +21,14 @@ export const folderSchema = z.object({
   name: folderNameSchema,
   parentId: folderIdSchema,
   order: z.number().int(),
+  ...appearanceSchema.shape,
 });
 export type Folder = z.infer<typeof folderSchema>;
+
+export const folderUpdateSchema = folderSchema
+  .pick({ name: true, icon: true, color: true })
+  .partial()
+  .extend({ id: folderSchema.shape.id });
+export type FolderUpdate = z.infer<typeof folderUpdateSchema>;
 
 export const folderNameFormSchema = z.object({ name: folderNameSchema });
