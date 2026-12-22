@@ -11,7 +11,7 @@ export function PageSection({
   return (
     <section className="flex flex-col items-start gap-2">
       <header>
-        <h2 className="text-lg font-semibold md:text-xl">{title}</h2>
+        <h2 className="text-lg font-semibold @md:text-xl">{title}</h2>
         <p className="text-muted-foreground">{description}</p>
       </header>
       {children}

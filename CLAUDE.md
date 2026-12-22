@@ -2,7 +2,7 @@
 
 An offline, installable notes app for developers: markdown notes in a CodeMirror editor, driven by the keyboard. React 19 +
 TypeScript strict + Vite, TanStack Router (file-based) / Query / Form, zod, Jotai, Tailwind v4, shadcn on Base UI
-(`base-nova`), CodeMirror 6, i18next. The alias `~/*` is `src/*`.
+(`base-vega`), CodeMirror 6, i18next. The alias `~/*` is `src/*`.
 
 There is no back-end. Notes, folders and tags live in the user's own browser (IndexedDB), and that is their only copy: a bug in
 `api/` can lose them for good. Settings live in local storage.

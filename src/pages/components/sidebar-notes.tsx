@@ -57,7 +57,7 @@ export function SidebarNotes() {
             <SidebarInput
               aria-label={t("notesSearch")}
               placeholder={t("notesSearch")}
-              className="pr-15 pl-8"
+              className="h-9 pr-15 pl-8"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />

@@ -23,7 +23,11 @@
     overflow-wrap: break-word;
     margin-trim: block-start;
 
-    @media (min-width: 48rem), print {
+    @container (min-width: 28rem) {
+      font-size: var(--typeset-size);
+    }
+
+    @media print {
       font-size: var(--typeset-size);
     }
 

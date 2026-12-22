@@ -13,6 +13,7 @@
 
 ### Refactor
 
+- New font (Inter), and roomier buttons, fields and dialogs
 - Simplified the sidebar notes list to a single compact design
 - Dialogs on mobile instead of drawers
 - Import takes `.md` and `.zip` files at once

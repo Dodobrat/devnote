@@ -71,7 +71,7 @@ export function CommandPalette() {
       onOpenChangeComplete={(open) => {
         if (!open) setPrompt("");
       }}
-      className="sm:max-w-lg"
+      className="max-w-lg"
     >
       {/* The notes come filtered from the search. */}
       <Command shouldFilter={!isNotes}>

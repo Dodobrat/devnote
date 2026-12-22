@@ -11,8 +11,8 @@ paths:
 
 ## Components
 
-- `components/ui/` is generated: stock shadcn (`base-nova`, neutral) with the fewest changes. Compose it, do not hand-patch it.
-  Parts nothing uses are deleted; adding the component again brings them back. The only other edits are `t()` for its built-in text, `isLetterKey` for its shortcuts, safe areas, and dialogs that scroll. Add one
+- `components/ui/` is generated: stock shadcn (`base-vega`, neutral) with the fewest changes. Compose it, do not hand-patch it.
+  Its files stay complete: do not delete the parts nothing uses. The only edits are `t()` for its built-in text, `isLetterKey` for its shortcuts, safe areas, dialogs that scroll, and container queries instead of `sm:`/`md:` (see Styling). Add one
   with `npx shadcn@latest add <name>`, then `npm run ui:theme src/components/ui/<name>.tsx` (drops `dark:` classes),
   `npm run lint:tw-canonical -- --fix` and `npm run rules:fix`, and review the diff. It is built on Base UI, not Radix: `render`
   instead of `asChild`.
@@ -49,11 +49,15 @@ paths:
 - No `dark:` classes; ESLint fails on them. Light and dark differ only in the values of the tokens in `styles/index.css`.
 - `styles/index.css` keeps the shape the shadcn CLI writes: every variable in both `:root` and `.dark`, stock values. App tokens
   are only what shadcn lacks. No token that is another one at some opacity (`bg-primary/10`).
-- `styles/typeset.css` is shadcn's typeset, for rendered markdown (`className="typeset"`): do not edit it. App-wide `@utility`
+- `styles/typeset.css` is shadcn's typeset, for rendered markdown (`className="typeset"`): do not edit it, except that its text
+  size follows the container. App-wide `@utility`
   go in `utilities.css`, the CSS of a feature in `<feature>.css`.
 - Conditional classes go through `cn()`, never a template literal. Tailwind only sees complete class names: no `bg-${color}-500`.
-- Mobile first, then `sm:`/`md:`. A component that sits in different places adapts to its container (`@container`, `@sm:`).
-  Fixed edges respect the safe area (`pt-safe`): the app is installed on phones.
+- No `sm:`/`md:` or other width media queries: narrow first, then `@xs:`/`@md:` of the nearest `@container` (`PageContent` and
+  the dialog popups are one). An element cannot query itself, and without a container above it the variant never applies. What is
+  fixed to the screen has no container: size it with `max-w-*` or `clamp()`. Only `useIsMobile`, which picks the sidebar or its
+  sheet, reads the screen's width. Media queries stay for what is not a size (`pointer`, `prefers-*`, `print`).
+- Fixed edges respect the safe area (`pt-safe`): the app is installed on phones.
 
 ## Loading, empty, error
 

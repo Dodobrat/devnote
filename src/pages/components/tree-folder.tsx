@@ -141,7 +141,7 @@ function TreeFolder({
         </SidebarMenuButton>
         <FolderActionsMenu
           folder={folder}
-          className="absolute top-0 right-0 opacity-0 group-hover/menu-item:opacity-100 focus-visible:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100"
+          className="absolute top-0 right-0 size-8 opacity-0 group-hover/menu-item:opacity-100 focus-visible:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100"
         />
       </TreeRow>
       {isOpen && (

@@ -12,7 +12,7 @@ export function DialogBody({
   return (
     <div
       className={cn(
-        "relative -mx-4 -my-1 min-h-0 overflow-y-auto px-4 py-1 [&:not(:has(~[data-slot=dialog-footer]))]:-mb-4 [&:not(:has(~[data-slot=dialog-footer]))]:pb-4",
+        "relative -mx-6 -my-1 min-h-0 overflow-y-auto px-6 py-1 [&:not(:has(~[data-slot=dialog-footer]))]:-mb-6 [&:not(:has(~[data-slot=dialog-footer]))]:pb-6",
         className,
       )}
       {...props}

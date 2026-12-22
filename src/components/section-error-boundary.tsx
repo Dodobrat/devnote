@@ -31,26 +31,28 @@ function SectionError({ error, reset }: ErrorComponentProps) {
   const queryErrorResetBoundary = useQueryErrorResetBoundary();
 
   return (
-    // Room on the right for the full size button from `sm`; below that it goes under the text.
-    <Alert
-      variant="destructive"
-      className="sm:has-data-[slot=alert-action]:pr-36"
-    >
-      <AlertCircleIcon />
-      <AlertTitle>{t("error")}</AlertTitle>
-      <AlertDescription>{normalizeError(error, t)}</AlertDescription>
-      <AlertAction>
-        <Button
-          variant="outline"
-          onClick={() => {
-            queryErrorResetBoundary.reset();
-            reset();
-          }}
-        >
-          <RotateCcw data-icon="inline-start" />
-          {t("errorTryAgain")}
-        </Button>
-      </AlertAction>
-    </Alert>
+    <div className="@container">
+      {/* Room on the right for the full size button when there is space; in the sidebar it goes under the text. */}
+      <Alert
+        variant="destructive"
+        className="has-data-[slot=alert-action]:pr-4 @xs:has-data-[slot=alert-action]:pr-36"
+      >
+        <AlertCircleIcon />
+        <AlertTitle>{t("error")}</AlertTitle>
+        <AlertDescription>{normalizeError(error, t)}</AlertDescription>
+        <AlertAction className="static col-start-2 mt-1.5 @xs:absolute @xs:mt-0">
+          <Button
+            variant="outline"
+            onClick={() => {
+              queryErrorResetBoundary.reset();
+              reset();
+            }}
+          >
+            <RotateCcw data-icon="inline-start" />
+            {t("errorTryAgain")}
+          </Button>
+        </AlertAction>
+      </Alert>
+    </div>
   );
 }
