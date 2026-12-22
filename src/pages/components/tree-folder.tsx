@@ -9,9 +9,6 @@ import {
   FolderIcon,
   FolderOpenIcon,
   PinIcon,
-  SquareCheckBigIcon,
-  SquareIcon,
-  SquareMinusIcon,
 } from "lucide-react";
 
 import { ItemIcon } from "~/components/notes/item-icon";
@@ -36,6 +33,7 @@ import { FolderActionsMenu } from "./folder-actions-menu";
 import { LoadMoreNotes } from "./load-more-notes";
 import { NoteItem } from "./note-item";
 import { type NamedTreeItem, useNotesTree } from "./notes-tree-context";
+import { SelectionIcon } from "./selection-icon";
 import { getFolderElementId } from "./use-show-folder";
 
 // How long a drag stays on a closed folder before it opens.
@@ -225,8 +223,7 @@ function SelectableFolder({
     setSelection({ ...selection, ids });
   };
 
-  const UnselectedIcon = isPartlySelected ? SquareMinusIcon : SquareIcon;
-  const Icon = isSelected ? SquareCheckBigIcon : UnselectedIcon;
+  const checked = isPartlySelected ? "mixed" : isSelected;
 
   return (
     <>
@@ -248,14 +245,14 @@ function SelectableFolder({
         id={getFolderElementId(id)}
         data-tree-item
         aria-expanded={isOpen}
-        aria-pressed={isPartlySelected ? "mixed" : isSelected}
+        aria-pressed={checked}
         aria-disabled={isEmpty}
         className="pr-9 font-medium"
         style={getIndent(depth + CHEVRON_WIDTH)}
         title={name}
         onClick={toggleNotes}
       >
-        <Icon />
+        <SelectionIcon action={selection.action} checked={checked} />
         <span>{name}</span>
       </SidebarMenuButton>
     </>

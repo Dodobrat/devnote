@@ -13,7 +13,6 @@ import {
 
 import { PageContent } from "~/components/route/page-content";
 import { PageHeader } from "~/components/route/page-header";
-import { Button } from "~/components/ui/button";
 import {
   Field,
   FieldContent,
@@ -23,6 +22,7 @@ import {
   FieldTitle,
 } from "~/components/ui/field";
 import { Switch } from "~/components/ui/switch";
+import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 import { useTheme } from "~/hooks/use-theme";
 import type { SidebarSide, Theme } from "~/schemas/preferences";
 import {
@@ -134,26 +134,34 @@ function ChoiceSetting<Value extends string>({
   return (
     <Field
       orientation="responsive"
-      aria-label={title}
       className="p-4 @md/field-group:has-[>[data-slot=field-content]]:items-center"
     >
       <FieldContent>
         <FieldTitle>{title}</FieldTitle>
         <FieldDescription>{description}</FieldDescription>
       </FieldContent>
-      <div className="flex flex-wrap gap-2">
+      <ToggleGroup
+        aria-label={title}
+        variant="outline"
+        spacing={0}
+        value={[value]}
+        onValueChange={([pressed]) => {
+          // Nothing is pressed after a click on the current choice, which stays.
+          const choice = choices.find((choice) => choice.value === pressed);
+          if (choice) onChange(choice.value);
+        }}
+      >
         {choices.map(({ value: choice, label, Icon }) => (
-          <Button
+          <ToggleGroupItem
             key={choice}
-            variant={value === choice ? "default" : "outline"}
-            aria-pressed={value === choice}
-            onClick={() => onChange(choice)}
+            value={choice}
+            className="grow aria-pressed:bg-primary aria-pressed:text-primary-foreground"
           >
             <Icon data-icon="inline-start" />
             {t(label)}
-          </Button>
+          </ToggleGroupItem>
         ))}
-      </div>
+      </ToggleGroup>
     </Field>
   );
 }
@@ -169,10 +177,16 @@ function SwitchSetting({
   return (
     <Field
       orientation="horizontal"
-      className="p-4 has-[>[data-slot=field-content]]:items-center"
+      className="relative p-4 has-[>[data-slot=field-content]]:items-center"
     >
       <FieldContent>
-        <FieldLabel htmlFor={id}>{title}</FieldLabel>
+        {/* Stretched over the whole setting, so a click anywhere on it is a click on the switch. */}
+        <FieldLabel
+          htmlFor={id}
+          className="cursor-pointer after:absolute after:inset-0"
+        >
+          {title}
+        </FieldLabel>
         <FieldDescription id={`${id}-description`}>
           {description}
         </FieldDescription>

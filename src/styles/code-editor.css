@@ -128,8 +128,8 @@
   }
 }
 
-/* The width of the text, for reading on a big screen. */
+/* The width of the text, for reading on a big screen: as long as Prettier's default line. */
 .code-editor-contained .cm-editor .cm-content {
-  max-width: 65ch;
+  max-width: 80ch;
   margin-inline: auto;
 }

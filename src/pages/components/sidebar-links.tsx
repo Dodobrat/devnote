@@ -1,41 +1,28 @@
 import { useTranslation } from "react-i18next";
-import { Link } from "@tanstack/react-router";
-import { PlusIcon } from "lucide-react";
 
-import {
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-} from "~/components/ui/sidebar";
+import { ButtonLink } from "~/components/button-link";
+import { SidebarFooter } from "~/components/ui/sidebar";
 
 import { APP_PAGES } from "./app-pages";
-
-const LINKS = [
-  { to: "/note/new", label: "navNewNote", Icon: PlusIcon },
-  ...APP_PAGES,
-] as const;
 
 export function SidebarLinks() {
   const { t } = useTranslation();
 
   return (
-    <SidebarGroup>
-      <SidebarGroupContent>
-        <SidebarMenu>
-          {LINKS.map(({ to, label, Icon }) => (
-            <SidebarMenuItem key={to}>
-              <SidebarMenuButton
-                render={<Link to={to} activeProps={{ "data-active": "" }} />}
-              >
-                <Icon />
-                <span>{t(label)}</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
-        </SidebarMenu>
-      </SidebarGroupContent>
-    </SidebarGroup>
+    <SidebarFooter className="flex-row gap-1 border-t">
+      {APP_PAGES.map(({ to, label, Icon }) => (
+        <ButtonLink
+          key={to}
+          to={to}
+          variant="ghost"
+          size="sm"
+          className="flex-1 text-muted-foreground"
+          activeProps={{ className: "bg-muted text-foreground" }}
+        >
+          <Icon data-icon="inline-start" />
+          {t(label)}
+        </ButtonLink>
+      ))}
+    </SidebarFooter>
   );
 }

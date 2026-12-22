@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { PencilIcon } from "lucide-react";
 
 import { MutationError } from "~/components/mutation-error";
 import { FolderPath } from "~/components/notes/folder-path";
@@ -9,6 +10,8 @@ import { CodeEditor } from "./code-editor";
 
 type NoteEditorProps = {
   title: string;
+  // Before the title.
+  icon?: React.ReactNode;
   // Makes the title a button. Without it the title cannot be edited: a new note gets one when it is saved.
   onEditTitle?: () => void;
   actions: React.ReactNode;
@@ -18,6 +21,7 @@ type NoteEditorProps = {
 // The page of a note: its bar, then the editor over the rest of the screen.
 export function NoteEditor({
   title,
+  icon,
   onEditTitle,
   folderId,
   actions,
@@ -32,15 +36,18 @@ export function NoteEditor({
       <PageHeaderBar>
         <div className="grid grow overflow-hidden">
           <FolderPath folderId={folderId} />
-          <h1 className="flex text-lg leading-tight font-extrabold">
+          <h1 className="flex min-w-0 items-center gap-1.5 text-lg leading-tight font-extrabold [&>svg]:size-5 [&>svg]:shrink-0">
+            {icon}
             {onEditTitle ? (
               <button
                 type="button"
-                className="cursor-pointer truncate rounded-sm outline-hidden hover:underline focus-visible:underline"
+                className="group flex min-w-0 cursor-pointer items-center gap-1.5 rounded-sm outline-hidden hover:underline focus-visible:underline"
                 title={t("noteEditTitle")}
                 onClick={onEditTitle}
               >
-                {title}
+                <span className="truncate">{title}</span>
+                {/* Always there on a touch screen, which has no hover. */}
+                <PencilIcon className="size-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 pointer-coarse:opacity-100" />
               </button>
             ) : (
               <span className="truncate">{title}</span>

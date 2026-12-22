@@ -89,8 +89,7 @@ paths:
 
 ## Accessibility and performance
 
-- A setting that is on or off is a `Switch`. A choice of a few is a group of `Button`s with `aria-pressed`, not tabs: tabs switch
-  panels.
+- A setting that is on or off is a `Switch`. A choice of a few is a `ToggleGroup`, not tabs: tabs switch panels.
 - Everything works with the keyboard alone: this is an app for people who avoid the mouse.
 - Interactive elements are real `button`/`a`, with visible focus. Icon-only buttons have an accessible name; decorative icons
   need nothing.

@@ -9,7 +9,6 @@ import {
   Sidebar,
   SidebarContent,
   SidebarHeader,
-  SidebarSeparator,
   useSidebar,
 } from "~/components/ui/sidebar";
 import { useDocumentKeyDown } from "~/hooks/use-document-keydown";
@@ -17,6 +16,7 @@ import { isSearchNotesKey } from "~/lib/keyboard";
 import { notesSelectionAtom, sidebarSideAtom } from "~/store/atoms";
 
 import { InstallButton } from "./install-button";
+import { NewNoteLink } from "./new-note-link";
 import { NotesSelectionFooter } from "./notes-selection-footer";
 import { SidebarBrand } from "./sidebar-brand";
 import { SidebarLinks } from "./sidebar-links";
@@ -79,12 +79,13 @@ export function AppSidebar() {
         </a>
       )}
       <SidebarHeader>
-        <SidebarBrand />
+        <div className="flex items-center gap-2">
+          <SidebarBrand />
+          <NewNoteLink />
+        </div>
         <InstallButton />
       </SidebarHeader>
       <SidebarContent>
-        <SidebarLinks />
-        <SidebarSeparator className="mx-0" />
         <SectionErrorBoundary>
           <AnimatedSuspense fallback={<SidebarNotesSkeleton />}>
             <SidebarNotes />
@@ -92,6 +93,7 @@ export function AppSidebar() {
         </SectionErrorBoundary>
       </SidebarContent>
       {selection && <NotesSelectionFooter selection={selection} />}
+      <SidebarLinks />
       <SidebarResizeRail />
     </Sidebar>
   );

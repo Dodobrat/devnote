@@ -6,8 +6,8 @@ import {
   FileUpIcon,
   ListChecksIcon,
   ListXIcon,
-  RotateCcwIcon,
   Trash2Icon,
+  XIcon,
 } from "lucide-react";
 
 import { ConfirmDialog } from "~/components/confirm-dialog";
@@ -51,7 +51,7 @@ export function NotesSelectionFooter({
           variant="ghost"
           onClick={() => setSelection(null)}
         >
-          <RotateCcwIcon />
+          <XIcon />
         </IconActionButton>
       </div>
       {isDelete ? (
@@ -78,7 +78,7 @@ function DeleteSelected({ ids, onDone }: SelectedNotesProps) {
         onClick={() => setIsConfirmOpen(true)}
       >
         <Trash2Icon data-icon="inline-start" />
-        {t("notesDeleteSelected")}
+        {t("delete")}
       </Button>
       <ConfirmDialog
         open={isConfirmOpen}
@@ -114,16 +114,19 @@ function ExportSelected({ ids, onDone }: SelectedNotesProps) {
   return (
     <>
       <MutationError error={exportMutation.error} />
-      <SelectAllButton ids={ids} />
-      <PendingButton
-        disabled={ids.length === 0}
-        isPending={exportMutation.isPending}
-        pendingLabel={t("notesExporting")}
-        onClick={() => exportMutation.mutate(ids)}
-      >
-        <FileUpIcon data-icon="inline-start" />
-        {t("notesExportSelected")}
-      </PendingButton>
+      <div className="flex gap-2">
+        <SelectAllButton ids={ids} />
+        <PendingButton
+          className="grow"
+          disabled={ids.length === 0}
+          isPending={exportMutation.isPending}
+          pendingLabel={t("notesExporting")}
+          onClick={() => exportMutation.mutate(ids)}
+        >
+          <FileUpIcon data-icon="inline-start" />
+          {t("notesExport")}
+        </PendingButton>
+      </div>
     </>
   );
 }

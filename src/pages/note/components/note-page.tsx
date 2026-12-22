@@ -8,9 +8,11 @@ import {
 } from "@tanstack/react-query";
 import { getRouteApi, useLocation } from "@tanstack/react-router";
 import { useAtomValue } from "jotai";
+import { StickyNoteIcon } from "lucide-react";
 
 import { notesApi } from "~/api/notes/notes";
 import { EditNoteTitleDialog } from "~/components/notes/edit-note-title-dialog";
+import { ItemIcon } from "~/components/notes/item-icon";
 import { NoteActionsMenu } from "~/components/notes/note-actions-menu";
 import { RouteNotFound } from "~/components/route/not-found";
 import { PageHeader, PageHeaderBar } from "~/components/route/page-header";
@@ -86,6 +88,11 @@ function SavedNote({ note }: { note: Note }) {
     <>
       <NoteEditor
         title={note.title}
+        icon={
+          (note.icon || note.color) && (
+            <ItemIcon item={note} DefaultIcon={StickyNoteIcon} />
+          )
+        }
         onEditTitle={() => setIsTitleDialogOpen(true)}
         folderId={note.folderId}
         actions={

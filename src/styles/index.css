@@ -165,6 +165,7 @@
     button,
     a[href],
     [role="button"],
+    [role="switch"],
     [role="tab"],
     [role="option"],
     [role="menuitem"],

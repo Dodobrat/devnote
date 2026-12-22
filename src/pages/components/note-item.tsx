@@ -1,13 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import { useAtom } from "jotai";
-import { SquareCheckBigIcon, SquareIcon, StickyNoteIcon } from "lucide-react";
+import { StickyNoteIcon } from "lucide-react";
 
 import { HighlightedText } from "~/components/highlighted-text";
 import { ItemIcon } from "~/components/notes/item-icon";
 import { NoteActionsMenu } from "~/components/notes/note-actions-menu";
 import { SidebarMenuButton, useSidebar } from "~/components/ui/sidebar";
 import type { Note } from "~/schemas/notes/notes";
-import { notesSelectionAtom } from "~/store/atoms";
+import { type NotesSelection, notesSelectionAtom } from "~/store/atoms";
+
+import { SelectionIcon } from "./selection-icon";
 
 // `search` is the text to highlight in the title.
 type NoteItemProps = { note: Note; search?: string } & Pick<
@@ -32,6 +34,7 @@ export function NoteItem({ note, search, style }: NoteItemProps) {
       note={note}
       search={search}
       style={style}
+      action={selection.action}
       isSelected={selection.ids.has(note.id)}
       onToggle={toggleNote}
     />
@@ -74,14 +77,14 @@ function SelectableNote({
   note,
   search = "",
   style,
+  action,
   isSelected,
   onToggle,
-}: NoteItemProps & {
-  isSelected: boolean;
-  onToggle: () => void;
-}) {
-  const Icon = isSelected ? SquareCheckBigIcon : SquareIcon;
-
+}: NoteItemProps &
+  Pick<NotesSelection, "action"> & {
+    isSelected: boolean;
+    onToggle: () => void;
+  }) {
   return (
     <SidebarMenuButton
       data-tree-item
@@ -90,7 +93,7 @@ function SelectableNote({
       title={note.title}
       onClick={onToggle}
     >
-      <Icon />
+      <SelectionIcon action={action} checked={isSelected} />
       <span>
         <HighlightedText text={note.title} search={search} />
       </span>

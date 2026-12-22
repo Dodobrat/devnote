@@ -148,7 +148,6 @@ export const en = {
   appearanceColorPink: "Pink",
 
   // Bulk actions
-  notesDeleteSelected: "Delete selected notes",
   notesDeleteCancel: "Disable bulk delete mode",
   notesDeleteTitle_one: "Delete {{count}} note?",
   notesDeleteTitle_other: "Delete {{count}} notes?",
@@ -161,9 +160,8 @@ export const en = {
   notesDeleted_one: "{{count}} note deleted",
   notesDeleted_other: "{{count}} notes deleted",
   notesExportTitle: "Export notes",
-  notesExportSelected: "Export selected notes",
-  notesSelectAll: "Select all notes",
-  notesDeselectAll: "Deselect all notes",
+  notesSelectAll: "Select all",
+  notesDeselectAll: "Deselect all",
   notesExportCancel: "Disable export mode",
   notesExporting: "Exporting...",
 
@@ -282,7 +280,7 @@ export const en = {
     "Save as you type. You save a new note yourself the first time.",
   settingsContainedWidth: "Contained width",
   settingsContainedWidthDescription:
-    "Keep lines at about 65 characters on big screens",
+    "Keep lines at about 80 characters on big screens",
   settingsInstallButton: "Install button",
   settingsInstallButtonDescription:
     "Show the button that installs the app, when the browser offers it",

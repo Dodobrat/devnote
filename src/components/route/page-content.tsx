@@ -10,7 +10,7 @@ export function PageContent({ children }: React.PropsWithChildren) {
     <div
       className={cn(
         "@container mx-auto w-full max-w-full p-4 transition-[max-width]",
-        isContainedWidth && "max-w-prose",
+        isContainedWidth && "max-w-[80ch]",
       )}
     >
       {children}

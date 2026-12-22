@@ -34,7 +34,7 @@ export const itemColorSchema = z.enum([
 ]);
 export type ItemColor = z.infer<typeof itemColorSchema>;
 
-// How a note or a folder looks in the lists. `null` is the look of one the user did not change.
+// How a note or a folder looks. `null` is the look of one the user did not change.
 export const appearanceSchema = z.object({
   icon: itemIconSchema.nullable(),
   color: itemColorSchema.nullable(),
