@@ -3,7 +3,6 @@ paths:
   - "src/components/**"
   - "src/pages/**"
   - "src/hooks/**"
-  - "src/context/**"
   - "src/locales/**"
   - "src/**/*.css"
 ---
@@ -13,7 +12,7 @@ paths:
 ## Components
 
 - `components/ui/` is generated: stock shadcn (`base-nova`, neutral) with the fewest changes. Compose it, do not hand-patch it.
-  The only edits are `t()` for its built-in text, `isLetterKey` for its shortcuts, safe areas, and dialogs that scroll. Add one
+  Parts nothing uses are deleted; adding the component again brings them back. The only other edits are `t()` for its built-in text, `isLetterKey` for its shortcuts, safe areas, and dialogs that scroll. Add one
   with `npx shadcn@latest add <name>`, then `npm run ui:theme src/components/ui/<name>.tsx` (drops `dark:` classes),
   `npm run lint:tw-canonical -- --fix` and `npm run rules:fix`, and review the diff. It is built on Base UI, not Radix: `render`
   instead of `asChild`.
@@ -81,9 +80,13 @@ paths:
 - What can sit over animated content takes its layer from `styles/view-transitions.css`: the page's `z-index` does not count during
   a transition.
 - Small motion inside one component is a CSS `transition`.
+- The splash is in `index.html` and leaves with `lib/splash.ts`: its logo flies to the one in the sidebar, so both are drawn the
+  same (`components/brand/logo.tsx`).
 
 ## Accessibility and performance
 
+- A setting that is on or off is a `Switch`. A choice of a few is a group of `Button`s with `aria-pressed`, not tabs: tabs switch
+  panels.
 - Everything works with the keyboard alone: this is an app for people who avoid the mouse.
 - Interactive elements are real `button`/`a`, with visible focus. Icon-only buttons have an accessible name; decorative icons
   need nothing.

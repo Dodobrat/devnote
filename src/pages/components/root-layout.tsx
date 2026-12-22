@@ -5,11 +5,10 @@ import { Devtools } from "~/components/devtools";
 import { SidebarInset, SidebarProvider } from "~/components/ui/sidebar";
 import { Toaster } from "~/components/ui/toast";
 import { TooltipProvider } from "~/components/ui/tooltip";
-import { ThemeProvider } from "~/context/theme";
 import { useConnectivityToasts } from "~/hooks/use-connectivity-toasts";
 import { useDocumentKeyDown } from "~/hooks/use-document-keydown";
 import { useServiceWorkerPrompt } from "~/hooks/use-service-worker-prompt";
-import { useSplashScreen } from "~/hooks/use-splash-screen";
+import { useApplyTheme } from "~/hooks/use-theme";
 import { isNewNoteKey } from "~/lib/keyboard";
 import { sidebarOpenAtom } from "~/store/atoms";
 
@@ -20,7 +19,7 @@ export function RootLayout() {
   const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useAtom(sidebarOpenAtom);
 
-  useSplashScreen();
+  useApplyTheme();
   useConnectivityToasts();
   useServiceWorkerPrompt();
   useDocumentKeyDown((event) => {
@@ -30,7 +29,7 @@ export function RootLayout() {
   });
 
   return (
-    <ThemeProvider>
+    <>
       <TooltipProvider>
         <SidebarProvider open={isSidebarOpen} onOpenChange={setIsSidebarOpen}>
           <AppSidebar />
@@ -42,6 +41,6 @@ export function RootLayout() {
       </TooltipProvider>
       <Toaster />
       <Devtools />
-    </ThemeProvider>
+    </>
   );
 }

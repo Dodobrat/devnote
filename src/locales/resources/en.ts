@@ -6,8 +6,6 @@ export const en = {
   saving: "Saving...",
   deleting: "Deleting...",
   discard: "Discard changes",
-  enabled: "Enabled",
-  disabled: "Disabled",
 
   // Errors
   error: "Something went wrong",

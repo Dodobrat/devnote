@@ -76,17 +76,11 @@ export default defineConfig([
       // Light and dark differ only in the tokens of styles/index.css (the mode tokens), never in `dark:` classes.
       "no-restricted-syntax": [
         "error",
-        ...[
-          "Literal[value=/\\bdark:/]",
-          "TemplateElement[value.raw=/\\bdark:/]",
-        ].map((selector) => ({
-          selector,
+        {
+          selector:
+            ":matches(Literal[value=/\\bdark:/], TemplateElement[value.raw=/\\bdark:/])",
           message:
             "No `dark:` classes: add a mode token to styles/index.css (`:root` and `.dark`) and use that.",
-        })),
-        {
-          selector: "JSXAttribute[name.name='data-testid'] > Literal",
-          message: "Use a TEST_IDS value from ~/constants/test-ids.",
         },
       ],
     },

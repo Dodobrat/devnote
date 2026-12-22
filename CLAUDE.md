@@ -49,7 +49,6 @@ components/  UI used by two or more routes. ui/ is generated shadcn, form/ the f
 hooks/       hooks used by two or more routes
 lib/         pure logic and the app's setup (router.ts), no components
 constants/   values only, one file per concern
-context/     app-wide providers with their use* hook
 store/       Jotai atoms and their storage keys
 locales/     i18n.ts and resources/en.ts, the text of the UI
 styles/      global CSS, index.css is the entry

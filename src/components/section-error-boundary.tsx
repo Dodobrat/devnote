@@ -16,14 +16,10 @@ import { Button } from "~/components/ui/button";
 import { normalizeError } from "~/lib/normalize-error";
 
 // Shows a failed load in place of its children only, so the rest of the route stays instead of the route error.
-// Reset by its Try again button, a new `resetKey`, or the next visit (the section remounts and
-// its query refetches).
-export function SectionErrorBoundary({
-  resetKey = 0,
-  children,
-}: React.PropsWithChildren<{ resetKey?: string | number }>) {
+// Reset by its Try again button or the next visit (the section remounts and its query refetches).
+export function SectionErrorBoundary({ children }: React.PropsWithChildren) {
   return (
-    <CatchBoundary getResetKey={() => resetKey} errorComponent={SectionError}>
+    <CatchBoundary getResetKey={() => 0} errorComponent={SectionError}>
       {children}
     </CatchBoundary>
   );

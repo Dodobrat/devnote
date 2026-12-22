@@ -2,58 +2,18 @@
    that just appeared comes last, so whatever can sit over animated content is named too and takes its layer here: the
    page's z-index does not count, and no ancestor clips. `match-element` gives each element a name of its own. */
 
-@utility view-transition-sticky {
-  view-transition-name: match-element;
-  view-transition-class: sticky;
-}
-
 @utility view-transition-header {
   view-transition-name: match-element;
   view-transition-class: header;
 }
 
-/* A scroll container that has transitions in it. */
-@utility view-transition-contained {
-  view-transition-name: match-element;
-}
-
-@utility view-transition-top {
-  view-transition-name: match-element;
-  view-transition-class: top;
-}
-
-/* The scroll box of an overlay whose content animates on its own. Its group holds those inside it and clips them, so what is
-   scrolled out stays out; without nested groups nothing in the overlay is named. */
-@utility view-transition-nested {
-  @supports (view-transition-group: contain) {
-    view-transition-name: match-element !important;
-    view-transition-class: nested overlay;
-    view-transition-group: contain;
-  }
-}
-
-::view-transition-group-children(.nested) {
-  overflow: clip;
-}
-
-@supports not (view-transition-group: contain) {
-  .view-transition-nested * {
-    view-transition-name: none !important;
-  }
-}
-
-/* Important: they keep their name under the dialog rule below. */
+/* Important: they keep their name under the rules below. */
 :is(
   [data-slot="dialog-content"],
   [data-slot="alert-dialog-content"],
   [data-slot="sheet-content"],
-  [data-slot="popover-content"],
   [data-slot="dropdown-menu-content"],
-  [data-slot="dropdown-menu-sub-content"],
-  [data-slot="select-content"],
-  [data-slot="combobox-content"],
-  [data-slot="tooltip-content"],
-  [data-slot="infotip-content"]
+  [data-slot="tooltip-content"]
 ) {
   view-transition-name: match-element !important;
   view-transition-class: overlay;
@@ -65,61 +25,55 @@
   view-transition-class: top;
 }
 
-/* A named element animates as one piece: what is named inside it would leave its clipping and its layer. Important beats
-   the names React sets inline; `:where` keeps these under the names of the overlays above. */
+/* A named element animates as one piece: what is named inside it would leave its clipping and its layer. And under a
+   backdrop nothing is named, so the page stays below it (Base UI marks what an open modal is over; the backdrop is not
+   named, as a snapshot loses its blur). Important beats the names React sets inline; `:where` keeps these under the names
+   of the overlays above. */
 :where(
-    .view-transition-sticky,
     .view-transition-header,
-    .view-transition-contained,
     [data-slot="dialog-content"],
     [data-slot="alert-dialog-content"],
     [data-slot="sheet-content"],
-    [data-slot="popover-content"],
     [data-slot="dropdown-menu-content"],
-    [data-slot="dropdown-menu-sub-content"],
-    [data-slot="select-content"],
-    [data-slot="combobox-content"],
     [data-slot="tooltip-content"],
-    [data-slot="infotip-content"],
     [data-slot="toast"]
   )
-  :where(:not(.view-transition-nested, .view-transition-nested *)) {
-  view-transition-name: none !important;
-}
-
-/* Under a backdrop nothing is named, so the page stays below it. The backdrop itself is not: a snapshot loses its blur.
-   Base UI marks what an open modal is over. Not `:root:has()` of the overlay: it would restyle the whole page with every
-   element added anywhere. */
+  :where(*),
 :where([data-base-ui-inert])
-  :where(
-    .view-transition-sticky,
-    .view-transition-header,
-    .view-transition-contained,
-    .view-transition-top,
-    [style*="view-transition-name"]
-  ) {
+  :where(.view-transition-header, [style*="view-transition-name"]) {
   view-transition-name: none !important;
-}
-
-::view-transition-group(.sticky) {
-  z-index: 1;
-}
-
-/* A bar that takes over from its skeleton covers it at once: two half-faded bars would show the content under them. */
-::view-transition-new(.sticky):only-child {
-  animation: none;
 }
 
 ::view-transition-group(.header) {
-  z-index: 2;
+  z-index: 1;
 }
 
 ::view-transition-group(.overlay) {
-  z-index: 3;
+  z-index: 2;
 }
 
 ::view-transition-group(.top) {
-  z-index: 4;
+  z-index: 3;
+}
+
+/* The splash of index.html stays on top as it is: its old snapshot is hidden, so the live one, whose logo moves, shows
+   instead of a crossfade. Nothing else is named while it is up, as what appears later would be painted over it. */
+#splash {
+  view-transition-name: splash;
+}
+
+#splash ~ *,
+#splash ~ * * {
+  view-transition-name: none !important;
+}
+
+::view-transition-group(splash),
+::view-transition-new(splash) {
+  animation: none;
+}
+
+::view-transition-old(splash) {
+  display: none;
 }
 
 /* Chromium leaves out the top of a scrolled page while its viewport is `overflow: hidden`, as Base UI locks it on `body`

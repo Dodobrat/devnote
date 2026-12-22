@@ -14,7 +14,6 @@
     "format:check": "prettier . --check",
     "rules:fix": "npm run lint:fix && npm run format:fix",
     "types": "tsc -b",
-    "types:diagnostics": "node scripts/ts-diagnostics.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "codegen:pwa-assets": "pwa-assets-generator && pwa-assets-generator -c pwa-assets.maskable.config.ts"

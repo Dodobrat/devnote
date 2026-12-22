@@ -8,6 +8,7 @@ import { ConfirmDialog } from "~/components/confirm-dialog";
 import { IconActionButton } from "~/components/icon-action-button";
 import { MutationError } from "~/components/mutation-error";
 import { PendingButton } from "~/components/pending-button";
+import { Button } from "~/components/ui/button";
 import { SidebarFooter } from "~/components/ui/sidebar";
 import { useDeleteNotes } from "~/hooks/use-delete-notes";
 import { downloadFile } from "~/lib/download-file";
@@ -63,14 +64,14 @@ function DeleteSelected({ ids, onDone }: SelectedNotesProps) {
 
   return (
     <>
-      <PendingButton
+      <Button
         variant="destructive"
         disabled={ids.length === 0}
         onClick={() => setIsConfirmOpen(true)}
       >
         <Trash2Icon data-icon="inline-start" />
         {t("notesDeleteSelected")}
-      </PendingButton>
+      </Button>
       <ConfirmDialog
         open={isConfirmOpen}
         title={t("notesDeleteTitle", { count: ids.length })}

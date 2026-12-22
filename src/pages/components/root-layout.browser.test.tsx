@@ -3,8 +3,31 @@ import { page, userEvent } from "vitest/browser";
 
 import { notesApi } from "~/api/notes/notes";
 import { tagsApi } from "~/api/notes/tags";
+import { leaveSplashAfterFirstRoute } from "~/lib/splash";
+import { autosaveAtom, jotaiStore } from "~/store/atoms";
 import { MODIFIER_KEY } from "~/testing/keys";
 import { renderApp } from "~/testing/render-app";
+
+it("the splash leaves once a page is there", async () => {
+  const splash = document.createElement("div");
+  splash.id = "splash";
+  document.body.prepend(splash);
+  // `renderApp` starts on a page that is there already, so the next one is the first.
+  const { router } = await renderApp("/app/settings");
+  leaveSplashAfterFirstRoute(router);
+  await router.navigate({ to: "/app/changelog" });
+  await expect.poll(() => splash.isConnected, { timeout: 5000 }).toBe(false);
+});
+
+it("the settings are switched with the keyboard", async () => {
+  await renderApp("/app/settings");
+  const autosave = page.getByRole("switch", { name: "Autosave" });
+  await expect.element(autosave).toBeChecked();
+  (autosave.element() as HTMLElement).focus();
+  await userEvent.keyboard(" ");
+  await expect.element(autosave).not.toBeChecked();
+  expect(jotaiStore.get(autosaveAtom)).toBe(false);
+});
 
 describe("the sidebar", () => {
   it("filters the notes by title and by tag", async () => {

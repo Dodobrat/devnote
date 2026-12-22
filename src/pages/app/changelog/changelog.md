@@ -3,6 +3,7 @@
 ### Added
 
 - Setting to hide the install button
+- The logo of the loading screen flashes its cursor, then moves to its place in the sidebar
 
 [Go to settings](/app/settings)
 
@@ -12,9 +13,11 @@
 - Dialogs on mobile instead of drawers
 - Import takes `.md` and `.zip` files at once
 - The welcome message lists the keyboard shortcuts
+- Settings use switches and buttons instead of tabs, easier to reach with the keyboard
 
 ### Fixes
 
+- The loading screen follows the chosen theme
 - With autosave disabled, going back to the browser tab could overwrite unsaved changes
 - A pending autosave could write into the next opened note
 - Exporting notes with the same title kept only one of them

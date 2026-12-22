@@ -3,7 +3,7 @@ import { Loader2Icon } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
 
-export type PendingButtonProps = React.ComponentProps<typeof Button> & {
+type PendingButtonProps = React.ComponentProps<typeof Button> & {
   isPending?: boolean;
   /** Replaces the content while pending; `t("saving")` by default. */
   pendingLabel?: string;

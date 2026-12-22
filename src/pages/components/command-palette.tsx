@@ -23,8 +23,8 @@ import {
   CommandList,
   CommandShortcut,
 } from "~/components/ui/command";
-import { useTheme } from "~/context/theme";
 import { useDocumentKeyDown } from "~/hooks/use-document-keydown";
+import { useTheme } from "~/hooks/use-theme";
 import {
   isActionPaletteKey,
   isCommandPaletteKey,

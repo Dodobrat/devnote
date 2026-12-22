@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { cn } from "cn";
 import { useSetAtom } from "jotai";
-import { TerminalIcon } from "lucide-react";
 
 import { GithubIcon } from "~/components/brand/github-icon";
+import { Logo } from "~/components/brand/logo";
 import { buttonVariants } from "~/components/ui/button";
 import {
   SidebarMenu,
@@ -24,9 +24,10 @@ export function SidebarBrand() {
           size="lg"
           onClick={() => setIsCommandPaletteOpen(true)}
         >
-          <div className="flex size-8 items-center justify-center rounded-md bg-foreground text-background">
-            <TerminalIcon className="stroke-3" />
-          </div>
+          <Logo
+            data-splash-target
+            className="size-8! [--logo-blinks:4] group-hover/menu-button:[--logo-blinks:infinite] group-focus-visible/menu-button:[--logo-blinks:infinite]"
+          />
           <span className="flex-1 truncate text-2xl leading-tight font-bold">
             DevNote
           </span>

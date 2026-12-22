@@ -9,15 +9,6 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* static: always emit --breakpoint-* to :root so getCssBreakpoint can read them */
-@theme static {
-  --breakpoint-sm: 40rem;
-  --breakpoint-md: 48rem;
-  --breakpoint-lg: 64rem;
-  --breakpoint-xl: 80rem;
-  --breakpoint-2xl: 96rem;
-}
-
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: "Geist Variable", sans-serif;

@@ -3,8 +3,8 @@ import CodeMirror, { EditorView } from "@uiw/react-codemirror";
 import { cn } from "cn";
 import { useAtomValue } from "jotai";
 
-import { useTheme } from "~/context/theme";
 import { useDocumentKeyDown } from "~/hooks/use-document-keydown";
+import { useTheme } from "~/hooks/use-theme";
 import { isSaveKey } from "~/lib/keyboard";
 import { containedWidthAtom } from "~/store/atoms";
 
