@@ -7,6 +7,10 @@
 - Pinned notes are in a folder of their own, always the first one
 - The sidebar works with the arrow keys, and `Alt + Up` / `Alt + Down` moves a note or a folder
 - The search of the sidebar and the command palette also finds folders, and highlights the text it found
+- Buttons to expand and collapse all folders
+- `/` goes to the search of the sidebar
+- Bulk export and delete: click a folder to select every note in it
+- Click the title of an open note to edit it, and see the folders it is in above it
 - Setting to hide the install button
 - The logo of the loading screen flashes its cursor, then moves to its place in the sidebar
 

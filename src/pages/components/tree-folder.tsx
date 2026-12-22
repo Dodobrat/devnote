@@ -9,6 +9,9 @@ import {
   FolderIcon,
   FolderOpenIcon,
   PinIcon,
+  SquareCheckBigIcon,
+  SquareIcon,
+  SquareMinusIcon,
 } from "lucide-react";
 
 import { ItemIcon } from "~/components/notes/item-icon";
@@ -16,9 +19,14 @@ import { SidebarMenu, SidebarMenuButton } from "~/components/ui/sidebar";
 import { PINNED_FOLDER_ID, ROOT_FOLDER_ID } from "~/constants/folders";
 import { KEYS } from "~/constants/keyboard";
 import { NOTES_PAGE_SIZE } from "~/constants/query";
-import { findSiblings, isBuiltInFolder } from "~/lib/notes/note-tree";
+import {
+  findSiblings,
+  isBuiltInFolder,
+  listNoteIdsInFolder,
+} from "~/lib/notes/note-tree";
 import type { Folder } from "~/schemas/notes/folders";
 import {
+  type NotesSelection,
   notesSelectionAtom,
   openFoldersAtom,
   setFolderOpenAtom,
@@ -93,17 +101,18 @@ export function FolderContents({ folderId, depth }: FolderContentsProps) {
   );
 }
 
-function TreeFolder({
-  folder,
-  depth,
-}: {
+type TreeFolderProps = {
   folder: Pick<Folder, "id" | "name" | "icon" | "color">;
   depth: number;
-}) {
+};
+
+function TreeFolder({ folder, depth }: TreeFolderProps) {
   const { id, name } = folder;
   const { drop } = useNotesTree();
   const isOpen = useAtomValue(openFoldersAtom).includes(id);
   const setFolderOpen = useSetAtom(setFolderOpenAtom);
+  const selection = useAtomValue(notesSelectionAtom);
+  const toggleOpen = () => setFolderOpen({ id, isOpen: !isOpen });
   const openFolder = useEffectEvent(() => setFolderOpen({ id, isOpen: true }));
 
   const isWaitingToOpen =
@@ -119,28 +128,38 @@ function TreeFolder({
   return (
     <li>
       <TreeRow item={{ type: "folder", id, name }}>
-        <SidebarMenuButton
-          id={getFolderElementId(id)}
-          data-tree-item
-          aria-expanded={isOpen}
-          className="pr-9 font-medium"
-          style={getIndent(depth)}
-          title={name}
-          onClick={() => setFolderOpen({ id, isOpen: !isOpen })}
-        >
-          {/* With the weight of the name, it tells a folder from a note, as both can have the same icon. */}
-          <ChevronRightIcon
-            className={cn(
-              "-mr-1 text-muted-foreground transition-transform",
-              isOpen && "rotate-90",
-            )}
+        {selection ? (
+          <SelectableFolder
+            folder={folder}
+            depth={depth}
+            selection={selection}
+            isOpen={isOpen}
+            onToggleOpen={toggleOpen}
           />
-          <ItemIcon
-            item={folder}
-            DefaultIcon={id === PINNED_FOLDER_ID ? PinIcon : OpenableIcon}
-          />
-          <span>{name}</span>
-        </SidebarMenuButton>
+        ) : (
+          <SidebarMenuButton
+            id={getFolderElementId(id)}
+            data-tree-item
+            aria-expanded={isOpen}
+            className="pr-9 font-medium"
+            style={getIndent(depth)}
+            title={name}
+            onClick={toggleOpen}
+          >
+            {/* With the weight of the name, it tells a folder from a note, as both can have the same icon. */}
+            <ChevronRightIcon
+              className={cn(
+                "-mr-1 text-muted-foreground transition-transform",
+                isOpen && "rotate-90",
+              )}
+            />
+            <ItemIcon
+              item={folder}
+              DefaultIcon={id === PINNED_FOLDER_ID ? PinIcon : OpenableIcon}
+            />
+            <span>{name}</span>
+          </SidebarMenuButton>
+        )}
         <FolderActionsMenu
           folder={folder}
           className="absolute top-0 right-0 size-8 opacity-0 group-hover/menu-item:opacity-100 focus-visible:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100"
@@ -157,6 +176,76 @@ function TreeFolder({
         </SidebarMenu>
       )}
     </li>
+  );
+}
+
+// While notes are picked for a bulk action: picks every note in the folder, and in the folders inside it.
+function SelectableFolder({
+  folder: { id, name },
+  depth,
+  selection,
+  isOpen,
+  onToggleOpen,
+}: TreeFolderProps & {
+  selection: NotesSelection;
+  isOpen: boolean;
+  onToggleOpen: () => void;
+}) {
+  const { t } = useTranslation();
+  const { tree } = useNotesTree();
+  const setSelection = useSetAtom(notesSelectionAtom);
+
+  const noteIds = listNoteIdsInFolder({ tree, folderId: id });
+  const isEmpty = noteIds.length === 0;
+  const isSelected =
+    !isEmpty && noteIds.every((noteId) => selection.ids.has(noteId));
+  const isPartlySelected =
+    !isSelected && noteIds.some((noteId) => selection.ids.has(noteId));
+
+  const toggleNotes = () => {
+    if (isEmpty) return;
+    const ids = new Set(selection.ids);
+    for (const noteId of noteIds) {
+      if (isSelected) ids.delete(noteId);
+      else ids.add(noteId);
+    }
+    setSelection({ ...selection, ids });
+  };
+
+  const UnselectedIcon = isPartlySelected ? SquareMinusIcon : SquareIcon;
+  const Icon = isSelected ? SquareCheckBigIcon : UnselectedIcon;
+
+  return (
+    <>
+      <button
+        type="button"
+        data-folder-toggle
+        aria-label={t("foldersToggle", { name })}
+        aria-expanded={isOpen}
+        className="absolute inset-y-0 flex w-6 items-center justify-center rounded-md text-muted-foreground ring-sidebar-ring outline-hidden hover:text-sidebar-accent-foreground focus-visible:ring-2"
+        // Around where the chevron is when no notes are picked.
+        style={{ insetInlineStart: `${0.25 + depth}rem` }}
+        onClick={onToggleOpen}
+      >
+        <ChevronRightIcon
+          className={cn("size-4 transition-transform", isOpen && "rotate-90")}
+        />
+      </button>
+      <SidebarMenuButton
+        id={getFolderElementId(id)}
+        data-tree-item
+        aria-expanded={isOpen}
+        aria-pressed={isPartlySelected ? "mixed" : isSelected}
+        aria-disabled={isEmpty}
+        className="pr-9 font-medium"
+        style={getIndent(depth + CHEVRON_WIDTH)}
+        title={name}
+        onClick={toggleNotes}
+      >
+        <Icon />
+        <span>{name}</span>
+      </SidebarMenuButton>
+    </>
   );
 }
 

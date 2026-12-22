@@ -7,6 +7,7 @@ import { useSetAtom } from "jotai";
 
 import { notesApi } from "~/api/notes/notes";
 import { toast } from "~/components/ui/toast";
+import { ROOT_FOLDER_ID } from "~/constants/folders";
 import { noteQueryKeys } from "~/queries/notes/notes";
 import { setFolderOpenAtom } from "~/store/atoms";
 
@@ -23,7 +24,7 @@ export function NewNotePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { folderId } = routeApi.useSearch();
+  const { folderId = ROOT_FOLDER_ID } = routeApi.useSearch();
   const setFolderOpen = useSetAtom(setFolderOpenAtom);
   const { draft, setDraft, isDirty } = useDraft("");
   const viewRef = useRef<EditorView>(null);
@@ -58,6 +59,7 @@ export function NewNotePage() {
     <>
       <NoteEditor
         title={t("noteUntitled")}
+        folderId={folderId}
         autosaveHint={t("editorAutosaveOffNew")}
         actions={
           <SaveNoteButton

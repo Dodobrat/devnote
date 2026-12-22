@@ -9,6 +9,7 @@ export const SIDEBAR_SHORTCUT_KEY = "b";
 // `KeyboardEvent.key` values the app reads; the DOM types `key` as a plain string.
 export const KEYS = {
   enter: "Enter",
+  slash: "/",
   arrowDown: "ArrowDown",
   arrowUp: "ArrowUp",
   arrowLeft: "ArrowLeft",

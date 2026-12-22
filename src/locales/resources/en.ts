@@ -88,6 +88,9 @@ export const en = {
   foldersActions: "Actions of {{name}}",
   foldersNewNote: "New note",
   foldersNew: "New folder",
+  foldersExpandAll: "Expand all folders",
+  foldersCollapseAll: "Collapse all folders",
+  foldersToggle: "Content of {{name}}",
   foldersNewDescription: "A folder can hold notes and other folders.",
   foldersCreate: "Create",
   foldersRename: "Rename",
@@ -166,6 +169,7 @@ export const en = {
 
   // Note
   noteUntitled: "Untitled Note",
+  noteFolder: "In folder",
   noteCreated: "{{title}} was created",
   noteActions: "Note actions",
   noteCreatedAt: "Created at",

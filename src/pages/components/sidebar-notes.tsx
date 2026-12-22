@@ -5,8 +5,13 @@ import {
   useQuery,
   useSuspenseQuery,
 } from "@tanstack/react-query";
-import { useAtom } from "jotai";
-import { FolderPlusIcon, SearchIcon } from "lucide-react";
+import { useAtom, useSetAtom } from "jotai";
+import {
+  FolderPlusIcon,
+  FoldVerticalIcon,
+  SearchIcon,
+  UnfoldVerticalIcon,
+} from "lucide-react";
 
 import { IconActionButton } from "~/components/icon-action-button";
 import { QueryError } from "~/components/query-error";
@@ -20,12 +25,12 @@ import {
   SidebarMenuItem,
   SidebarMenuSkeleton,
 } from "~/components/ui/sidebar";
-import { ROOT_FOLDER_ID } from "~/constants/folders";
+import { PINNED_FOLDER_ID, ROOT_FOLDER_ID } from "~/constants/folders";
 import { SHORTCUT_LABELS } from "~/lib/keyboard";
 import { matchesSearch } from "~/lib/notes/note-search";
 import { foldersQueryOptions } from "~/queries/notes/folders";
 import { noteSearchQueryOptions } from "~/queries/notes/notes";
-import { notesSearchAtom } from "~/store/atoms";
+import { notesSearchAtom, openFoldersAtom } from "~/store/atoms";
 
 import { NewFolderDialog } from "./folder-name-dialog";
 import { NotesBulkMenu } from "./notes-bulk-menu";
@@ -33,20 +38,44 @@ import { FoundItemsList } from "./notes-list";
 import { NotesTree } from "./notes-tree";
 import { useShowFolder } from "./use-show-folder";
 
+export const NOTES_SEARCH_ID = "notes-search";
+
 const SKELETON_COUNT = 5;
 
 export function SidebarNotes() {
   const { t } = useTranslation();
   const [search, setSearch] = useAtom(notesSearchAtom);
   const [isNewFolderOpen, setIsNewFolderOpen] = useState(false);
+  const { data: folders } = useSuspenseQuery(foldersQueryOptions());
+  const setOpenFolders = useSetAtom(openFoldersAtom);
+  // A search shows what it found instead of the tree.
+  const isTreeHidden = Boolean(search);
 
   return (
     <>
       <SidebarGroup className="pb-0">
         <div className="flex items-center justify-between">
-          <SidebarGroupLabel render={<h2 />}>
+          <SidebarGroupLabel render={<h2 />} className="grow">
             {t("notesTitle")}
           </SidebarGroupLabel>
+          <IconActionButton
+            label={t("foldersExpandAll")}
+            variant="ghost"
+            disabled={isTreeHidden}
+            onClick={() =>
+              setOpenFolders([PINNED_FOLDER_ID, ...folders.map(({ id }) => id)])
+            }
+          >
+            <UnfoldVerticalIcon />
+          </IconActionButton>
+          <IconActionButton
+            label={t("foldersCollapseAll")}
+            variant="ghost"
+            disabled={isTreeHidden}
+            onClick={() => setOpenFolders([])}
+          >
+            <FoldVerticalIcon />
+          </IconActionButton>
           <IconActionButton
             label={t("foldersNew")}
             variant="ghost"
@@ -63,9 +92,10 @@ export function SidebarNotes() {
         <SidebarGroupContent className="flex items-center gap-2">
           <div className="relative grow">
             <SidebarInput
+              id={NOTES_SEARCH_ID}
               aria-label={t("notesSearch")}
               placeholder={t("notesSearch")}
-              className="h-9 pr-15 pl-8"
+              className="h-9 pr-9 pl-8"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
@@ -77,7 +107,7 @@ export function SidebarNotes() {
               aria-hidden
               className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2"
             >
-              {SHORTCUT_LABELS.commandPalette}
+              {SHORTCUT_LABELS.searchNotes}
             </ShortcutKey>
           </div>
           <NotesBulkMenu />

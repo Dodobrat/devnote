@@ -62,6 +62,21 @@ export function buildNoteTree({
   return tree;
 }
 
+// The ids of the notes in the folder and in every folder inside it.
+export function listNoteIdsInFolder({
+  tree,
+  folderId,
+}: {
+  tree: NoteTree;
+  folderId: string;
+}): Note["id"][] {
+  const { folders = [], notes = [] } = tree.get(folderId) ?? {};
+  return [
+    ...notes.map(({ id }) => id),
+    ...folders.flatMap(({ id }) => listNoteIdsInFolder({ tree, folderId: id })),
+  ];
+}
+
 const listItemIds = (
   { folders, notes }: FolderContents,
   type: TreeItem["type"],

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   type QueryClient,
@@ -9,6 +10,7 @@ import { getRouteApi, useLocation } from "@tanstack/react-router";
 import { useAtomValue } from "jotai";
 
 import { notesApi } from "~/api/notes/notes";
+import { EditNoteTitleDialog } from "~/components/notes/edit-note-title-dialog";
 import { NoteActionsMenu } from "~/components/notes/note-actions-menu";
 import { RouteNotFound } from "~/components/route/not-found";
 import { PageHeader, PageHeaderBar } from "~/components/route/page-header";
@@ -66,6 +68,7 @@ function SavedNote({ note }: { note: Note }) {
   const isAutosaveOn = useAtomValue(autosaveAtom);
   const { cursorPosition } = useLocation({ select: ({ state }) => state });
   const { draft, setDraft, isDirty } = useDraft(note.note);
+  const [isTitleDialogOpen, setIsTitleDialogOpen] = useState(false);
 
   const saveMutation = useMutation({
     mutationFn: notesApi.update,
@@ -84,6 +87,8 @@ function SavedNote({ note }: { note: Note }) {
     <>
       <NoteEditor
         title={note.title}
+        onEditTitle={() => setIsTitleDialogOpen(true)}
+        folderId={note.folderId}
         autosaveHint={t(
           isAutosaveOn ? "editorAutosaveOn" : "editorAutosaveOff",
         )}
@@ -98,6 +103,11 @@ function SavedNote({ note }: { note: Note }) {
         onChange={setDraft}
         onSave={save}
         initialCursor={cursorPosition}
+      />
+      <EditNoteTitleDialog
+        note={note}
+        open={isTitleDialogOpen}
+        onClose={() => setIsTitleDialogOpen(false)}
       />
       <UnsavedChangesGuard
         isDirty={isDirty}

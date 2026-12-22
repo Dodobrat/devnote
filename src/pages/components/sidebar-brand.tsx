@@ -10,6 +10,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "~/components/ui/sidebar";
+import { SHORTCUT_LABELS } from "~/lib/keyboard";
 import { commandPaletteOpenAtom } from "~/store/atoms";
 
 export function SidebarBrand() {
@@ -21,6 +22,7 @@ export function SidebarBrand() {
       <SidebarMenuItem className="flex gap-2">
         <SidebarMenuButton
           size="lg"
+          title={SHORTCUT_LABELS.commandPalette}
           onClick={() => setIsCommandPaletteOpen(true)}
         >
           <Logo

@@ -54,6 +54,15 @@ export function isSidebarKey(event: ShortcutEvent) {
   return hasModifierKey(event) && isLetterKey(event, SIDEBAR_SHORTCUT_KEY);
 }
 
+export function isSearchNotesKey({
+  key,
+  metaKey,
+  ctrlKey,
+  altKey,
+}: Pick<KeyboardEvent, "key" | "metaKey" | "ctrlKey" | "altKey">) {
+  return key === KEYS.slash && !metaKey && !ctrlKey && !altKey;
+}
+
 export function isNewNoteKey(event: ShortcutEvent) {
   return hasModifierKey(event) && event.key === KEYS.enter;
 }
@@ -64,4 +73,5 @@ const MODIFIER_LABEL = isApple ? "⌘" : "Ctrl";
 export const SHORTCUT_LABELS = {
   commandPalette: `${MODIFIER_LABEL} + K`,
   newNote: `${MODIFIER_LABEL} + Enter`,
+  searchNotes: KEYS.slash,
 } as const;
