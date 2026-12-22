@@ -1,0 +1,6 @@
+import z from "zod";
+
+// The values kept in localStorage; what is read back is checked against these.
+export const themeSchema = z.enum(["light", "dark", "system"]);
+export type Theme = z.infer<typeof themeSchema>;
+export type ResolvedTheme = Exclude<Theme, "system">;

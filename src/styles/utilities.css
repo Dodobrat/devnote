@@ -1,0 +1,6 @@
+/* App-wide utilities, used as Tailwind classes. */
+
+/* A sticky header under the notch of an installed app: covers what scrolls through the safe area above it. */
+@utility sticky-header-mask {
+  box-shadow: 0 calc(env(safe-area-inset-top) * -1) 0 0 var(--background);
+}

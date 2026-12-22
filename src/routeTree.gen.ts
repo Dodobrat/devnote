@@ -10,32 +10,20 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as R404RouteImport } from './routes/404'
-import { Route as AppChangelogRouteImport } from './routes/app.changelog'
-import { Route as AppHelpRouteImport } from './routes/app.help'
-import { Route as AppSettingsRouteImport } from './routes/app.settings'
-import { Route as NoteNoteIdRouteImport } from './routes/note.$noteId'
-import { Route as NoteNewRouteImport } from './routes/note.new'
-import { Route as NoteWelcomeRouteImport } from './routes/note.welcome'
+import { Route as AppChangelogRouteImport } from './routes/app/changelog'
+import { Route as AppSettingsRouteImport } from './routes/app/settings'
+import { Route as NoteNoteIdRouteImport } from './routes/note/$noteId'
+import { Route as NoteNewRouteImport } from './routes/note/new'
+import { Route as NoteWelcomeRouteImport } from './routes/note/welcome'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const R404Route = R404RouteImport.update({
-  id: '/404',
-  path: '/404',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AppChangelogRoute = AppChangelogRouteImport.update({
   id: '/app/changelog',
   path: '/app/changelog',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppHelpRoute = AppHelpRouteImport.update({
-  id: '/app/help',
-  path: '/app/help',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
@@ -61,9 +49,7 @@ const NoteWelcomeRoute = NoteWelcomeRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/404': typeof R404Route
   '/app/changelog': typeof AppChangelogRoute
-  '/app/help': typeof AppHelpRoute
   '/app/settings': typeof AppSettingsRoute
   '/note/$noteId': typeof NoteNoteIdRoute
   '/note/new': typeof NoteNewRoute
@@ -71,9 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/404': typeof R404Route
   '/app/changelog': typeof AppChangelogRoute
-  '/app/help': typeof AppHelpRoute
   '/app/settings': typeof AppSettingsRoute
   '/note/$noteId': typeof NoteNoteIdRoute
   '/note/new': typeof NoteNewRoute
@@ -82,9 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/404': typeof R404Route
   '/app/changelog': typeof AppChangelogRoute
-  '/app/help': typeof AppHelpRoute
   '/app/settings': typeof AppSettingsRoute
   '/note/$noteId': typeof NoteNoteIdRoute
   '/note/new': typeof NoteNewRoute
@@ -94,9 +76,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/404'
     | '/app/changelog'
-    | '/app/help'
     | '/app/settings'
     | '/note/$noteId'
     | '/note/new'
@@ -104,9 +84,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/404'
     | '/app/changelog'
-    | '/app/help'
     | '/app/settings'
     | '/note/$noteId'
     | '/note/new'
@@ -114,9 +92,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/404'
     | '/app/changelog'
-    | '/app/help'
     | '/app/settings'
     | '/note/$noteId'
     | '/note/new'
@@ -125,9 +101,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  R404Route: typeof R404Route
   AppChangelogRoute: typeof AppChangelogRoute
-  AppHelpRoute: typeof AppHelpRoute
   AppSettingsRoute: typeof AppSettingsRoute
   NoteNoteIdRoute: typeof NoteNoteIdRoute
   NoteNewRoute: typeof NoteNewRoute
@@ -143,25 +117,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/404': {
-      id: '/404'
-      path: '/404'
-      fullPath: '/404'
-      preLoaderRoute: typeof R404RouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/app/changelog': {
       id: '/app/changelog'
       path: '/app/changelog'
       fullPath: '/app/changelog'
       preLoaderRoute: typeof AppChangelogRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/app/help': {
-      id: '/app/help'
-      path: '/app/help'
-      fullPath: '/app/help'
-      preLoaderRoute: typeof AppHelpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/settings': {
@@ -197,9 +157,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  R404Route: R404Route,
   AppChangelogRoute: AppChangelogRoute,
-  AppHelpRoute: AppHelpRoute,
   AppSettingsRoute: AppSettingsRoute,
   NoteNoteIdRoute: NoteNoteIdRoute,
   NoteNewRoute: NoteNewRoute,

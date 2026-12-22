@@ -1,0 +1,19 @@
+import { cn } from "cn";
+import { useAtomValue } from "jotai";
+
+import { containedWidthAtom } from "~/store/atoms";
+
+export function PageContent({ children }: React.PropsWithChildren) {
+  const isContainedWidth = useAtomValue(containedWidthAtom);
+
+  return (
+    <div
+      className={cn(
+        "mx-auto w-full max-w-full p-4 transition-[max-width]",
+        isContainedWidth && "max-w-prose",
+      )}
+    >
+      {children}
+    </div>
+  );
+}

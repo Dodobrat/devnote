@@ -8,8 +8,16 @@ import unusedImports from "eslint-plugin-unused-imports";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
+import { noUntypedStringComparison } from "./eslint-rules/no-untyped-string-comparison.js";
+
 export default defineConfig([
-  globalIgnores(["dist", "dev-dist", "src/routeTree.gen.ts"]),
+  globalIgnores([
+    "dist",
+    "dev-dist",
+    "src/routeTree.gen.ts",
+    ".agents",
+    ".claude",
+  ]),
   reactHooks.configs.flat["recommended-latest"],
   ...pluginQuery.configs["flat/recommended"],
   ...pluginRouter.configs["flat/recommended"],
@@ -31,7 +39,7 @@ export default defineConfig([
         "error",
         {
           groups: [
-            ["^react", "^@?\\w"], // React and other external packages
+            ["^react", "^node", "^@?\\w"], // React and other external packages
             ["^~"], // Internal imports (e.g., `~/`)
             ["^\\.\\.(?!/?$)", "^\\./"], // Parent imports, followed by other relative imports.
             ["^\\u0000"], // Side effect imports
@@ -60,6 +68,52 @@ export default defineConfig([
           argsIgnorePattern: "^_",
         },
       ],
+    },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      // Light and dark differ only in the tokens of styles/index.css (the mode tokens), never in `dark:` classes.
+      "no-restricted-syntax": [
+        "error",
+        ...[
+          "Literal[value=/\\bdark:/]",
+          "TemplateElement[value.raw=/\\bdark:/]",
+        ].map((selector) => ({
+          selector,
+          message:
+            "No `dark:` classes: add a mode token to styles/index.css (`:root` and `.dark`) and use that.",
+        })),
+        {
+          selector: "JSXAttribute[name.name='data-testid'] > Literal",
+          message: "Use a TEST_IDS value from ~/constants/test-ids.",
+        },
+      ],
+    },
+  },
+  {
+    files: ["**/*.{ts,tsx}"],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
+      "@typescript-eslint/no-deprecated": "warn",
+    },
+  },
+  {
+    // A string compared with a literal must be typed as a union of literals, or compared through a constant.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/components/ui/**"],
+    plugins: {
+      devnote: {
+        rules: { "no-untyped-string-comparison": noUntypedStringComparison },
+      },
+    },
+    rules: {
+      "devnote/no-untyped-string-comparison": "error",
     },
   },
 ]);

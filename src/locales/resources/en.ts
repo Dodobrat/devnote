@@ -1,0 +1,243 @@
+export const en = {
+  // Common
+  cancel: "Cancel",
+  close: "Close",
+  delete: "Delete",
+  saving: "Saving...",
+  deleting: "Deleting...",
+  discard: "Discard changes",
+  enabled: "Enabled",
+  disabled: "Disabled",
+
+  // Errors
+  error: "Something went wrong",
+  errorTryAgain: "Try again",
+  errorInvalidData: "The data is not valid.",
+  errorStorageNoteNotFound: "This note no longer exists.",
+  errorStorageTagExists: "This tag already exists.",
+  errorStorageTagNotFound: "This tag no longer exists.",
+  notFoundTitle: "Not found",
+  notFoundHeading: "The page you are looking for does not exist",
+  notFoundDescription: "Check the address, or start a new note.",
+
+  // Form fields
+  fieldRequired: "This field is required.",
+  fieldTooShort: "Use at least 2 characters.",
+  fieldTooLong: "Use at most 100 characters.",
+
+  // Connectivity and updates
+  connectivityOnline: "You are online",
+  connectivityOffline: "You are offline",
+  pwaInstall: "Install the App",
+  pwaOfflineReady: "App is offline ready",
+  pwaRegisterFailed: "Failed to register service worker",
+  pwaUpdateAvailable: "New version available",
+  pwaUpdateRefresh: "Refresh",
+
+  // Sidebar
+  sidebarTitle: "Sidebar",
+  sidebarDescription: "The pages of the app and your notes.",
+  sidebarToggle: "Toggle sidebar",
+  sidebarSkipToContent: "Go to content",
+  sidebarGithub: "GitHub Repository",
+
+  // Navigation
+  navNewNote: "Create new note",
+  navWelcomeNote: "Edit welcome message",
+  navChangelog: "Changelog",
+  navSettings: "Settings",
+
+  // Command palette
+  commandTitle: "Command Palette",
+  commandDescription: "Search for a command to run...",
+  commandOpen: "Open command palette",
+  commandPlaceholder: "Type a command or search...",
+  commandEmpty: "No results found.",
+  commandSuggestions: "Suggestions",
+  commandSuggestPages: "Start with a <key>/</key> to navigate to a page",
+  commandSuggestActions: "Start with a <key>></key> to execute an action",
+  commandSuggestNotes: "Start with a word to search for notes by title",
+  commandPages: "Pages",
+  commandGoTo: "Go to {{path}}",
+  commandNotes: "Notes",
+  commandActions: "Actions",
+  commandThemeLight: "Change to the light theme",
+  commandThemeDark: "Change to the dark theme",
+  commandThemeSystem: "Change to the system theme",
+  commandToggleAutosave: "Toggle note autosave",
+  commandToggleContainedWidth: "Toggle contained width",
+
+  // Notes list
+  notesTitle: "Notes",
+  notesSearch: "Search notes",
+  notesPinned: "Pinned Notes",
+  notesUnpinned: "Unpinned Notes",
+  notesSearchResults: "Search result",
+  notesEmpty: "No notes",
+  notesNothingFound: "No notes found",
+  notesLoadingMore: "Loading more...",
+  notesFilter: "Filter",
+  notesFilterByTags: "Filter by tags",
+  notesBulkActions: "Notes actions",
+  notesImport: "Import",
+  notesExport: "Export",
+  notesBulkDelete: "Bulk Delete",
+  notesSelected: "{{count}} Selected",
+
+  // Bulk actions
+  notesDeleteSelected: "Delete selected notes",
+  notesDeleteCancel: "Disable bulk delete mode",
+  notesDeleteTitle_one: "Delete {{count}} note?",
+  notesDeleteTitle_other: "Delete {{count}} notes?",
+  notesDeleteDescription:
+    "This action cannot be undone. This will permanently delete your notes.",
+  notesDeleted_one: "{{count}} note deleted",
+  notesDeleted_other: "{{count}} notes deleted",
+  notesExportTitle: "Export notes",
+  notesExportSelected: "Export selected notes",
+  notesExportCancel: "Disable export mode",
+  notesExporting: "Exporting...",
+
+  // Import dialog
+  notesImportTitle: "Import notes",
+  notesImportDescription: "Import .md files or a .zip archive",
+  notesImportFiles: "Files",
+  notesImportReadFailed: "Failed to read the files",
+  notesImportDuplicate: "File {{name}} is duplicated",
+  notesImportRemove: "Remove {{name}} from the list",
+  notesImporting: "Importing...",
+  notesImported_one: "{{count}} note imported",
+  notesImported_other: "{{count}} notes imported",
+  notesImportFailed_one: "{{count}} note failed to import",
+  notesImportFailed_other: "{{count}} notes failed to import",
+
+  // Note
+  noteUntitled: "Untitled Note",
+  noteCreated: "{{title}} was created",
+  noteActions: "Note actions",
+  noteCreatedAt: "Created at",
+  noteUpdatedAt: "Updated at",
+  noteCharacters: "Characters",
+  noteTags: "Tags",
+  noteNoTags: "This note has no tags.",
+  noteManageTags: "Manage Tags",
+  noteEditTitle: "Edit Title",
+  notePin: "Pin",
+  noteUnpin: "Unpin",
+  notePinFailed: "Failed to move the note",
+  noteCopyLink: "Copy Link",
+  noteLinkCopied: "Link copied to clipboard",
+  noteLinkCopyFailed: "Failed to copy link",
+  noteOpenInNewTab: "Open in New Tab",
+  noteDownload: "Download .md file",
+  noteDeleteTitle: "Delete this note?",
+  noteDeleteDescription:
+    "This action cannot be undone. This will permanently delete your note.",
+
+  // Note title dialog
+  noteTitleTitle: "Update note title",
+  noteTitleDescription:
+    "Edit the title of your note so you can find it faster later.",
+  noteTitleLabel: "Title",
+  noteTitlePlaceholder: "Enter a note title",
+  noteTitleSubmit: "Update",
+  noteTitleUpdated: "Note title updated",
+
+  // Tags dialog
+  tagsDescription: "Select the tags you want to assign to this note.",
+  tagsName: "Tag",
+  tagsNamePlaceholder: "Search for a tag or create a new one",
+  tagsNameTaken: "This tag already exists.",
+  tagsCreate: "Create tag",
+  tagsCreated: "{{name}} tag created",
+  tagsEmpty: "No tags found",
+  tagsDelete: "Delete tag {{name}}",
+  tagsDeleteTitle: "Delete this tag?",
+  tagsDeleteDescription:
+    "This action cannot be undone. This will permanently delete your tag and will unassign it from every note that uses it.",
+  tagsDeleted: "Tag deleted",
+
+  // Editor
+  editorLabel: "Note text",
+  editorSave: "Save note",
+  editorSaveFailed: "Failed to save the note",
+  editorAutosaveOn: "Autosave is enabled",
+  editorAutosaveOff: "Autosave is disabled",
+  editorAutosaveOffNew: "Autosave is disabled while creating a note",
+  editorAutosaveOffWelcome: "Autosave is disabled while editing welcome note",
+  editorUnsavedTitle: "Discard unsaved changes?",
+  editorUnsavedDescription:
+    "You will lose your changes if you don't save them.",
+  editorKeepEditing: "Keep editing",
+
+  // Editor search
+  editorSearch: "Search text",
+  editorSearchPlaceholder: "Search...",
+  editorSearchCaseSensitive: "Toggle Case Sensitive",
+  editorSearchRegex: "Toggle Regex",
+  editorSearchCount: "{{current}} of {{total}}",
+  editorSearchNoResults: "No results",
+  editorSearchPrevious: "Find Previous",
+  editorSearchNext: "Find Next",
+  editorSearchClose: "Close Search",
+  editorReplaceToggle: "Toggle Replace",
+  editorReplace: "Replace text",
+  editorReplacePlaceholder: "Replace...",
+  editorReplaceNext: "Replace",
+  editorReplaceAll: "Replace All",
+
+  // Editor completions
+  completionHeadings: "Headings",
+  completionLists: "Lists",
+  completionFormatting: "Text Formatting",
+  completionCode: "Code Blocks",
+  completionLinks: "Links and Media",
+  completionOther: "Other Elements",
+  completionHeading: "Heading level {{level}}",
+  completionBulletItem: "Bullet list item",
+  completionNumberedItem: "Numbered list item",
+  completionTask: "Task list item (unchecked)",
+  completionTaskDone: "Task list item (checked)",
+  completionItalic: "Italic formatting",
+  completionBold: "Bold formatting",
+  completionStrikethrough: "Strikethrough formatting",
+  completionInlineCode: "Inline code",
+  completionHighlight: "Highlighted text",
+  completionCodeBlock: "Generic Code block",
+  completionCodeBlockOf: "{{language}} code block",
+  completionLink: "Link",
+  completionImage: "Image",
+  completionBlockquote: "Blockquote",
+  completionRule: "Horizontal rule",
+  completionTable: "Table",
+  completionTableLeft: "Left Aligned Table",
+  completionTableRight: "Right Aligned Table",
+  completionTableCenter: "Center Aligned Table",
+
+  // Welcome note
+  welcomeTitle: "Welcome Message",
+  welcomeReset: "Reset to default",
+  welcomeResetTitle: "Reset the welcome message?",
+  welcomeResetDescription:
+    "This action cannot be undone. You will lose your changes.",
+
+  // Settings
+  settingsTheme: "Theme",
+  settingsThemeDescription: "Choose a theme that suits your preference",
+  settingsThemeLight: "Light",
+  settingsThemeDark: "Dark",
+  settingsThemeSystem: "System",
+  settingsAutosave: "Autosave",
+  settingsAutosaveDescription:
+    "Automatically save your work as you type ( Unavailable while creating a note )",
+  settingsContainedWidth: "Contained width",
+  settingsContainedWidthDescription:
+    "Contain the width of the content for big screen devices ( ~ 65 characters )",
+  settingsInstallButton: "Install button",
+  settingsInstallButtonDescription:
+    "Show the button that installs the app, when the browser offers it",
+  settingsWelcome: "Welcome message",
+  settingsWelcomeDescription:
+    "Edit the message that appears when creating a new note",
+  settingsWelcomeEdit: "Edit Welcome Message",
+} as const;

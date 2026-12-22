@@ -1,0 +1,47 @@
+import { useTranslation } from "react-i18next";
+import { cn } from "cn";
+import { useSetAtom } from "jotai";
+import { TerminalIcon } from "lucide-react";
+
+import { GithubIcon } from "~/components/brand/github-icon";
+import { buttonVariants } from "~/components/ui/button";
+import {
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "~/components/ui/sidebar";
+import { GITHUB_URL } from "~/constants/links";
+import { commandPaletteOpenAtom } from "~/store/atoms";
+
+export function SidebarBrand() {
+  const { t } = useTranslation();
+  const setIsCommandPaletteOpen = useSetAtom(commandPaletteOpenAtom);
+
+  return (
+    <SidebarMenu>
+      <SidebarMenuItem className="flex gap-2">
+        <SidebarMenuButton
+          size="lg"
+          onClick={() => setIsCommandPaletteOpen(true)}
+        >
+          <div className="flex size-8 items-center justify-center rounded-md bg-foreground text-background">
+            <TerminalIcon className="stroke-3" />
+          </div>
+          <span className="flex-1 truncate text-2xl leading-tight font-bold">
+            DevNote
+          </span>
+          <span className="sr-only">{t("commandOpen")}</span>
+        </SidebarMenuButton>
+        <a
+          href={GITHUB_URL}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={t("sidebarGithub")}
+          className={cn(buttonVariants({ variant: "ghost" }), "size-12")}
+        >
+          <GithubIcon className="size-6" />
+        </a>
+      </SidebarMenuItem>
+    </SidebarMenu>
+  );
+}

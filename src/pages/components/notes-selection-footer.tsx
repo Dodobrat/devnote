@@ -1,0 +1,117 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useMutation } from "@tanstack/react-query";
+import { useSetAtom } from "jotai";
+import { FileUpIcon, RotateCcwIcon, Trash2Icon } from "lucide-react";
+
+import { ConfirmDialog } from "~/components/confirm-dialog";
+import { IconActionButton } from "~/components/icon-action-button";
+import { MutationError } from "~/components/mutation-error";
+import { PendingButton } from "~/components/pending-button";
+import { SidebarFooter } from "~/components/ui/sidebar";
+import { useDeleteNotes } from "~/hooks/use-delete-notes";
+import { downloadFile } from "~/lib/download-file";
+import { exportNotes } from "~/lib/notes/export-notes";
+import { type NotesSelection, notesSelectionAtom } from "~/store/atoms";
+
+const ARCHIVE_NAME = "notes.zip";
+
+// What the picked notes are picked for, and the button that does it.
+export function NotesSelectionFooter({
+  selection: { action, ids },
+}: {
+  selection: NotesSelection;
+}) {
+  const { t } = useTranslation();
+  const setSelection = useSetAtom(notesSelectionAtom);
+  const isDelete = action === "delete";
+
+  return (
+    <SidebarFooter className="border-t">
+      <div className="flex items-center gap-2">
+        <div className="grid grow gap-1">
+          <p className="text-xs leading-tight text-muted-foreground">
+            {t(isDelete ? "notesBulkDelete" : "notesExportTitle")}
+          </p>
+          <p className="leading-tight font-bold" role="status">
+            {t("notesSelected", { count: ids.size })}
+          </p>
+        </div>
+        <IconActionButton
+          label={t(isDelete ? "notesDeleteCancel" : "notesExportCancel")}
+          variant="ghost"
+          onClick={() => setSelection(null)}
+        >
+          <RotateCcwIcon />
+        </IconActionButton>
+      </div>
+      {isDelete ? (
+        <DeleteSelected ids={[...ids]} onDone={() => setSelection(null)} />
+      ) : (
+        <ExportSelected ids={[...ids]} onDone={() => setSelection(null)} />
+      )}
+    </SidebarFooter>
+  );
+}
+
+type SelectedNotesProps = { ids: string[]; onDone: () => void };
+
+function DeleteSelected({ ids, onDone }: SelectedNotesProps) {
+  const { t } = useTranslation();
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const deleteMutation = useDeleteNotes({ onDeleted: onDone });
+
+  return (
+    <>
+      <PendingButton
+        variant="destructive"
+        disabled={ids.length === 0}
+        onClick={() => setIsConfirmOpen(true)}
+      >
+        <Trash2Icon data-icon="inline-start" />
+        {t("notesDeleteSelected")}
+      </PendingButton>
+      <ConfirmDialog
+        open={isConfirmOpen}
+        title={t("notesDeleteTitle", { count: ids.length })}
+        description={t("notesDeleteDescription")}
+        confirmLabel={t("delete")}
+        cancelLabel={t("cancel")}
+        pending={deleteMutation.isPending}
+        pendingLabel={t("deleting")}
+        error={deleteMutation.error}
+        onConfirm={() => deleteMutation.mutate(ids)}
+        onCancel={() => {
+          setIsConfirmOpen(false);
+          deleteMutation.reset();
+        }}
+      />
+    </>
+  );
+}
+
+function ExportSelected({ ids, onDone }: SelectedNotesProps) {
+  const { t } = useTranslation();
+  const exportMutation = useMutation({
+    mutationFn: exportNotes,
+    onSuccess: (blob) => {
+      downloadFile({ blob, name: ARCHIVE_NAME });
+      onDone();
+    },
+  });
+
+  return (
+    <>
+      <MutationError error={exportMutation.error} />
+      <PendingButton
+        disabled={ids.length === 0}
+        isPending={exportMutation.isPending}
+        pendingLabel={t("notesExporting")}
+        onClick={() => exportMutation.mutate(ids)}
+      >
+        <FileUpIcon data-icon="inline-start" />
+        {t("notesExportSelected")}
+      </PendingButton>
+    </>
+  );
+}

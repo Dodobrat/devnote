@@ -1,0 +1,73 @@
+import { useRef } from "react";
+import { useTranslation } from "react-i18next";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import type { EditorView } from "@uiw/react-codemirror";
+import { useAtomValue } from "jotai";
+
+import { notesApi } from "~/api/notes/notes";
+import { toast } from "~/components/ui/toast";
+import { noteQueryKeys } from "~/queries/notes/notes";
+import { welcomeNoteAtom } from "~/store/atoms";
+
+import { useDraft } from "../hooks/use-draft";
+import { NoteEditor } from "./note-editor";
+import { SaveNoteButton } from "./save-note-button";
+import { UnsavedChangesGuard } from "./unsaved-changes-guard";
+
+const CREATE_MUTATION_KEY = [...noteQueryKeys.all(), "create"];
+
+export function NewNotePage() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { draft, setDraft, isDirty } = useDraft(useAtomValue(welcomeNoteAtom));
+  const viewRef = useRef<EditorView>(null);
+
+  const createMutation = useMutation({
+    mutationKey: CREATE_MUTATION_KEY,
+    mutationFn: notesApi.create,
+    onSuccess: async (note) => {
+      void queryClient.invalidateQueries({ queryKey: noteQueryKeys.all() });
+      toast.add({
+        type: "success",
+        title: t("noteCreated", { title: note.title }),
+      });
+      await navigate({
+        to: "/note/$noteId",
+        params: { noteId: note.id },
+        // The user goes on writing where they were.
+        state: { cursorPosition: viewRef.current?.state.selection.main.head },
+        ignoreBlocker: true,
+      });
+    },
+  });
+  const create = () => {
+    // Asked from the cache: `isPending` is from the last render, so a shortcut pressed twice would create two notes.
+    const isCreating =
+      queryClient.isMutating({ mutationKey: CREATE_MUTATION_KEY }) > 0;
+    if (!isCreating) createMutation.mutate({ note: draft });
+  };
+
+  return (
+    <>
+      <NoteEditor
+        title={t("noteUntitled")}
+        autosaveHint={t("editorAutosaveOffNew")}
+        actions={
+          <SaveNoteButton
+            isDirty={isDirty}
+            disabled={createMutation.isPending}
+            onSave={create}
+          />
+        }
+        saveError={createMutation.error}
+        value={draft}
+        onChange={setDraft}
+        onSave={create}
+        viewRef={viewRef}
+      />
+      <UnsavedChangesGuard isDirty={isDirty} />
+    </>
+  );
+}

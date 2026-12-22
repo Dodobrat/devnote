@@ -9,7 +9,7 @@ export const pwaOptions: Partial<VitePWAOptions> = {
     rollupFormat: "iife",
     // Only the install dialog shows the screenshots, no need to have them offline
     globIgnores: ["{desktop,mobile}-*.png"],
-    globPatterns: ["**/*.{css,html,ico,png,svg}", "**/*.{wasm,js}"],
+    globPatterns: ["**/*.{css,html,ico,png,svg,woff2}", "**/*.{wasm,js}"],
     maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
   },
   includeAssets: [

@@ -1,0 +1,116 @@
+/* The look of CodeMirror in the app's tokens. Unlayered, and one class more than CodeMirror's own rules, to win over them. */
+
+.code-editor {
+  isolation: isolate;
+  height: 100%;
+  font-size: 1rem;
+
+  & .cm-editor {
+    height: 100%;
+    background: transparent;
+
+    &.cm-focused {
+      outline: none;
+    }
+  }
+
+  & .cm-editor .cm-scroller {
+    padding: 1rem;
+    font-family: var(--font-mono);
+  }
+
+  & .cm-editor .cm-content {
+    max-width: 100%;
+    padding-block: 0;
+    transition: max-width 150ms;
+  }
+
+  & .cm-editor .cm-line {
+    padding-inline: 0;
+  }
+
+  & .cm-editor .cm-activeLine {
+    background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  }
+
+  & .cm-editor .cm-cursor {
+    margin-left: -1px;
+    border-left: 2px solid var(--foreground);
+  }
+
+  /* Selection and search. */
+
+  & .cm-editor .cm-selectionLayer .cm-selectionBackground {
+    background: var(--muted);
+  }
+
+  & .cm-editor.cm-focused .cm-selectionLayer .cm-selectionBackground {
+    background: color-mix(in oklab, var(--selection) 60%, transparent);
+  }
+
+  & .cm-editor .cm-selectionMatch {
+    background: color-mix(in oklab, var(--selection) 40%, transparent);
+  }
+
+  & .cm-editor .cm-searchMatch {
+    outline: none;
+    background: color-mix(in oklab, var(--search-match) 50%, transparent);
+  }
+
+  & .cm-editor .cm-searchMatch-selected {
+    background: color-mix(in oklab, var(--search-match) 80%, transparent);
+  }
+
+  & .cm-editor .cm-panels {
+    border-color: var(--border);
+    background: var(--background);
+    color: var(--foreground);
+  }
+
+  /* Completions. */
+
+  & .cm-editor .cm-tooltip-autocomplete {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--popover);
+    color: var(--popover-foreground);
+
+    & > ul {
+      font-family: var(--font-mono);
+    }
+
+    & > ul > completion-section {
+      padding: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--muted);
+      color: var(--muted-foreground);
+      font-weight: 700;
+      opacity: 1;
+    }
+
+    & > ul > li {
+      padding: 0.25rem 0.5rem;
+    }
+
+    & > ul > li[aria-selected] {
+      background: color-mix(in oklab, var(--selection) 30%, transparent);
+      color: inherit;
+    }
+
+    & .cm-completionLabel {
+      font-weight: 600;
+    }
+
+    & .cm-completionDetail {
+      color: var(--muted-foreground);
+      font-size: 0.875em;
+    }
+  }
+}
+
+/* The width of the text, for reading on a big screen. */
+.code-editor-contained .cm-editor .cm-content {
+  max-width: 65ch;
+  margin-inline: auto;
+}

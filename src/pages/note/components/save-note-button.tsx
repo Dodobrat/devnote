@@ -1,0 +1,38 @@
+import { useTranslation } from "react-i18next";
+import { cn } from "cn";
+import { SaveIcon } from "lucide-react";
+
+import { IconActionButton } from "~/components/icon-action-button";
+
+type SaveNoteButtonProps = {
+  isDirty: boolean;
+  disabled?: boolean;
+  onSave: () => void;
+};
+
+export function SaveNoteButton({
+  isDirty,
+  disabled,
+  onSave,
+}: SaveNoteButtonProps) {
+  const { t } = useTranslation();
+
+  return (
+    <IconActionButton
+      label={t("editorSave")}
+      variant="ghost"
+      className="relative"
+      disabled={disabled}
+      onClick={onSave}
+    >
+      <SaveIcon />
+      <span
+        aria-hidden
+        className={cn(
+          "absolute top-1 right-1 size-2.5 rounded-full bg-primary transition-transform",
+          !isDirty && "scale-0",
+        )}
+      />
+    </IconActionButton>
+  );
+}
