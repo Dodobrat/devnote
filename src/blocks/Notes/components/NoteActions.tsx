@@ -35,7 +35,6 @@ type NoteActionsProps = {
   note: NoteSchemaType;
   side?: React.ComponentProps<typeof DropdownMenu.Content>["side"];
   align?: React.ComponentProps<typeof DropdownMenu.Content>["align"];
-  includePinAction?: boolean;
   className?: string;
 };
 
@@ -43,7 +42,6 @@ export function NoteActions({
   note,
   side,
   align,
-  includePinAction = true,
   className,
 }: NoteActionsProps) {
   const deleteNoteMutation = useDeleteNote();
@@ -121,7 +119,7 @@ export function NoteActions({
             <PencilIcon className="text-muted-foreground" />
             <span>Edit Title</span>
           </DropdownMenu.Item>
-          {includePinAction && <NotPinActionDropdownItem note={note} />}
+          <NotPinActionDropdownItem note={note} />
           <DropdownMenu.Separator />
           <DropdownMenu.Item onClick={copyNoteLink(note)}>
             <LinkIcon className="text-muted-foreground" />

@@ -5,15 +5,11 @@ import {
   SquareCheckBigIcon,
   SquareIcon,
   TagIcon,
-  TagsIcon,
   Trash2Icon,
 } from "lucide-react";
 import { type ZodError } from "zod";
 
-import {
-  ResponsiveConfirmation,
-  ResponsiveDialog,
-} from "~/components/ResponsiveDialog";
+import { ResponsiveConfirmation } from "~/components/ResponsiveDialog";
 import { Button, Input, Separator, Tooltip } from "~/components/ui";
 import {
   notesQueryKeys,
@@ -25,40 +21,6 @@ import {
 } from "~/hooks/query";
 import { cn } from "~/lib/utils";
 import { type NoteSchemaType, titleSchema } from "~/types/notes";
-
-export function NoteTagAction({ note }: { note: NoteSchemaType }) {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <>
-      <Tooltip>
-        <Tooltip.Trigger
-          render={
-            <Button size="icon" variant="ghost" onClick={() => setOpen(true)} />
-          }
-        >
-          <TagsIcon />
-          <span className="sr-only">Manage Tags</span>
-        </Tooltip.Trigger>
-        <Tooltip.Content>
-          <p>Manage Tags</p>
-        </Tooltip.Content>
-      </Tooltip>
-
-      <ResponsiveDialog
-        open={open}
-        onOpenChange={() => setOpen(false)}
-        labels={{
-          cancel: "Cancel",
-          title: "Manage Tags",
-          desc: "Select the tags you want to assign to this note.",
-        }}
-      >
-        <ManageNoteTags note={note} />
-      </ResponsiveDialog>
-    </>
-  );
-}
 
 export function ManageNoteTags({ note }: { note: NoteSchemaType }) {
   const tagsQuery = useGetTags();

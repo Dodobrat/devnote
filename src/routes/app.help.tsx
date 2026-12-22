@@ -8,11 +8,9 @@ import {
   createNewNoteShortcut,
   openCommandPaletteBrowserShortcut,
   openCommandPaletteVSCodeShortcut,
-  resetEditorPreviewSizeShortcut,
   saveCurrentNoteShortcut,
   selectLineShortcut,
   selectSelectionMatchesShortcut,
-  showEditorPreviewShortcut,
 } from "~/constants/shortcuts";
 
 export const Route = createFileRoute("/app/help")({
@@ -61,13 +59,6 @@ function RouteComponent() {
               <ShortcutSnippet shortcut={saveCurrentNoteShortcut}>
                 Save your current note
               </ShortcutSnippet>
-              <ShortcutSnippet shortcut={showEditorPreviewShortcut}>
-                Toggle editor preview
-              </ShortcutSnippet>
-              <ShortcutSnippet shortcut={resetEditorPreviewSizeShortcut}>
-                Reset editor preview panel size
-              </ShortcutSnippet>
-
               <ShortcutSnippet shortcut={selectSelectionMatchesShortcut}>
                 Select all highlighted matches
               </ShortcutSnippet>

@@ -76,11 +76,7 @@ export function Notes() {
             )}
 
           {Boolean(searchedNotesQuery.data?.length) && (
-            <NotesList
-              type="search"
-              notes={searchedNotesQuery.data!}
-              disableReorder
-            />
+            <NotesList type="search" notes={searchedNotesQuery.data!} />
           )}
         </>
       )}

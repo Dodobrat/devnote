@@ -51,20 +51,11 @@ const elementStyles: TagStyle[] = [
   { tag: tags.strong, ...bold },
 ];
 
-type ScrollInfo = {
-  top: number;
-  left: number;
-  height: number;
-  scrollHeight: number;
-  scrolledPercentage: number;
-};
-
 type CodeMirrorEditorProps = {
   saveNote: (editor: EditorView | undefined) => void;
-  onWheel?: (info: ScrollInfo) => void;
 };
 
-export function CodeMirrorEditor({ saveNote, onWheel }: CodeMirrorEditorProps) {
+export function CodeMirrorEditor({ saveNote }: CodeMirrorEditorProps) {
   const { codeMirrorInstance, setCodeMirrorInstance } = useCodeMirrorInstance();
   const { resolvedTheme } = useTheme();
 
@@ -230,7 +221,6 @@ export function CodeMirrorEditor({ saveNote, onWheel }: CodeMirrorEditorProps) {
         EditorView.lineWrapping,
         createCustomHyperLinkExtension(),
         createMarkdownAutocompletionExtension(),
-        createScrollTrackingExtension(onWheel),
         markdown({ base: markdownLanguage, codeLanguages: languages }),
         createSearchPanel(),
         keymap.of([
@@ -270,25 +260,5 @@ function setCurrentCursorPosition(instance: EditorView, position: number) {
   instance.dispatch({
     selection: { anchor: position, head: position },
     scrollIntoView: true,
-  });
-}
-
-function createScrollTrackingExtension(onWheel?: (info: ScrollInfo) => void) {
-  if (!onWheel) return [];
-
-  return EditorView.domEventHandlers({
-    wheel(_event, view) {
-      const scroller = view.scrollDOM;
-      const maxScroll = scroller.scrollHeight - scroller.clientHeight;
-
-      onWheel({
-        top: scroller.scrollTop,
-        left: scroller.scrollLeft,
-        height: scroller.clientHeight,
-        scrollHeight: scroller.scrollHeight,
-        scrolledPercentage:
-          maxScroll <= 0 ? 0 : (scroller.scrollTop / maxScroll) * 100,
-      });
-    },
   });
 }

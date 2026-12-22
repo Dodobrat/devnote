@@ -24,18 +24,6 @@ export function getIsCreateNewNoteKeyCombo(e: KeyboardEvent) {
   return (isMac ? e.metaKey : e.ctrlKey) && e.key === "Enter";
 }
 
-export const showEditorPreviewShortcut = `${getMetaKey()} + Shift + .`;
-export function getIsShowEditorPreviewKeyCombo(e: KeyboardEvent) {
-  const isMac = getIsAppleDevice();
-  return (isMac ? e.metaKey : e.ctrlKey) && e.shiftKey && e.code === "Period";
-}
-
-export const resetEditorPreviewSizeShortcut = `${getMetaKey()} + Shift + ,`;
-export function getIsResetEditorPreviewSizeKeyCombo(e: KeyboardEvent) {
-  const isMac = getIsAppleDevice();
-  return (isMac ? e.metaKey : e.ctrlKey) && e.shiftKey && e.code === "Comma";
-}
-
 export function getIsTogglingSearchKeyCombo(e: KeyboardEvent) {
   const isMac = getIsAppleDevice();
   return (isMac ? e.metaKey : e.ctrlKey) && e.code === "KeyF";

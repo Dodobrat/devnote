@@ -23,6 +23,20 @@ function RouteComponent() {
 }
 
 const CHANGELOG = `
+## 22 Dec 2026
+
+### Refactor
+
+- Simplified the sidebar notes list to a single compact design
+
+### Removed
+
+- Editor preview, along with its shortcuts and the sync scroll setting
+- Sidebar notes variants
+- Drag to reorder notes ( will be reworked )
+
+---
+
 ## 1 Jul 2025
 
 ### Refactor

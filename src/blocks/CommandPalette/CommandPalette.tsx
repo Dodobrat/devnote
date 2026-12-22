@@ -21,9 +21,7 @@ import {
   useCommandPaletteOpenAtom,
   useEditorAutosaveAtom,
   useEditorContainedWidthAtom,
-  useEditorSyncScrollAtom,
   useSidebarLinksVariantAtom,
-  useSidebarNotesVariantAtom,
 } from "~/hooks/store";
 
 export function CommandPalette() {
@@ -205,12 +203,9 @@ type ActionCommandEntry = CommandEntry & {
 
 function ActionsCommandGroup({ show, close }: CommandGroupProps) {
   const { theme, setTheme } = useTheme();
-  const [sidebarNotesVariant, setSidebarNotesVariant] =
-    useSidebarNotesVariantAtom();
   const [sidebarLinksVariant, setSidebarLinksVariant] =
     useSidebarLinksVariantAtom();
   const [editorAutosave, setEditorAutosave] = useEditorAutosaveAtom();
-  const [scrollSync, setScrollSync] = useEditorSyncScrollAtom();
   const [editorContained, setEditorContainedWidth] =
     useEditorContainedWidthAtom();
 
@@ -246,29 +241,9 @@ function ActionsCommandGroup({ show, close }: CommandGroupProps) {
       checked: sidebarLinksVariant === "dense",
     },
     {
-      label: "Change to 'default' sidebar notes variant",
-      action: () => setSidebarNotesVariant("default"),
-      checked: sidebarNotesVariant === "default",
-    },
-    {
-      label: "Change to 'minimal' sidebar notes variant",
-      action: () => setSidebarNotesVariant("minimal"),
-      checked: sidebarNotesVariant === "minimal",
-    },
-    {
-      label: "Change to 'dense' sidebar notes variant",
-      action: () => setSidebarNotesVariant("dense"),
-      checked: sidebarNotesVariant === "dense",
-    },
-    {
       label: "Toggle note autosave",
       action: () => setEditorAutosave((v) => !v),
       checked: editorAutosave,
-    },
-    {
-      label: "Toggle editor synced scroll",
-      action: () => setScrollSync((v) => !v),
-      checked: scrollSync,
     },
     {
       label: "Toggle contained width",

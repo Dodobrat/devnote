@@ -8,7 +8,7 @@ Hope you enjoy using it :)
 
 ## Features
 
-- **Markdown Preview**: Markdown preview with syntax highlighting
+- **Markdown Editor**: Markdown editing with syntax highlighting
 
 \`\`\`javascript
 const example = "Hello, World!";

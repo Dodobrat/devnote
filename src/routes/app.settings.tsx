@@ -7,9 +7,7 @@ import { ThemeMode, type ThemeModeKey, useTheme } from "~/context";
 import {
   useEditorAutosaveAtom,
   useEditorContainedWidthAtom,
-  useEditorSyncScrollAtom,
   useSidebarLinksVariantAtom,
-  useSidebarNotesVariantAtom,
 } from "~/hooks/store";
 
 export const Route = createFileRoute("/app/settings")({
@@ -37,13 +35,6 @@ function RouteComponent() {
           </Page.Section>
 
           <Page.Section
-            title="Sidebar notes variant"
-            description="Choose a sidebar notes variant that suits your preference"
-          >
-            <SidebarNotesVariantSwitch />
-          </Page.Section>
-
-          <Page.Section
             title="Autosave"
             description="Automatically save your work as you type ( Unavailable while creating a note )"
           >
@@ -51,15 +42,8 @@ function RouteComponent() {
           </Page.Section>
 
           <Page.Section
-            title="Sync scroll"
-            description="Sync the scroll position between the editor and preview ( Scrolling the editor will scroll the preview, scrolling the preview will NOT scroll the editor )"
-          >
-            <SyncScrollToggle />
-          </Page.Section>
-
-          <Page.Section
             title="Contained width"
-            description="Contain the width of the preview for big screen devices ( ~ 65 characters )"
+            description="Contain the width of the content for big screen devices ( ~ 65 characters )"
           >
             <ContainedWidthToggle />
           </Page.Section>
@@ -125,36 +109,10 @@ function SidebarLinksVariantSwitch() {
   );
 }
 
-function SidebarNotesVariantSwitch() {
-  const [sidebarNotesVariant, setSidebarNotesVariant] =
-    useSidebarNotesVariantAtom();
-
-  return (
-    <Tabs
-      value={sidebarNotesVariant}
-      onValueChange={(v) =>
-        setSidebarNotesVariant(v as typeof sidebarNotesVariant)
-      }
-    >
-      <Tabs.List>
-        <Tabs.Trigger value="default">Default</Tabs.Trigger>
-        <Tabs.Trigger value="minimal">Minimal</Tabs.Trigger>
-        <Tabs.Trigger value="dense">Dense</Tabs.Trigger>
-      </Tabs.List>
-    </Tabs>
-  );
-}
-
 function AutosaveToggle() {
   const [isAutosaving, setIsAutosaving] = useEditorAutosaveAtom();
 
   return <BooleanToggle value={isAutosaving} onValueChange={setIsAutosaving} />;
-}
-
-function SyncScrollToggle() {
-  const [isSynced, setIsSynced] = useEditorSyncScrollAtom();
-
-  return <BooleanToggle value={isSynced} onValueChange={setIsSynced} />;
 }
 
 function ContainedWidthToggle() {
