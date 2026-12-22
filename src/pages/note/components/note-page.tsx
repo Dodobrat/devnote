@@ -63,7 +63,6 @@ export function NotePage() {
 }
 
 function SavedNote({ note }: { note: Note }) {
-  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const isAutosaveOn = useAtomValue(autosaveAtom);
   const { cursorPosition } = useLocation({ select: ({ state }) => state });
@@ -89,9 +88,6 @@ function SavedNote({ note }: { note: Note }) {
         title={note.title}
         onEditTitle={() => setIsTitleDialogOpen(true)}
         folderId={note.folderId}
-        autosaveHint={t(
-          isAutosaveOn ? "editorAutosaveOn" : "editorAutosaveOff",
-        )}
         actions={
           <>
             <SaveNoteButton isDirty={isDirty} onSave={save} />

@@ -38,13 +38,16 @@ export const en = {
   sidebarTitle: "Sidebar",
   sidebarDescription: "The pages of the app and your notes.",
   sidebarToggle: "Toggle sidebar",
+  sidebarResize: "Resize or toggle sidebar",
   sidebarSkipToContent: "Go to content",
-  sidebarGithub: "GitHub Repository",
 
   // Navigation
   navNewNote: "Create new note",
   navChangelog: "Changelog",
   navSettings: "Settings",
+
+  // Changelog
+  changelogGithub: "GitHub Repository",
 
   // Command palette
   commandTitle: "Command Palette",
@@ -61,12 +64,16 @@ export const en = {
   commandGoTo: "Go to {{path}}",
   commandNotes: "Notes",
   commandFolders: "Folders",
-  commandActions: "Actions",
+  commandThisNote: "This note",
+  commandApp: "App",
   commandThemeLight: "Change to the light theme",
   commandThemeDark: "Change to the dark theme",
   commandThemeSystem: "Change to the system theme",
   commandToggleAutosave: "Toggle note autosave",
   commandToggleContainedWidth: "Toggle contained width",
+  commandSidebarLeft: "Move the sidebar to the left",
+  commandSidebarRight: "Move the sidebar to the right",
+  commandToggleInstallButton: "Toggle install button",
 
   // Notes list
   notesTitle: "Notes",
@@ -151,6 +158,8 @@ export const en = {
   notesDeleted_other: "{{count}} notes deleted",
   notesExportTitle: "Export notes",
   notesExportSelected: "Export selected notes",
+  notesSelectAll: "Select all notes",
+  notesDeselectAll: "Deselect all notes",
   notesExportCancel: "Disable export mode",
   notesExporting: "Exporting...",
 
@@ -202,9 +211,6 @@ export const en = {
   editorPlaceholder: "Start typing...",
   editorSave: "Save note",
   editorSaveFailed: "Failed to save the note",
-  editorAutosaveOn: "Autosave is enabled",
-  editorAutosaveOff: "Autosave is disabled",
-  editorAutosaveOffNew: "Autosave is disabled while creating a note",
   editorUnsavedTitle: "Discard unsaved changes?",
   editorUnsavedDescription:
     "You will lose your changes if you don't save them.",
@@ -255,17 +261,24 @@ export const en = {
   completionTableCenter: "Center Aligned Table",
 
   // Settings
+  settingsAppearance: "Appearance",
+  settingsEditor: "Editor",
+  settingsApp: "App",
   settingsTheme: "Theme",
   settingsThemeDescription: "Choose a theme that suits your preference",
   settingsThemeLight: "Light",
   settingsThemeDark: "Dark",
   settingsThemeSystem: "System",
+  settingsSidebar: "Sidebar position",
+  settingsSidebarDescription: "Choose the side of the screen for the sidebar",
+  settingsSidebarLeft: "Left",
+  settingsSidebarRight: "Right",
   settingsAutosave: "Autosave",
   settingsAutosaveDescription:
-    "Automatically save your work as you type ( Unavailable while creating a note )",
+    "Save as you type. You save a new note yourself the first time.",
   settingsContainedWidth: "Contained width",
   settingsContainedWidthDescription:
-    "Contain the width of the content for big screen devices ( ~ 65 characters )",
+    "Keep lines at about 65 characters on big screens",
   settingsInstallButton: "Install button",
   settingsInstallButtonDescription:
     "Show the button that installs the app, when the browser offers it",

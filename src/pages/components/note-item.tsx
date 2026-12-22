@@ -1,61 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { useAtom } from "jotai";
-import {
-  FolderIcon,
-  SquareCheckBigIcon,
-  SquareIcon,
-  StickyNoteIcon,
-} from "lucide-react";
+import { SquareCheckBigIcon, SquareIcon, StickyNoteIcon } from "lucide-react";
 
 import { HighlightedText } from "~/components/highlighted-text";
 import { ItemIcon } from "~/components/notes/item-icon";
 import { NoteActionsMenu } from "~/components/notes/note-actions-menu";
-import {
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
-} from "~/components/ui/sidebar";
-import type { Folder } from "~/schemas/notes/folders";
+import { SidebarMenuButton, useSidebar } from "~/components/ui/sidebar";
 import type { Note } from "~/schemas/notes/notes";
 import { notesSelectionAtom } from "~/store/atoms";
-
-// What a search found, without the tree.
-export function FoundItemsList({
-  folders,
-  notes,
-  search,
-  onFolderPick,
-}: {
-  folders: readonly Folder[];
-  notes: readonly Note[];
-  search: string;
-  onFolderPick: (folder: Folder) => void;
-}) {
-  return (
-    <SidebarMenu>
-      {folders.map((folder) => (
-        <SidebarMenuItem key={folder.id}>
-          <SidebarMenuButton
-            className="font-medium"
-            title={folder.name}
-            onClick={() => onFolderPick(folder)}
-          >
-            <ItemIcon item={folder} DefaultIcon={FolderIcon} />
-            <span>
-              <HighlightedText text={folder.name} search={search} />
-            </span>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      ))}
-      {notes.map((note) => (
-        <SidebarMenuItem key={note.id}>
-          <NoteItem note={note} search={search} />
-        </SidebarMenuItem>
-      ))}
-    </SidebarMenu>
-  );
-}
 
 // `search` is the text to highlight in the title.
 type NoteItemProps = { note: Note; search?: string } & Pick<

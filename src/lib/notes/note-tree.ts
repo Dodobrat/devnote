@@ -2,6 +2,8 @@ import { PINNED_FOLDER_ID, ROOT_FOLDER_ID } from "~/constants/folders";
 import type { Folder } from "~/schemas/notes/folders";
 import type { Note } from "~/schemas/notes/notes";
 
+import { matchesSearch } from "./note-search";
+
 export type TreeItem = { type: "note" | "folder"; id: string };
 
 type FolderContents = { folders: Folder[]; notes: Note[] };
@@ -60,6 +62,39 @@ export function buildNoteTree({
   // Added last, so what they hold is already at the top level and is not listed twice.
   for (const { id } of unreachable) tree.set(id, { folders: [], notes: [] });
   return tree;
+}
+
+// The found notes, the folders whose name has the text, and the folders all of them are in.
+export function buildFoundTree({
+  folders,
+  foundNotes,
+  search,
+}: {
+  folders: readonly Folder[];
+  foundNotes: readonly Note[];
+  search: string;
+}) {
+  const shownFolders = new Set(
+    folders.filter(({ name }) => matchesSearch({ name, search })),
+  );
+  const parentIds = new Set([
+    ...[...shownFolders].map(({ parentId }) => parentId),
+    ...foundNotes.map(({ folderId }) => folderId),
+  ]);
+  for (const id of parentIds)
+    for (const folder of getFolderPath({ folders, id }) ?? [])
+      shownFolders.add(folder);
+
+  return buildNoteTree({
+    folders: folders.filter((folder) => shownFolders.has(folder)),
+    notes: foundNotes,
+  });
+}
+
+export function isTreeEmpty(tree: NoteTree) {
+  return [...tree.values()].every(
+    ({ folders, notes }) => folders.length + notes.length === 0,
+  );
 }
 
 // The ids of the notes in the folder and in every folder inside it.

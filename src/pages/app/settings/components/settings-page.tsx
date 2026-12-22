@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import type { ParseKeysWithoutVariables } from "i18next";
 import { useAtom } from "jotai";
@@ -5,102 +6,183 @@ import {
   LaptopMinimalIcon,
   type LucideIcon,
   MoonIcon,
+  PanelLeftIcon,
+  PanelRightIcon,
   SunIcon,
 } from "lucide-react";
 
 import { PageContent } from "~/components/route/page-content";
 import { PageHeader } from "~/components/route/page-header";
-import { PageSection } from "~/components/route/page-section";
 import { Button } from "~/components/ui/button";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldTitle,
+} from "~/components/ui/field";
 import { Switch } from "~/components/ui/switch";
 import { useTheme } from "~/hooks/use-theme";
-import type { Theme } from "~/schemas/preferences";
+import type { SidebarSide, Theme } from "~/schemas/preferences";
 import {
   autosaveAtom,
   containedWidthAtom,
   installButtonAtom,
+  sidebarSideAtom,
 } from "~/store/atoms";
+
+type Choice<Value extends string> = {
+  value: Value;
+  label: ParseKeysWithoutVariables;
+  Icon: LucideIcon;
+};
 
 const THEMES = [
   { value: "light", label: "settingsThemeLight", Icon: SunIcon },
   { value: "dark", label: "settingsThemeDark", Icon: MoonIcon },
   { value: "system", label: "settingsThemeSystem", Icon: LaptopMinimalIcon },
-] as const satisfies readonly {
-  value: Theme;
-  label: ParseKeysWithoutVariables;
-  Icon: LucideIcon;
-}[];
+] as const satisfies readonly Choice<Theme>[];
+
+const SIDEBAR_SIDES = [
+  { value: "left", label: "settingsSidebarLeft", Icon: PanelLeftIcon },
+  { value: "right", label: "settingsSidebarRight", Icon: PanelRightIcon },
+] as const satisfies readonly Choice<SidebarSide>[];
 
 export function SettingsPage() {
   const { t } = useTranslation();
   const { theme, setTheme } = useTheme();
+  const [sidebarSide, setSidebarSide] = useAtom(sidebarSideAtom);
 
   return (
     <>
       <PageHeader title={t("navSettings")} />
       <PageContent>
-        <div className="grid gap-10">
-          <PageSection
-            title={t("settingsTheme")}
-            description={t("settingsThemeDescription")}
-          >
-            <div
-              role="group"
-              aria-label={t("settingsTheme")}
-              className="flex flex-wrap gap-2"
-            >
-              {THEMES.map(({ value, label, Icon }) => (
-                <Button
-                  key={value}
-                  variant={theme === value ? "default" : "outline"}
-                  aria-pressed={theme === value}
-                  onClick={() => setTheme(value)}
-                >
-                  <Icon data-icon="inline-start" />
-                  {t(label)}
-                </Button>
-              ))}
-            </div>
-          </PageSection>
-          <SwitchSection
-            title={t("settingsAutosave")}
-            description={t("settingsAutosaveDescription")}
-            atom={autosaveAtom}
-          />
-          <SwitchSection
-            title={t("settingsContainedWidth")}
-            description={t("settingsContainedWidthDescription")}
-            atom={containedWidthAtom}
-          />
-          <SwitchSection
-            title={t("settingsInstallButton")}
-            description={t("settingsInstallButtonDescription")}
-            atom={installButtonAtom}
-          />
+        <div className="grid gap-8">
+          <SettingsGroup title={t("settingsAppearance")}>
+            <ChoiceSetting
+              title={t("settingsTheme")}
+              description={t("settingsThemeDescription")}
+              choices={THEMES}
+              value={theme}
+              onChange={setTheme}
+            />
+            <ChoiceSetting
+              title={t("settingsSidebar")}
+              description={t("settingsSidebarDescription")}
+              choices={SIDEBAR_SIDES}
+              value={sidebarSide}
+              onChange={setSidebarSide}
+            />
+            <SwitchSetting
+              title={t("settingsContainedWidth")}
+              description={t("settingsContainedWidthDescription")}
+              atom={containedWidthAtom}
+            />
+          </SettingsGroup>
+          <SettingsGroup title={t("settingsEditor")}>
+            <SwitchSetting
+              title={t("settingsAutosave")}
+              description={t("settingsAutosaveDescription")}
+              atom={autosaveAtom}
+            />
+          </SettingsGroup>
+          <SettingsGroup title={t("settingsApp")}>
+            <SwitchSetting
+              title={t("settingsInstallButton")}
+              description={t("settingsInstallButtonDescription")}
+              atom={installButtonAtom}
+            />
+          </SettingsGroup>
         </div>
       </PageContent>
     </>
   );
 }
 
-function SwitchSection({
+function SettingsGroup({
+  title,
+  children,
+}: React.PropsWithChildren<{ title: string }>) {
+  return (
+    <section className="grid gap-2">
+      <h2 className="px-4 text-sm font-medium text-muted-foreground">
+        {title}
+      </h2>
+      <FieldGroup className="gap-0 divide-y rounded-xl border bg-card text-card-foreground">
+        {children}
+      </FieldGroup>
+    </section>
+  );
+}
+
+type SettingProps = { title: string; description: string };
+
+function ChoiceSetting<Value extends string>({
+  title,
+  description,
+  choices,
+  value,
+  onChange,
+}: SettingProps & {
+  choices: readonly Choice<Value>[];
+  value: Value;
+  onChange: (value: Value) => void;
+}) {
+  const { t } = useTranslation();
+
+  return (
+    <Field
+      orientation="responsive"
+      aria-label={title}
+      className="p-4 @md/field-group:has-[>[data-slot=field-content]]:items-center"
+    >
+      <FieldContent>
+        <FieldTitle>{title}</FieldTitle>
+        <FieldDescription>{description}</FieldDescription>
+      </FieldContent>
+      <div className="flex flex-wrap gap-2">
+        {choices.map(({ value: choice, label, Icon }) => (
+          <Button
+            key={choice}
+            variant={value === choice ? "default" : "outline"}
+            aria-pressed={value === choice}
+            onClick={() => onChange(choice)}
+          >
+            <Icon data-icon="inline-start" />
+            {t(label)}
+          </Button>
+        ))}
+      </div>
+    </Field>
+  );
+}
+
+function SwitchSetting({
   title,
   description,
   atom,
-}: {
-  title: string;
-  description: string;
-  atom: typeof autosaveAtom;
-}) {
+}: SettingProps & { atom: typeof autosaveAtom }) {
+  const id = useId();
   const [isOn, setIsOn] = useAtom(atom);
 
   return (
-    <PageSection title={title} description={description}>
+    <Field
+      orientation="horizontal"
+      className="p-4 has-[>[data-slot=field-content]]:items-center"
+    >
+      <FieldContent>
+        <FieldLabel htmlFor={id}>{title}</FieldLabel>
+        <FieldDescription id={`${id}-description`}>
+          {description}
+        </FieldDescription>
+      </FieldContent>
       <Switch
-        aria-label={title}
+        id={id}
+        aria-describedby={`${id}-description`}
         checked={isOn}
         onCheckedChange={(checked) => setIsOn(checked)}
       />
-    </PageSection>
+    </Field>
   );
 }

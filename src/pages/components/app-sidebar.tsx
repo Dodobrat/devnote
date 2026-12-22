@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "@tanstack/react-router";
 import { useAtomValue } from "jotai";
@@ -10,13 +9,12 @@ import {
   Sidebar,
   SidebarContent,
   SidebarHeader,
-  SidebarRail,
   SidebarSeparator,
   useSidebar,
 } from "~/components/ui/sidebar";
 import { useDocumentKeyDown } from "~/hooks/use-document-keydown";
 import { isSearchNotesKey } from "~/lib/keyboard";
-import { notesSelectionAtom } from "~/store/atoms";
+import { notesSelectionAtom, sidebarSideAtom } from "~/store/atoms";
 
 import { InstallButton } from "./install-button";
 import { NotesSelectionFooter } from "./notes-selection-footer";
@@ -27,6 +25,8 @@ import {
   SidebarNotes,
   SidebarNotesSkeleton,
 } from "./sidebar-notes";
+import { SidebarResizeRail } from "./sidebar-resize-rail";
+import { useFocusNotesSearch } from "./use-focus-notes-search";
 
 const isTyping = (target: Element) =>
   target.matches("input, textarea, select") ||
@@ -45,21 +45,17 @@ const isInOtherPopup = (target: Element) => {
 export function AppSidebar() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { isMobile, setOpen, setOpenMobile } = useSidebar();
+  const { isMobile, setOpenMobile } = useSidebar();
+  const focusNotesSearch = useFocusNotesSearch();
   const selection = useAtomValue(notesSelectionAtom);
+  const side = useAtomValue(sidebarSideAtom);
 
   useDocumentKeyDown((event) => {
     const { target } = event;
     if (!isSearchNotesKey(event) || !(target instanceof Element)) return;
     if (isTyping(target) || isInOtherPopup(target)) return;
     event.preventDefault();
-    // Rendered at once, so the field is there to get the focus.
-    flushSync(() => {
-      if (isMobile) setOpenMobile(true);
-      else setOpen(true);
-    });
-    // In a microtask: on a phone the sidebar is a dialog, which moves a focus that is already in it to its first button.
-    queueMicrotask(() => document.getElementById(NOTES_SEARCH_ID)?.focus());
+    focusNotesSearch();
   });
 
   // On a phone the sidebar covers the page that was just opened.
@@ -72,7 +68,7 @@ export function AppSidebar() {
   );
 
   return (
-    <Sidebar variant="floating">
+    <Sidebar variant="floating" side={side}>
       {/* On a phone the sidebar is a dialog, and closing it is the way to the content. */}
       {!isMobile && (
         <a
@@ -96,7 +92,7 @@ export function AppSidebar() {
         </SectionErrorBoundary>
       </SidebarContent>
       {selection && <NotesSelectionFooter selection={selection} />}
-      <SidebarRail />
+      <SidebarResizeRail />
     </Sidebar>
   );
 }

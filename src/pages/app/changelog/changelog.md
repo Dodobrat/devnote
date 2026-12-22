@@ -7,9 +7,14 @@
 - Pinned notes are in a folder of their own, always the first one
 - The sidebar works with the arrow keys, and `Alt + Up` / `Alt + Down` moves a note or a folder
 - The search of the sidebar and the command palette also finds folders, and highlights the text it found
+- What the search of the sidebar finds is shown in its folders
+- The command palette has every action of the app and of the open note, and shows the folders of the notes it finds
 - Buttons to expand and collapse all folders
 - `/` goes to the search of the sidebar
 - Bulk export and delete: click a folder to select every note in it
+- Export: a button to select or deselect all notes
+- Drag the edge of the sidebar to resize it, or focus it and use the arrow keys
+- Setting to have the sidebar on the left or on the right
 - Click the title of an open note to edit it, and see the folders it is in above it
 - Setting to hide the install button
 - The logo of the loading screen flashes its cursor, then moves to its place in the sidebar
@@ -22,11 +27,14 @@
 - Simplified the sidebar notes list to a single compact design
 - Dialogs on mobile instead of drawers
 - Tooltips wait half a second before they show
+- New design of the settings page
+- The link to GitHub is on this page instead of in the sidebar
 - Import takes `.md` and `.zip` files at once
 - Settings use switches and buttons instead of tabs, easier to reach with the keyboard
 
 ### Fixes
 
+- Typing after `>` in the command palette found no actions
 - The loading screen follows the chosen theme
 - With autosave disabled, going back to the browser tab could overwrite unsaved changes
 - A pending autosave could write into the next opened note
@@ -37,6 +45,7 @@
 ### Removed
 
 - Help page
+- The autosave text under the title of a note
 - Sidebar links variants
 - Editor preview, along with its shortcuts and the sync scroll setting
 - Sidebar notes variants

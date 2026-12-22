@@ -3,6 +3,7 @@ import { cn } from "cn";
 import { SaveIcon } from "lucide-react";
 
 import { IconActionButton } from "~/components/icon-action-button";
+import { SAVE_NOTE_BUTTON_ID } from "~/constants/note-editor";
 
 type SaveNoteButtonProps = {
   isDirty: boolean;
@@ -19,6 +20,7 @@ export function SaveNoteButton({
 
   return (
     <IconActionButton
+      id={SAVE_NOTE_BUTTON_ID}
       label={t("editorSave")}
       variant="ghost"
       className="relative"

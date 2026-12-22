@@ -1,0 +1,62 @@
+import { useTranslation } from "react-i18next";
+
+import { ConfirmDialog } from "~/components/confirm-dialog";
+import { useDeleteNotes } from "~/hooks/use-delete-notes";
+import type { Note } from "~/schemas/notes/notes";
+
+import { AppearanceDialog } from "./appearance-dialog";
+import { EditNoteTitleDialog } from "./edit-note-title-dialog";
+import { MoveToFolderDialog } from "./move-to-folder-dialog";
+
+export type NoteDialog = "title" | "appearance" | "move" | "delete";
+
+// The dialogs that the actions of a note open (`useNoteActions`).
+export function NoteDialogs({
+  note,
+  openDialog,
+  onClose,
+}: {
+  note: Note;
+  openDialog: NoteDialog | null;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const deleteMutation = useDeleteNotes();
+
+  return (
+    <>
+      <EditNoteTitleDialog
+        note={note}
+        open={openDialog === "title"}
+        onClose={onClose}
+      />
+      <AppearanceDialog
+        item={{ ...note, type: "note" }}
+        name={note.title}
+        open={openDialog === "appearance"}
+        onClose={onClose}
+      />
+      <MoveToFolderDialog
+        item={{ type: "note", id: note.id }}
+        name={note.title}
+        open={openDialog === "move"}
+        onClose={onClose}
+      />
+      <ConfirmDialog
+        open={openDialog === "delete"}
+        title={t("noteDeleteTitle")}
+        description={t("noteDeleteDescription")}
+        confirmLabel={t("delete")}
+        cancelLabel={t("cancel")}
+        pending={deleteMutation.isPending}
+        pendingLabel={t("deleting")}
+        error={deleteMutation.error}
+        onConfirm={() => deleteMutation.mutate([note.id])}
+        onCancel={() => {
+          onClose();
+          deleteMutation.reset();
+        }}
+      />
+    </>
+  );
+}

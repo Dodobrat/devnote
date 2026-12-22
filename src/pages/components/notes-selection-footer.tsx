@@ -1,8 +1,14 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useSetAtom } from "jotai";
-import { FileUpIcon, RotateCcwIcon, Trash2Icon } from "lucide-react";
+import {
+  FileUpIcon,
+  ListChecksIcon,
+  ListXIcon,
+  RotateCcwIcon,
+  Trash2Icon,
+} from "lucide-react";
 
 import { ConfirmDialog } from "~/components/confirm-dialog";
 import { IconActionButton } from "~/components/icon-action-button";
@@ -13,6 +19,7 @@ import { SidebarFooter } from "~/components/ui/sidebar";
 import { useDeleteNotes } from "~/hooks/use-delete-notes";
 import { downloadFile } from "~/lib/download-file";
 import { exportNotes } from "~/lib/notes/export-notes";
+import { notesQueryOptions } from "~/queries/notes/notes";
 import { type NotesSelection, notesSelectionAtom } from "~/store/atoms";
 
 const ARCHIVE_NAME = "notes.zip";
@@ -104,6 +111,7 @@ function ExportSelected({ ids, onDone }: SelectedNotesProps) {
   return (
     <>
       <MutationError error={exportMutation.error} />
+      <SelectAllButton ids={ids} />
       <PendingButton
         disabled={ids.length === 0}
         isPending={exportMutation.isPending}
@@ -114,5 +122,32 @@ function ExportSelected({ ids, onDone }: SelectedNotesProps) {
         {t("notesExportSelected")}
       </PendingButton>
     </>
+  );
+}
+
+function SelectAllButton({ ids }: Pick<SelectedNotesProps, "ids">) {
+  const { t } = useTranslation();
+  const setSelection = useSetAtom(notesSelectionAtom);
+  // Not suspense: the footer is outside the boundary of the notes, and would take the whole sidebar with it.
+  const { data: notes = [] } = useQuery(notesQueryOptions());
+  const selectedIds = new Set(ids);
+  const isAllSelected =
+    notes.length > 0 && notes.every(({ id }) => selectedIds.has(id));
+  const Icon = isAllSelected ? ListXIcon : ListChecksIcon;
+
+  return (
+    <Button
+      variant="outline"
+      disabled={notes.length === 0}
+      onClick={() =>
+        setSelection({
+          action: "export",
+          ids: new Set(isAllSelected ? [] : notes.map(({ id }) => id)),
+        })
+      }
+    >
+      <Icon data-icon="inline-start" />
+      {t(isAllSelected ? "notesDeselectAll" : "notesSelectAll")}
+    </Button>
   );
 }

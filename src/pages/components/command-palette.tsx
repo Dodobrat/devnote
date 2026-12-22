@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import { useAtom } from "jotai";
 import {
   FolderIcon,
@@ -12,7 +12,9 @@ import {
 } from "lucide-react";
 
 import { HighlightedText } from "~/components/highlighted-text";
+import { FolderPath } from "~/components/notes/folder-path";
 import { ItemIcon } from "~/components/notes/item-icon";
+import { type NoteDialog, NoteDialogs } from "~/components/notes/note-dialogs";
 import { ShortcutKey } from "~/components/shortcut-key";
 import {
   Command,
@@ -24,8 +26,8 @@ import {
   CommandList,
   CommandShortcut,
 } from "~/components/ui/command";
+import { ROOT_FOLDER_ID } from "~/constants/folders";
 import { useDocumentKeyDown } from "~/hooks/use-document-keydown";
-import { useTheme } from "~/hooks/use-theme";
 import {
   isActionPaletteKey,
   isCommandPaletteKey,
@@ -33,24 +35,41 @@ import {
 } from "~/lib/keyboard";
 import { matchesSearch } from "~/lib/notes/note-search";
 import { foldersQueryOptions } from "~/queries/notes/folders";
-import { noteSearchQueryOptions } from "~/queries/notes/notes";
 import {
-  autosaveAtom,
-  commandPaletteOpenAtom,
-  containedWidthAtom,
-} from "~/store/atoms";
+  noteQueryOptions,
+  noteSearchQueryOptions,
+} from "~/queries/notes/notes";
+import type { Note } from "~/schemas/notes/notes";
+import { commandPaletteOpenAtom } from "~/store/atoms";
 
+import { ActionCommands, ACTIONS_PREFIX } from "./action-commands";
 import { APP_PAGES } from "./app-pages";
+import { NewFolderDialog } from "./folder-name-dialog";
+import { ImportNotesDialog } from "./import-notes-dialog";
 import { useShowFolder } from "./use-show-folder";
 
 // What the prompt starts with decides what it looks for: pages, actions, or notes when it is neither.
 const PAGES_PREFIX = "/";
-const ACTIONS_PREFIX = ">";
 
 export function CommandPalette() {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useAtom(commandPaletteOpenAtom);
   const [prompt, setPrompt] = useState("");
+  // What an action opened: the palette is closed by then.
+  const [isNewFolderOpen, setIsNewFolderOpen] = useState(false);
+  const [isImportOpen, setIsImportOpen] = useState(false);
+  // With the note it is for, so it never shows for another one that opens meanwhile.
+  const [noteDialog, setNoteDialog] = useState<{
+    noteId: Note["id"];
+    dialog: NoteDialog;
+  } | null>(null);
+
+  const { noteId = "" } = useParams({ strict: false });
+  // Not suspense: the palette works without a note.
+  const { data: note = null } = useQuery({
+    ...noteQueryOptions(noteId),
+    enabled: Boolean(noteId),
+  });
 
   useDocumentKeyDown((event) => {
     const isActionPalette = isActionPaletteKey(event);
@@ -66,32 +85,58 @@ export function CommandPalette() {
   const close = () => setIsOpen(false);
 
   return (
-    <CommandDialog
-      title={t("commandTitle")}
-      description={t("commandDescription")}
-      open={isOpen}
-      onOpenChange={setIsOpen}
-      onOpenChangeComplete={(open) => {
-        if (!open) setPrompt("");
-      }}
-      className="max-w-lg"
-    >
-      {/* The notes and folders come filtered. */}
-      <Command shouldFilter={!isNotes}>
-        <CommandInput
-          value={prompt}
-          onValueChange={setPrompt}
-          placeholder={t("commandPlaceholder")}
+    <>
+      <CommandDialog
+        title={t("commandTitle")}
+        description={t("commandDescription")}
+        open={isOpen}
+        onOpenChange={setIsOpen}
+        onOpenChangeComplete={(open) => {
+          if (!open) setPrompt("");
+        }}
+        className="max-w-lg"
+      >
+        {/* The notes and folders come filtered. */}
+        <Command shouldFilter={!isNotes}>
+          <CommandInput
+            value={prompt}
+            onValueChange={setPrompt}
+            placeholder={t("commandPlaceholder")}
+          />
+          <CommandList>
+            <CommandEmpty>{t("commandEmpty")}</CommandEmpty>
+            {!prompt && <Suggestions onPick={setPrompt} />}
+            {isPages && <PageCommands prompt={prompt} onDone={close} />}
+            {isActions && (
+              <ActionCommands
+                note={note}
+                onDone={close}
+                onOpenNoteDialog={(dialog) =>
+                  note && setNoteDialog({ noteId: note.id, dialog })
+                }
+                onNewFolder={() => setIsNewFolderOpen(true)}
+                onImport={() => setIsImportOpen(true)}
+              />
+            )}
+            {isNotes && <FoundCommands prompt={prompt} onDone={close} />}
+          </CommandList>
+        </Command>
+      </CommandDialog>
+      <NewFolderDialog
+        parentId={ROOT_FOLDER_ID}
+        open={isNewFolderOpen}
+        onClose={() => setIsNewFolderOpen(false)}
+      />
+      <ImportNotesDialog open={isImportOpen} onOpenChange={setIsImportOpen} />
+      {note && (
+        <NoteDialogs
+          key={note.id}
+          note={note}
+          openDialog={noteDialog?.noteId === note.id ? noteDialog.dialog : null}
+          onClose={() => setNoteDialog(null)}
         />
-        <CommandList>
-          <CommandEmpty>{t("commandEmpty")}</CommandEmpty>
-          {!prompt && <Suggestions onPick={setPrompt} />}
-          {isPages && <PageCommands prompt={prompt} onDone={close} />}
-          {isActions && <ActionCommands onDone={close} />}
-          {isNotes && <FoundCommands prompt={prompt} onDone={close} />}
-        </CommandList>
-      </Command>
-    </CommandDialog>
+      )}
+    </>
   );
 }
 
@@ -167,60 +212,6 @@ function PageCommands({ prompt, onDone }: CommandsProps & { prompt: string }) {
   );
 }
 
-function ActionCommands({ onDone }: CommandsProps) {
-  const { t } = useTranslation();
-  const { theme, setTheme } = useTheme();
-  const [isAutosaveOn, setIsAutosaveOn] = useAtom(autosaveAtom);
-  const [isContainedWidth, setIsContainedWidth] = useAtom(containedWidthAtom);
-
-  const actions = [
-    {
-      label: t("commandThemeLight"),
-      isChecked: theme === "light",
-      run: () => setTheme("light"),
-    },
-    {
-      label: t("commandThemeDark"),
-      isChecked: theme === "dark",
-      run: () => setTheme("dark"),
-    },
-    {
-      label: t("commandThemeSystem"),
-      isChecked: theme === "system",
-      run: () => setTheme("system"),
-    },
-    {
-      label: t("commandToggleAutosave"),
-      isChecked: isAutosaveOn,
-      run: () => setIsAutosaveOn(!isAutosaveOn),
-    },
-    {
-      label: t("commandToggleContainedWidth"),
-      isChecked: isContainedWidth,
-      run: () => setIsContainedWidth(!isContainedWidth),
-    },
-  ];
-
-  return (
-    <CommandGroup heading={t("commandActions")}>
-      {actions.map(({ label, isChecked, run }) => (
-        <CommandItem
-          key={label}
-          keywords={[ACTIONS_PREFIX]}
-          data-checked={isChecked}
-          onSelect={() => {
-            run();
-            onDone();
-          }}
-        >
-          <TerminalIcon />
-          {label}
-        </CommandItem>
-      ))}
-    </CommandGroup>
-  );
-}
-
 function FoundCommands({ prompt, onDone }: CommandsProps & { prompt: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -255,9 +246,12 @@ function FoundCommands({ prompt, onDone }: CommandsProps & { prompt: string }) {
               }}
             >
               <ItemIcon item={note} DefaultIcon={StickyNoteIcon} />
-              <span className="font-medium">
-                <HighlightedText text={note.title} search={prompt} />
-              </span>
+              <div className="grid min-w-0">
+                <FolderPath folderId={note.folderId} />
+                <span className="truncate font-medium">
+                  <HighlightedText text={note.title} search={prompt} />
+                </span>
+              </div>
             </CommandItem>
           ))}
         </CommandGroup>

@@ -17,13 +17,14 @@ async function leaveSplash(splash: HTMLElement) {
   const from = logo?.getBoundingClientRect();
   const to = pageLogo?.getBoundingClientRect();
 
-  // On a phone the sidebar is not in the page, and a closed one is past the left edge.
+  // On a phone the sidebar is not in the page, and a closed one is past the edge of the screen.
   if (
     !logo ||
     !pageLogo ||
     !from ||
     !to ||
     to.right <= 0 ||
+    to.left >= innerWidth ||
     matchMedia("(prefers-reduced-motion: reduce)").matches
   ) {
     await splash.animate({ opacity: [1, 0] }, LEAVE_ANIMATION).finished;

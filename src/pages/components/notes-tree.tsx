@@ -26,6 +26,7 @@ import {
   buildNoteTree,
   type Drop,
   getDrop,
+  isTreeEmpty,
   type TreeItem,
 } from "~/lib/notes/note-tree";
 import { foldersQueryOptions } from "~/queries/notes/folders";
@@ -188,9 +189,6 @@ function RootFolder() {
     // Under every item, as they are all inside it.
     collisionPriority: 0,
   });
-  const isEmpty = [...tree.values()].every(
-    ({ folders, notes }) => folders.length + notes.length === 0,
-  );
 
   return (
     <SidebarGroup ref={ref} className="grow pb-8" onKeyDown={walkTree}>
@@ -203,7 +201,7 @@ function RootFolder() {
       >
         <FolderContents folderId={ROOT_FOLDER_ID} depth={0} />
       </SidebarMenu>
-      {isEmpty && (
+      {isTreeEmpty(tree) && (
         <SidebarGroupLabel role="status">{t("notesEmpty")}</SidebarGroupLabel>
       )}
     </SidebarGroup>

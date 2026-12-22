@@ -1,29 +1,47 @@
+import { cn } from "cn";
+import { useAtomValue } from "jotai";
+
 import { Separator } from "~/components/ui/separator";
 import { SidebarTrigger } from "~/components/ui/sidebar";
 import { useDocumentTitle } from "~/hooks/use-document-title";
+import { sidebarSideAtom } from "~/store/atoms";
 
-// The bar on top of every page: the sidebar's button, then the title given as `children`.
+// The bar on top of every page: the title given as `children`, and the sidebar's button on the side the sidebar is on.
 export function PageHeaderBar({ children }: React.PropsWithChildren) {
+  const isSidebarRight = useAtomValue(sidebarSideAtom) === "right";
+
   return (
     <header className="sticky top-safe-offset-0 z-40 mx-4 flex h-16 shrink-0 items-center gap-2 bg-background sticky-header-mask view-transition-header">
-      <SidebarTrigger variant="outline" />
+      <SidebarTrigger
+        variant="outline"
+        // Mirrored: its icon is a panel on the left.
+        className={cn(isSidebarRight && "order-2 -scale-x-100")}
+      />
       <Separator
         orientation="vertical"
-        className="data-vertical:h-6 data-vertical:self-center"
+        className={cn(
+          "data-vertical:h-6 data-vertical:self-center",
+          isSidebarRight && "order-1 ml-auto",
+        )}
       />
       {children}
     </header>
   );
 }
 
-export function PageHeader({ title }: { title: string }) {
+// `children` go at the end of the bar.
+export function PageHeader({
+  title,
+  children,
+}: React.PropsWithChildren<{ title: string }>) {
   useDocumentTitle(title);
 
   return (
     <PageHeaderBar>
-      <h1 className="truncate text-3xl leading-tight font-extrabold">
+      <h1 className="grow truncate text-3xl leading-tight font-extrabold">
         {title}
       </h1>
+      {children}
     </PageHeaderBar>
   );
 }

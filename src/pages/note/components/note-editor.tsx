@@ -1,19 +1,17 @@
 import { useTranslation } from "react-i18next";
 
 import { MutationError } from "~/components/mutation-error";
+import { FolderPath } from "~/components/notes/folder-path";
 import { PageHeaderBar } from "~/components/route/page-header";
 import { useDocumentTitle } from "~/hooks/use-document-title";
 
 import { CodeEditor } from "./code-editor";
-import { FolderPath } from "./folder-path";
 
 type NoteEditorProps = {
   title: string;
   // Makes the title a button. Without it the title cannot be edited: a new note gets one when it is saved.
   onEditTitle?: () => void;
   folderId: string;
-  // What the editor saves by itself, under the title.
-  autosaveHint: string;
   actions: React.ReactNode;
   saveError: unknown;
 } & React.ComponentProps<typeof CodeEditor>;
@@ -23,7 +21,6 @@ export function NoteEditor({
   title,
   onEditTitle,
   folderId,
-  autosaveHint,
   actions,
   saveError,
   ...editorProps
@@ -50,9 +47,6 @@ export function NoteEditor({
               <span className="truncate">{title}</span>
             )}
           </h1>
-          <p className="truncate text-sm leading-tight text-muted-foreground">
-            {autosaveHint}
-          </p>
         </div>
         <div className="flex items-center">{actions}</div>
       </PageHeaderBar>

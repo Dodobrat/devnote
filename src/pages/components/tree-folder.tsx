@@ -34,7 +34,7 @@ import {
 
 import { FolderActionsMenu } from "./folder-actions-menu";
 import { LoadMoreNotes } from "./load-more-notes";
-import { NoteItem } from "./notes-list";
+import { NoteItem } from "./note-item";
 import { type NamedTreeItem, useNotesTree } from "./notes-tree-context";
 import { getFolderElementId } from "./use-show-folder";
 
@@ -42,7 +42,7 @@ import { getFolderElementId } from "./use-show-folder";
 const OPEN_FOLDER_DELAY_MS = 600;
 
 // Padding instead of a margin: the item stays as wide as the sidebar, so there is no gap beside it to drop on.
-const getIndent = (depth: number) => ({
+export const getIndent = (depth: number) => ({
   paddingInlineStart: `${0.5 + depth}rem`,
 });
 
@@ -166,16 +166,29 @@ function TreeFolder({ folder, depth }: TreeFolderProps) {
         />
       </TreeRow>
       {isOpen && (
-        <SidebarMenu
-          aria-label={name}
-          // The line goes down from the middle of the folder's chevron, over the background of the items.
-          className="relative before:pointer-events-none before:absolute before:inset-y-0 before:left-(--folder-line) before:z-10 before:w-px before:bg-sidebar-border"
-          style={{ "--folder-line": `${1 + depth}rem` } as React.CSSProperties}
-        >
+        <FolderMenu name={name} depth={depth}>
           <FolderContents folderId={id} depth={depth + 1} />
-        </SidebarMenu>
+        </FolderMenu>
       )}
     </li>
+  );
+}
+
+// What is in the folder with this name and depth, along a line.
+export function FolderMenu({
+  name,
+  depth,
+  children,
+}: React.PropsWithChildren<{ name: string; depth: number }>) {
+  return (
+    <SidebarMenu
+      aria-label={name}
+      // The line goes down from the middle of the folder's first icon, over the background of the items.
+      className="relative before:pointer-events-none before:absolute before:inset-y-0 before:left-(--folder-line) before:z-10 before:w-px before:bg-sidebar-border"
+      style={{ "--folder-line": `${1 + depth}rem` } as React.CSSProperties}
+    >
+      {children}
+    </SidebarMenu>
   );
 }
 

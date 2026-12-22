@@ -1,6 +1,7 @@
 import { atom, createStore } from "jotai";
 
 import { PINNED_FOLDER_ID } from "~/constants/folders";
+import { SIDEBAR_MIN_WIDTH } from "~/constants/sidebar";
 import type { Note } from "~/schemas/notes/notes";
 import {
   autosaveSchema,
@@ -9,6 +10,8 @@ import {
   lastOpenedNoteSchema,
   openFoldersSchema,
   sidebarOpenSchema,
+  sidebarSideSchema,
+  sidebarWidthSchema,
   themeSchema,
 } from "~/schemas/preferences";
 
@@ -20,6 +23,8 @@ export const jotaiStore = createStore();
 const storeKeys = {
   theme: "devnote.theme",
   sidebarOpen: "devnote.sidebar",
+  sidebarWidth: "devnote.sidebar.width",
+  sidebarSide: "devnote.sidebar.side",
   installButton: "devnote.sidebar.installButton",
   openFolders: "devnote.sidebar.openFolders",
   autosave: "devnote.editor.autosave",
@@ -39,6 +44,19 @@ export const sidebarOpenAtom = atomWithValidatedStorage(
   storeKeys.sidebarOpen,
   sidebarOpenSchema,
   true,
+);
+
+// In rem.
+export const sidebarWidthAtom = atomWithValidatedStorage(
+  storeKeys.sidebarWidth,
+  sidebarWidthSchema,
+  SIDEBAR_MIN_WIDTH,
+);
+
+export const sidebarSideAtom = atomWithValidatedStorage(
+  storeKeys.sidebarSide,
+  sidebarSideSchema,
+  "left",
 );
 
 // Whether the sidebar may offer to install the app.
@@ -100,3 +118,9 @@ export const notesSelectionAtom = atom<NotesSelection | null>(null);
 
 // The browser's own install prompt, kept until the user asks for it.
 export const installPromptAtom = atom<BeforeInstallPromptEvent | null>(null);
+
+export const showInstallPromptAtom = atom(null, (get, set) => {
+  void get(installPromptAtom)?.prompt();
+  // A prompt can be shown only once, whatever the user answers.
+  set(installPromptAtom, null);
+});

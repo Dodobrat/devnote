@@ -60,7 +60,6 @@ export function NewNotePage() {
       <NoteEditor
         title={t("noteUntitled")}
         folderId={folderId}
-        autosaveHint={t("editorAutosaveOffNew")}
         actions={
           <SaveNoteButton
             isDirty={isDirty}

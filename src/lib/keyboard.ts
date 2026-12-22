@@ -73,5 +73,7 @@ const MODIFIER_LABEL = isApple ? "⌘" : "Ctrl";
 export const SHORTCUT_LABELS = {
   commandPalette: `${MODIFIER_LABEL} + K`,
   newNote: `${MODIFIER_LABEL} + Enter`,
+  saveNote: `${MODIFIER_LABEL} + S`,
+  toggleSidebar: `${MODIFIER_LABEL} + B`,
   searchNotes: KEYS.slash,
 } as const;

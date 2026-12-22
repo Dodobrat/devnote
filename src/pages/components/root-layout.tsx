@@ -3,6 +3,8 @@ import { FormDevtoolsPanel } from "@tanstack/react-form-devtools";
 import { ReactQueryDevtoolsPanel } from "@tanstack/react-query-devtools";
 import { Outlet, useNavigate } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import { cn } from "cn";
+import { useAtomValue } from "jotai";
 
 import { SidebarInset, SidebarProvider } from "~/components/ui/sidebar";
 import { Toaster } from "~/components/ui/toast";
@@ -12,6 +14,7 @@ import { useDocumentKeyDown } from "~/hooks/use-document-keydown";
 import { useServiceWorkerPrompt } from "~/hooks/use-service-worker-prompt";
 import { useApplyTheme } from "~/hooks/use-theme";
 import { isNewNoteKey } from "~/lib/keyboard";
+import { sidebarSideAtom, sidebarWidthAtom } from "~/store/atoms";
 
 import { AppSidebar } from "./app-sidebar";
 import { CommandPalette } from "./command-palette";
@@ -21,6 +24,8 @@ const TOOLTIP_DELAY_MS = 500;
 
 export function RootLayout() {
   const navigate = useNavigate();
+  const sidebarWidth = useAtomValue(sidebarWidthAtom);
+  const sidebarSide = useAtomValue(sidebarSideAtom);
 
   useApplyTheme();
   useConnectivityToasts();
@@ -34,7 +39,20 @@ export function RootLayout() {
   return (
     <>
       <TooltipProvider delay={TOOLTIP_DELAY_MS}>
-        <SidebarProvider>
+        <SidebarProvider
+          // Never more than half of a small screen, whatever it was set to on a big one.
+          style={
+            {
+              "--sidebar-width": `min(${sidebarWidth}rem, 50vw)`,
+            } as React.CSSProperties
+          }
+          className={cn(
+            // While it is resized the sidebar follows the pointer, without the animation it opens and closes with.
+            "has-[[data-sidebar=rail]:active]:**:data-[slot=sidebar-container]:transition-none has-[[data-sidebar=rail]:active]:**:data-[slot=sidebar-gap]:transition-none",
+            // Not another order in the document: the link that skips the sidebar stays the first one.
+            sidebarSide === "right" && "flex-row-reverse",
+          )}
+        >
           <AppSidebar />
           <SidebarInset id="content" tabIndex={-1}>
             <Outlet />

@@ -27,14 +27,14 @@ import {
 } from "~/components/ui/sidebar";
 import { PINNED_FOLDER_ID, ROOT_FOLDER_ID } from "~/constants/folders";
 import { SHORTCUT_LABELS } from "~/lib/keyboard";
-import { matchesSearch } from "~/lib/notes/note-search";
+import { buildFoundTree, isTreeEmpty } from "~/lib/notes/note-tree";
 import { foldersQueryOptions } from "~/queries/notes/folders";
 import { noteSearchQueryOptions } from "~/queries/notes/notes";
 import { notesSearchAtom, openFoldersAtom } from "~/store/atoms";
 
 import { NewFolderDialog } from "./folder-name-dialog";
+import { FoundItemsTree } from "./found-items-tree";
 import { NotesBulkMenu } from "./notes-bulk-menu";
-import { FoundItemsList } from "./notes-list";
 import { NotesTree } from "./notes-tree";
 import { useShowFolder } from "./use-show-folder";
 
@@ -48,7 +48,7 @@ export function SidebarNotes() {
   const [isNewFolderOpen, setIsNewFolderOpen] = useState(false);
   const { data: folders } = useSuspenseQuery(foldersQueryOptions());
   const setOpenFolders = useSetAtom(openFoldersAtom);
-  // A search shows what it found instead of the tree.
+  // A search shows only what it found, with every folder open.
   const isTreeHidden = Boolean(search);
 
   return (
@@ -129,13 +129,11 @@ function FoundItems({ search }: { search: string }) {
 
   const { data: folders } = useSuspenseQuery(foldersQueryOptions());
   const showFolder = useShowFolder();
-  const foundFolders = folders.filter(({ name }) =>
-    matchesSearch({ name, search }),
-  );
 
   if (error) return <QueryError error={error} />;
   if (!notes) return null;
-  if (foundFolders.length + notes.length === 0)
+  const tree = buildFoundTree({ folders, foundNotes: notes, search });
+  if (isTreeEmpty(tree))
     return <NotesMessage>{t("notesNothingFound")}</NotesMessage>;
   return (
     <SidebarGroup>
@@ -143,9 +141,8 @@ function FoundItems({ search }: { search: string }) {
         {t("notesSearchResults")}
       </SidebarGroupLabel>
       <SidebarGroupContent>
-        <FoundItemsList
-          folders={foundFolders}
-          notes={notes}
+        <FoundItemsTree
+          tree={tree}
           search={search}
           onFolderPick={(folder) => showFolder({ folder, folders })}
         />

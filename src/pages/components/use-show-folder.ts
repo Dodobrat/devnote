@@ -1,16 +1,17 @@
 import { flushSync } from "react-dom";
 import { useSetAtom } from "jotai";
 
-import { useSidebar } from "~/components/ui/sidebar";
 import { getFolderPath } from "~/lib/notes/note-tree";
 import type { Folder } from "~/schemas/notes/folders";
 import { notesSearchAtom, setFolderOpenAtom } from "~/store/atoms";
+
+import { useOpenSidebar } from "./use-open-sidebar";
 
 export const getFolderElementId = (id: Folder["id"]) => `folder-${id}`;
 
 // Goes to a found folder in the tree of the sidebar, with the folder and those it is in open.
 export function useShowFolder() {
-  const { isMobile, setOpen, setOpenMobile } = useSidebar();
+  const openSidebar = useOpenSidebar();
   const setNotesSearch = useSetAtom(notesSearchAtom);
   const setFolderOpen = useSetAtom(setFolderOpenAtom);
 
@@ -18,18 +19,19 @@ export function useShowFolder() {
     folder,
     folders,
   }: {
-    folder: Folder;
+    folder: Pick<Folder, "id">;
     folders: readonly Folder[];
   }) => {
     // Rendered at once, so the folder is there to get the focus.
     flushSync(() => {
       setNotesSearch("");
-      for (const { id } of getFolderPath({ folders, id: folder.id }) ?? [
+      // The folder too: the path is empty for the pinned notes, and unknown when a folder in it is gone.
+      for (const { id } of [
+        ...(getFolderPath({ folders, id: folder.id }) ?? []),
         folder,
       ])
         setFolderOpen({ id, isOpen: true });
-      if (isMobile) setOpenMobile(true);
-      else setOpen(true);
+      openSidebar();
     });
     document.getElementById(getFolderElementId(folder.id))?.focus();
   };
