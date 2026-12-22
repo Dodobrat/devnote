@@ -1,7 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { useAtom } from "jotai";
-import { SquareCheckBigIcon, SquareIcon, StickyNoteIcon } from "lucide-react";
+import {
+  FolderIcon,
+  SquareCheckBigIcon,
+  SquareIcon,
+  StickyNoteIcon,
+} from "lucide-react";
 
+import { HighlightedText } from "~/components/highlighted-text";
 import { ItemIcon } from "~/components/notes/item-icon";
 import { NoteActionsMenu } from "~/components/notes/note-actions-menu";
 import {
@@ -10,32 +16,58 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "~/components/ui/sidebar";
+import type { Folder } from "~/schemas/notes/folders";
 import type { Note } from "~/schemas/notes/notes";
 import { notesSelectionAtom } from "~/store/atoms";
 
-// Notes without their folders.
-export function NotesList({ notes }: { notes: readonly Note[] }) {
+// What a search found, without the tree.
+export function FoundItemsList({
+  folders,
+  notes,
+  search,
+  onFolderPick,
+}: {
+  folders: readonly Folder[];
+  notes: readonly Note[];
+  search: string;
+  onFolderPick: (folder: Folder) => void;
+}) {
   return (
     <SidebarMenu>
+      {folders.map((folder) => (
+        <SidebarMenuItem key={folder.id}>
+          <SidebarMenuButton
+            className="font-medium"
+            title={folder.name}
+            onClick={() => onFolderPick(folder)}
+          >
+            <ItemIcon item={folder} DefaultIcon={FolderIcon} />
+            <span>
+              <HighlightedText text={folder.name} search={search} />
+            </span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      ))}
       {notes.map((note) => (
         <SidebarMenuItem key={note.id}>
-          <NoteItem note={note} />
+          <NoteItem note={note} search={search} />
         </SidebarMenuItem>
       ))}
     </SidebarMenu>
   );
 }
 
-type NoteItemProps = { note: Note } & Pick<
+// `search` is the text to highlight in the title.
+type NoteItemProps = { note: Note; search?: string } & Pick<
   React.ComponentProps<typeof SidebarMenuButton>,
   "style"
 >;
 
 // A link to the note, or a toggle while notes are picked for a bulk action.
-export function NoteItem({ note, style }: NoteItemProps) {
+export function NoteItem({ note, search, style }: NoteItemProps) {
   const [selection, setSelection] = useAtom(notesSelectionAtom);
 
-  if (!selection) return <NoteLink note={note} style={style} />;
+  if (!selection) return <NoteLink note={note} search={search} style={style} />;
 
   const toggleNote = () => {
     const ids = new Set(selection.ids);
@@ -46,6 +78,7 @@ export function NoteItem({ note, style }: NoteItemProps) {
   return (
     <SelectableNote
       note={note}
+      search={search}
       style={style}
       isSelected={selection.ids.has(note.id)}
       onToggle={toggleNote}
@@ -53,7 +86,7 @@ export function NoteItem({ note, style }: NoteItemProps) {
   );
 }
 
-function NoteLink({ note, style }: NoteItemProps) {
+function NoteLink({ note, search = "", style }: NoteItemProps) {
   const { isMobile } = useSidebar();
   const linkProps = {
     to: "/note/$noteId",
@@ -71,7 +104,9 @@ function NoteLink({ note, style }: NoteItemProps) {
         render={<Link {...linkProps} activeProps={{ "data-active": "" }} />}
       >
         <ItemIcon item={note} DefaultIcon={StickyNoteIcon} />
-        <span>{note.title}</span>
+        <span>
+          <HighlightedText text={note.title} search={search} />
+        </span>
       </SidebarMenuButton>
       <NoteActionsMenu
         note={note}
@@ -85,6 +120,7 @@ function NoteLink({ note, style }: NoteItemProps) {
 
 function SelectableNote({
   note,
+  search = "",
   style,
   isSelected,
   onToggle,
@@ -103,7 +139,9 @@ function SelectableNote({
       onClick={onToggle}
     >
       <Icon />
-      <span>{note.title}</span>
+      <span>
+        <HighlightedText text={note.title} search={search} />
+      </span>
     </SidebarMenuButton>
   );
 }

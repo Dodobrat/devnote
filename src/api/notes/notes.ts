@@ -5,7 +5,7 @@ import {
 } from "~/api/database";
 import { PINNED_FOLDER_ID, ROOT_FOLDER_ID } from "~/constants/folders";
 import { StorageError } from "~/lib/errors";
-import { matchesNoteSearch } from "~/lib/notes/note-search";
+import { matchesSearch } from "~/lib/notes/note-search";
 import { getNoteTitle } from "~/lib/notes/note-title";
 import { LAST_INDEX } from "~/lib/notes/note-tree";
 import { uuid } from "~/lib/utils";
@@ -83,13 +83,15 @@ export const notesApi = {
     return noteSchema.array().parse(notes.sort(byOrder));
   },
 
-  // Every note whose title has the text, or a tag that has it after `tag:`.
+  // Every note whose title has the text.
   searchByText: async (text: string): Promise<Note[]> => {
     const notes = await (await getDatabase()).getAll("notes");
     return noteSchema
       .array()
       .parse(
-        notes.filter((note) => matchesNoteSearch({ note, text })).sort(byOrder),
+        notes
+          .filter(({ title }) => matchesSearch({ name: title, search: text }))
+          .sort(byOrder),
       );
   },
 
@@ -116,7 +118,6 @@ export const notesApi = {
           : ROOT_FOLDER_ID,
         isProtected: 0,
         note,
-        tags: [],
         icon: null,
         color: null,
       } satisfies Note);

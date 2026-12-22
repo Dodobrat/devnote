@@ -96,7 +96,7 @@
   /* App tokens, not part of the shadcn theme. */
   /* Control fill: inputs, outline buttons (stock's `dark:bg-input/30`, see scripts/shadcn-theme.mjs). */
   --field: var(--background);
-  /* The editor: what a search found, and the selected text with the other places it is in. */
+  /* What a search found, and in the editor the selected text with the other places it is in. */
   --search-match: oklch(0.828 0.189 84.429);
   --selection: oklch(0.7 0.118 184.704);
 }

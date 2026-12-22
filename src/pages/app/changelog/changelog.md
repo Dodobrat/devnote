@@ -6,6 +6,7 @@
 - Icons and colors for notes and folders, from `Icon and color` in their menu
 - Pinned notes are in a folder of their own, always the first one
 - The sidebar works with the arrow keys, and `Alt + Up` / `Alt + Down` moves a note or a folder
+- The search of the sidebar and the command palette also finds folders, and highlights the text it found
 - Setting to hide the install button
 - The logo of the loading screen flashes its cursor, then moves to its place in the sidebar
 
@@ -16,6 +17,7 @@
 - New font (Inter), and roomier buttons, fields and dialogs
 - Simplified the sidebar notes list to a single compact design
 - Dialogs on mobile instead of drawers
+- Tooltips wait half a second before they show
 - Import takes `.md` and `.zip` files at once
 - Settings use switches and buttons instead of tabs, easier to reach with the keyboard
 
@@ -35,6 +37,7 @@
 - Editor preview, along with its shortcuts and the sync scroll setting
 - Sidebar notes variants
 - The welcome message: a new note starts empty
+- Tags: a note with one tag is now in a folder with the name of the tag. A note with more tags is at the top level. Pinned notes stay pinned
 
 ---
 

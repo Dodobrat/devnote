@@ -1,25 +1,10 @@
-import type { Note } from "~/schemas/notes/notes";
-
-const TAG_SEARCH_PREFIX = "tag:";
-
-export function getTagSearch(tag: string) {
-  return `${TAG_SEARCH_PREFIX}${tag}`;
-}
-
-export function isTagSearch(text: string) {
-  return text.toLowerCase().startsWith(TAG_SEARCH_PREFIX);
-}
-
-export function matchesNoteSearch({
-  note,
-  text,
+// Whether the title of a note or the name of a folder has the text.
+export function matchesSearch({
+  name,
+  search,
 }: {
-  note: Pick<Note, "title" | "tags">;
-  text: string;
+  name: string;
+  search: string;
 }) {
-  const search = text.toLowerCase();
-  if (!isTagSearch(search)) return note.title.toLowerCase().includes(search);
-
-  const tagSearch = search.slice(TAG_SEARCH_PREFIX.length).trim();
-  return note.tags.some((tag) => tag.toLowerCase().includes(tagSearch));
+  return name.toLowerCase().includes(search.toLowerCase());
 }

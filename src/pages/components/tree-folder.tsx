@@ -28,6 +28,7 @@ import { FolderActionsMenu } from "./folder-actions-menu";
 import { LoadMoreNotes } from "./load-more-notes";
 import { NoteItem } from "./notes-list";
 import { type NamedTreeItem, useNotesTree } from "./notes-tree-context";
+import { getFolderElementId } from "./use-show-folder";
 
 // How long a drag stays on a closed folder before it opens.
 const OPEN_FOLDER_DELAY_MS = 600;
@@ -119,6 +120,7 @@ function TreeFolder({
     <li>
       <TreeRow item={{ type: "folder", id, name }}>
         <SidebarMenuButton
+          id={getFolderElementId(id)}
           data-tree-item
           aria-expanded={isOpen}
           className="pr-9 font-medium"

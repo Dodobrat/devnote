@@ -20,9 +20,9 @@ paths:
 - One file per feature with one exported `<feature>Api` object of arrow functions, imported directly. Nothing else in the app
   touches the database.
 - Names start with the verb: `list` (everything), `search` (paged or filtered), `get`, `create`, `update`, `delete`; a domain
-  action is a plain verb (`pin`, `assign`).
+  action is a plain verb (`pin`, `move`).
 - Arguments: none or exactly one, so a member can be a `mutationFn` as it is. One value is passed bare (`get(id)`), two or more
-  go in one object (`assign({ noteId, tag })`).
+  go in one object (`move({ id, folderId, index })`).
 - Every write goes through `writeInTransaction`: all of it is stored or none. Inside, await only requests of that transaction:
   IndexedDB commits it as soon as it waits for anything else.
 - What is written is parsed with its schema first, and so is what is read.
@@ -70,11 +70,12 @@ paths:
 ## `schemas/`
 
 - zod v4 (`import z from "zod"`). The schema and its `z.infer` type are exported together.
+- Every schema is here, also those of the persisted atoms (`preferences.ts`) and of `validateSearch`, not where it is used.
 - Messages are translation keys: from the global error map (`lib/zod-error-map.ts`), or `zodI18nKey("...")`, never literal text.
 
 ## Client state
 
 In this order: derive it, `useState` in the component that needs it, lifted state, Jotai. An atom is for a setting that survives
-a reload, or for state the sidebar shares with the page. A persisted one is an `atomWithValidatedStorage` in `store/atoms.ts` with
-its key in `storeKeys`. Users have their settings under those keys, so a key never changes. Never put stored notes or form state in
-an atom.
+a reload, or for state the sidebar shares with the page. A persisted one is an `atomWithValidatedStorage` (`store/utils.ts`) in
+`store/atoms.ts` with its key in `storeKeys`. Users have their settings under those keys, so a key never changes. Never put stored
+notes or form state in an atom.

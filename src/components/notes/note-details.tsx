@@ -5,12 +5,9 @@ import {
   CalendarSyncIcon,
   FileDigitIcon,
   type LucideIcon,
-  TagsIcon,
 } from "lucide-react";
 
 import type { Note } from "~/schemas/notes/notes";
-
-import { TagList } from "./tag-list";
 
 export function NoteDetails({ note }: { note: Note }) {
   const { t } = useTranslation();
@@ -28,9 +25,6 @@ export function NoteDetails({ note }: { note: Note }) {
       )}
       <NoteDetail Icon={FileDigitIcon} label={t("noteCharacters")}>
         {note.note.length}
-      </NoteDetail>
-      <NoteDetail Icon={TagsIcon} label={t("noteTags")}>
-        {note.tags.length > 0 ? <TagList tags={note.tags} /> : t("noteNoTags")}
       </NoteDetail>
     </dl>
   );

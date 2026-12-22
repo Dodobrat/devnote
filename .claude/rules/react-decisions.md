@@ -30,7 +30,7 @@ link) and when it can go. Never change the app's own layout to hide one.
 
 ## Stored client data
 
-The app is in use. Notes, tags and settings that people already have must keep working: the database and the storage keys change
+The app is in use. Notes, folders and settings that people already have must keep working: the database and the storage keys change
 only as `react-data.md` says. What is read from local storage may be old, hand-edited or missing: parse it and fall back.
 
 ## Drag and drop

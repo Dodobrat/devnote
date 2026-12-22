@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useQuery,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
+import { useAtom } from "jotai";
 import { FolderPlusIcon, SearchIcon } from "lucide-react";
 
 import { IconActionButton } from "~/components/icon-action-button";
@@ -17,19 +22,22 @@ import {
 } from "~/components/ui/sidebar";
 import { ROOT_FOLDER_ID } from "~/constants/folders";
 import { SHORTCUT_LABELS } from "~/lib/keyboard";
+import { matchesSearch } from "~/lib/notes/note-search";
+import { foldersQueryOptions } from "~/queries/notes/folders";
 import { noteSearchQueryOptions } from "~/queries/notes/notes";
+import { notesSearchAtom } from "~/store/atoms";
 
 import { NewFolderDialog } from "./folder-name-dialog";
-import { NoteTagsFilter } from "./note-tags-filter";
 import { NotesBulkMenu } from "./notes-bulk-menu";
-import { NotesList } from "./notes-list";
+import { FoundItemsList } from "./notes-list";
 import { NotesTree } from "./notes-tree";
+import { useShowFolder } from "./use-show-folder";
 
 const SKELETON_COUNT = 5;
 
 export function SidebarNotes() {
   const { t } = useTranslation();
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useAtom(notesSearchAtom);
   const [isNewFolderOpen, setIsNewFolderOpen] = useState(false);
 
   return (
@@ -72,17 +80,16 @@ export function SidebarNotes() {
               {SHORTCUT_LABELS.commandPalette}
             </ShortcutKey>
           </div>
-          <NoteTagsFilter search={search} onSearchChange={setSearch} />
           <NotesBulkMenu />
         </SidebarGroupContent>
       </SidebarGroup>
 
-      {search ? <FoundNotes search={search} /> : <NotesTree />}
+      {search ? <FoundItems search={search} /> : <NotesTree />}
     </>
   );
 }
 
-function FoundNotes({ search }: { search: string }) {
+function FoundItems({ search }: { search: string }) {
   const { t } = useTranslation();
   // Not suspense: the notes found so far stay while the next letter is searched for.
   const { data: notes, error } = useQuery({
@@ -90,9 +97,15 @@ function FoundNotes({ search }: { search: string }) {
     placeholderData: keepPreviousData,
   });
 
+  const { data: folders } = useSuspenseQuery(foldersQueryOptions());
+  const showFolder = useShowFolder();
+  const foundFolders = folders.filter(({ name }) =>
+    matchesSearch({ name, search }),
+  );
+
   if (error) return <QueryError error={error} />;
   if (!notes) return null;
-  if (notes.length === 0)
+  if (foundFolders.length + notes.length === 0)
     return <NotesMessage>{t("notesNothingFound")}</NotesMessage>;
   return (
     <SidebarGroup>
@@ -100,7 +113,12 @@ function FoundNotes({ search }: { search: string }) {
         {t("notesSearchResults")}
       </SidebarGroupLabel>
       <SidebarGroupContent>
-        <NotesList notes={notes} />
+        <FoundItemsList
+          folders={foundFolders}
+          notes={notes}
+          search={search}
+          onFolderPick={(folder) => showFolder({ folder, folders })}
+        />
       </SidebarGroupContent>
     </SidebarGroup>
   );

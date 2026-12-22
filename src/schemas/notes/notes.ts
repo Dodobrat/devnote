@@ -27,7 +27,6 @@ export const noteSchema = z.object({
   folderId: folderIdSchema,
   isProtected: flagSchema,
   note: z.string(),
-  tags: z.array(z.string().min(1)),
   ...appearanceSchema.shape,
 });
 export type Note = z.infer<typeof noteSchema>;
@@ -37,7 +36,6 @@ export const noteUpdateSchema = noteSchema
     isProtected: true,
     note: true,
     title: true,
-    tags: true,
     icon: true,
     color: true,
   })
@@ -46,3 +44,8 @@ export const noteUpdateSchema = noteSchema
 export type NoteUpdate = z.infer<typeof noteUpdateSchema>;
 
 export const noteTitleFormSchema = z.object({ title: noteTitleSchema });
+
+// The search params of a new note: the folder it is created in, the top level without one.
+export const newNoteSearchSchema = z.object({
+  folderId: folderIdSchema.optional().catch(undefined),
+});

@@ -9,8 +9,11 @@ import {
 
 import { PINNED_FOLDER_ID, ROOT_FOLDER_ID } from "~/constants/folders";
 import { StorageError } from "~/lib/errors";
-import type { Folder } from "~/schemas/notes/folders";
+import { uuid } from "~/lib/utils";
+import { type Folder, FOLDER_NAME_MAX_LENGTH } from "~/schemas/notes/folders";
 import type { Note } from "~/schemas/notes/notes";
+
+import { byOrder, putInOrder, UNORDERED } from "./notes/order";
 
 interface NotesDatabase extends DBSchema {
   notes: {
@@ -20,16 +23,11 @@ interface NotesDatabase extends DBSchema {
       order: number;
       folderId: string;
       title: string;
-      tags: string;
     };
   };
   folders: {
     key: string;
     value: Folder;
-  };
-  tags: {
-    key: string;
-    value: { name: string };
   };
 }
 
@@ -38,13 +36,16 @@ type StoreNameList = [StoreName, ...StoreName[]];
 
 // Users have their notes under this name and version: a change to the stores needs a new version and an upgrade step.
 const DATABASE_NAME = "devnotes-db";
-const DATABASE_VERSION = 4;
+const DATABASE_VERSION = 5;
 
 type UpgradeTransaction = IDBPTransaction<
   NotesDatabase,
   StoreName[],
   "versionchange"
 >;
+
+// A note as it was before version 5.
+type TaggedNote = Note & { tags?: string[] };
 
 // Before version 3 a note was pinned or not. Now it is in a folder, and the pinned ones are in a folder of their own. Each
 // of the two keeps its order. The notes are not checked here: one that is not valid is still the user's.
@@ -71,12 +72,61 @@ const addAppearance = async (transaction: UpgradeTransaction) => {
     await foldersStore.put({ ...folder, ...appearance });
 };
 
+// The folder that replaces the tag of a note. Empty when the note stays where it is: it has no tag or more than one, or
+// the user has pinned it or put it in a folder.
+const getTagFolderName = ({ folderId, tags = [] }: TaggedNote) => {
+  const [tag, ...otherTags] = new Set(tags);
+  if (!tag || otherTags.length > 0 || folderId !== ROOT_FOLDER_ID) return "";
+  return tag.trim().slice(0, FOLDER_NAME_MAX_LENGTH).trim();
+};
+
+// Version 5 has no tags: a note with one goes to the folder of that name at the top level, after the notes in it.
+const replaceTagsWithFolders = async (transaction: UpgradeTransaction) => {
+  const notesStore = transaction.objectStore("notes");
+  const foldersStore = transaction.objectStore("folders");
+  const notes: TaggedNote[] = (await notesStore.getAll()).sort(byOrder);
+  const topFolders = (await foldersStore.getAll())
+    .filter(({ parentId }) => parentId === ROOT_FOLDER_ID)
+    .sort(byOrder);
+
+  const folderIds = new Map(topFolders.map(({ name, id }) => [name, id]));
+  const newFolders = [...new Set(notes.map(getTagFolderName))]
+    .filter((name) => name && !folderIds.has(name))
+    .sort()
+    .map((name) => ({
+      id: uuid(),
+      name,
+      parentId: ROOT_FOLDER_ID,
+      order: UNORDERED,
+      icon: null,
+      color: null,
+    }));
+  for (const { name, id } of newFolders) folderIds.set(name, id);
+  await putInOrder({
+    items: [...topFolders, ...newFolders],
+    put: (folder) => foldersStore.put(folder),
+  });
+
+  const counts = new Map<string, number>();
+  const putLast = async ({ tags: _tags, ...note }: TaggedNote) => {
+    const order = counts.get(note.folderId) ?? 0;
+    counts.set(note.folderId, order + 1);
+    await notesStore.put({ ...note, order });
+  };
+  for (const note of notes) if (!getTagFolderName(note)) await putLast(note);
+  for (const note of notes) {
+    const folderId = folderIds.get(getTagFolderName(note));
+    if (folderId) await putLast({ ...note, folderId });
+  }
+};
+
 const upgradeStoredItems = async (
   transaction: UpgradeTransaction,
   oldVersion: number,
 ) => {
   if (oldVersion < 3) await moveNotesToFolders(transaction);
   if (oldVersion < 4) await addAppearance(transaction);
+  if (oldVersion < 5) await replaceTagsWithFolders(transaction);
 };
 
 const openDatabase = () =>
@@ -87,20 +137,17 @@ const openDatabase = () =>
           const notesStore = db.createObjectStore("notes", { keyPath: "id" });
           notesStore.createIndex("order", "order");
           notesStore.createIndex("title", "title");
-          notesStore.createIndex("tags", "tags", { multiEntry: true });
-        }
-        if (!db.objectStoreNames.contains("tags")) {
-          db.createObjectStore("tags", { keyPath: "name" });
         }
         if (oldVersion < 3) {
           db.createObjectStore("folders", { keyPath: "id" });
-          const notesStore = transaction.objectStore("notes");
-          notesStore.createIndex("folderId", "folderId");
-          // Not `deleteIndex` of idb: its types only know the indexes there are now.
-          const { indexNames } = unwrap(notesStore);
-          if (indexNames.contains("isPinned"))
-            unwrap(notesStore).deleteIndex("isPinned");
+          transaction.objectStore("notes").createIndex("folderId", "folderId");
         }
+        // Users from before version 5 still have a `tags` store: nothing reads it, but a store is never deleted.
+        // `unwrap`, as the types of idb only know the indexes there are now.
+        const storedNotes = unwrap(transaction.objectStore("notes"));
+        for (const oldIndex of ["isPinned", "tags"])
+          if (storedNotes.indexNames.contains(oldIndex))
+            storedNotes.deleteIndex(oldIndex);
         // `openDB` reports a failure too.
         transaction.done.catch(() => {});
         // `openDB` does not wait for this. Without the abort, an error would leave some items changed under the new version;

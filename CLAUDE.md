@@ -4,7 +4,7 @@ An offline, installable notes app for developers: markdown notes in a CodeMirror
 TypeScript strict + Vite, TanStack Router (file-based) / Query / Form, zod, Jotai, Tailwind v4, shadcn on Base UI
 (`base-vega`), CodeMirror 6, i18next. The alias `~/*` is `src/*`.
 
-There is no back-end. Notes, folders and tags live in the user's own browser (IndexedDB), and that is their only copy: a bug in
+There is no back-end. Notes and folders live in the user's own browser (IndexedDB), and that is their only copy: a bug in
 `api/` can lose them for good. Settings live in local storage.
 
 Detailed rules load by path from `.claude/rules/`:
@@ -48,7 +48,7 @@ components/  UI used by two or more routes. ui/ is generated shadcn, form/ the f
 hooks/       hooks used by two or more routes
 lib/         pure logic, no components
 constants/   values only, one file per concern
-store/       Jotai atoms and their storage keys
+store/       Jotai atoms, their storage keys, and utils.ts to make a persisted one
 locales/     i18n.ts and resources/en.ts, the text of the UI
 styles/      global CSS, index.css is the entry
 main.tsx     the entry: the router, the query client and the providers

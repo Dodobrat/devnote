@@ -1,20 +1,16 @@
 import { foldersApi } from "~/api/notes/folders";
 import { notesApi } from "~/api/notes/notes";
-import { tagsApi } from "~/api/notes/tags";
 import { PINNED_FOLDER_ID, ROOT_FOLDER_ID } from "~/constants/folders";
 import type { Appearance } from "~/schemas/notes/appearance";
 import type { Folder } from "~/schemas/notes/folders";
 
-type SeedNote = { text: string; tags?: string[] } & Partial<Appearance>;
+type SeedNote = { text: string } & Partial<Appearance>;
 type SeedFolder = Pick<Folder, "name"> &
   Partial<Appearance> & { folders?: SeedFolder[]; notes?: SeedNote[] };
-
-const TAGS = ["idea", "javascript", "reference", "urgent"];
 
 const PINNED_NOTES: SeedNote[] = [
   {
     text: "# Today\n\n- [x] Review the open pull request\n- [ ] Reply to the design feedback\n- [ ] Write the release notes\n",
-    tags: ["urgent"],
     icon: "list",
     color: "red",
   },
@@ -33,7 +29,6 @@ const FOLDERS: SeedFolder[] = [
         notes: [
           {
             text: "# Status codes\n\n| Code | Meaning |\n| --- | --- |\n| 201 | Created |\n| 409 | Conflict |\n| 422 | Not valid |\n",
-            tags: ["reference"],
           },
           {
             text: "# Slow orders query\n\n```sql\nSELECT id, total\nFROM orders\nWHERE customer_id = $1\nORDER BY created_at DESC\nLIMIT 20;\n```\n\nNeeds an index on `(customer_id, created_at)`.\n",
@@ -51,7 +46,6 @@ const FOLDERS: SeedFolder[] = [
       },
       {
         text: "# Login fails after the session expires\n\n**Steps**\n\n1. Sign in\n2. Wait for the session to end\n3. Save a form\n\nExpected the sign in page, got an empty one.\n",
-        tags: ["urgent", "javascript"],
         icon: "bug",
         color: "red",
       },
@@ -64,11 +58,9 @@ const FOLDERS: SeedFolder[] = [
     notes: [
       {
         text: "# Debounce\n\n```javascript\nconst debounce = (run, delay) => {\n  let timeout;\n  return (...args) => {\n    clearTimeout(timeout);\n    timeout = setTimeout(() => run(...args), delay);\n  };\n};\n```\n",
-        tags: ["javascript", "reference"],
       },
       {
         text: "# Git commands I keep forgetting\n\n```bash\ngit log -S 'text' --oneline\ngit restore --source=HEAD~1 path/to/file\n```\n",
-        tags: ["reference"],
         icon: "terminal",
       },
     ],
@@ -80,7 +72,6 @@ const FOLDERS: SeedFolder[] = [
 const NOTES: SeedNote[] = [
   {
     text: "# App ideas\n\n- Links between notes\n- A calendar of daily notes\n",
-    tags: ["idea"],
     icon: "lightbulb",
     color: "orange",
   },
@@ -111,15 +102,10 @@ const SEED_CHECKED_KEY = "devnote.dev.seedChecked";
 // do not come back.
 export async function seedNotes() {
   if (localStorage.getItem(SEED_CHECKED_KEY)) return;
-  const stored = await Promise.all([
-    notesApi.list(),
-    foldersApi.list(),
-    tagsApi.list(),
-  ]);
+  const stored = await Promise.all([notesApi.list(), foldersApi.list()]);
   localStorage.setItem(SEED_CHECKED_KEY, "true");
   if (stored.some((items) => items.length > 0)) return;
 
-  for (const tag of TAGS) await tagsApi.create(tag);
   await seedFolderContents({ folderId: PINNED_FOLDER_ID, notes: PINNED_NOTES });
   await seedFolderContents({
     folderId: ROOT_FOLDER_ID,

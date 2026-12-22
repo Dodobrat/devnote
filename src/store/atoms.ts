@@ -1,10 +1,18 @@
 import { atom, createStore } from "jotai";
-import { atomWithStorage, createJSONStorage } from "jotai/utils";
-import z from "zod";
 
 import { PINNED_FOLDER_ID } from "~/constants/folders";
 import type { Note } from "~/schemas/notes/notes";
-import { themeSchema } from "~/schemas/preferences";
+import {
+  autosaveSchema,
+  containedWidthSchema,
+  installButtonSchema,
+  lastOpenedNoteSchema,
+  openFoldersSchema,
+  sidebarOpenSchema,
+  themeSchema,
+} from "~/schemas/preferences";
+
+import { atomWithValidatedStorage } from "./utils";
 
 export const jotaiStore = createStore();
 
@@ -19,38 +27,6 @@ const storeKeys = {
   containedWidth: "devnote.editor.containedWidth",
 } as const;
 
-// Plain `atomWithStorage` takes whatever localStorage holds when it mounts and when another tab writes, even if its
-// initial value was checked. Here every read is checked against `schema`, and `defaultValue` replaces a bad one.
-// (Jotai's `withStorageValidator` covers the reads but not the other-tab updates.)
-const atomWithValidatedStorage = <T>(
-  key: string,
-  schema: z.ZodType<T>,
-  defaultValue: T,
-) => {
-  const jsonStorage = createJSONStorage<T>(() => localStorage);
-  // Missing, unreadable and not JSON count as bad too.
-  const getItem = () => {
-    try {
-      return schema.parse(JSON.parse(localStorage.getItem(key) ?? ""));
-    } catch {
-      return defaultValue;
-    }
-  };
-
-  return atomWithStorage(
-    key,
-    defaultValue,
-    {
-      ...jsonStorage,
-      getItem,
-      subscribe: (_key, callback, initialValue) =>
-        jsonStorage.subscribe?.(key, () => callback(getItem()), initialValue) ??
-        (() => {}),
-    },
-    { getOnInit: true },
-  );
-};
-
 // Persisted atoms
 
 export const themeAtom = atomWithValidatedStorage(
@@ -61,40 +37,40 @@ export const themeAtom = atomWithValidatedStorage(
 
 export const sidebarOpenAtom = atomWithValidatedStorage(
   storeKeys.sidebarOpen,
-  z.boolean(),
+  sidebarOpenSchema,
   true,
 );
 
 // Whether the sidebar may offer to install the app.
 export const installButtonAtom = atomWithValidatedStorage(
   storeKeys.installButton,
-  z.boolean(),
+  installButtonSchema,
   true,
 );
 
 // The ids of the folders whose content the sidebar shows.
 export const openFoldersAtom = atomWithValidatedStorage(
   storeKeys.openFolders,
-  z.array(z.string()),
+  openFoldersSchema,
   [PINNED_FOLDER_ID],
 );
 
 export const autosaveAtom = atomWithValidatedStorage(
   storeKeys.autosave,
-  z.boolean(),
+  autosaveSchema,
   true,
 );
 
 export const containedWidthAtom = atomWithValidatedStorage(
   storeKeys.containedWidth,
-  z.boolean(),
+  containedWidthSchema,
   true,
 );
 
 // The id of the note the app opens on; empty when there is none.
 export const lastOpenedNoteAtom = atomWithValidatedStorage(
   storeKeys.lastOpenedNote,
-  z.string(),
+  lastOpenedNoteSchema,
   "",
 );
 
@@ -111,6 +87,9 @@ export const setFolderOpenAtom = atom(
 // Session atoms
 
 export const commandPaletteOpenAtom = atom(false);
+
+// What the sidebar searches for; it shows the tree when empty.
+export const notesSearchAtom = atom("");
 
 // The sidebar's notes are picked for a bulk action instead of opened; `null` when they are not.
 export type NotesSelection = {

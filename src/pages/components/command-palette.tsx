@@ -4,14 +4,15 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useAtom } from "jotai";
 import {
+  FolderIcon,
   MilestoneIcon,
   PlusIcon,
   StickyNoteIcon,
   TerminalIcon,
 } from "lucide-react";
 
+import { HighlightedText } from "~/components/highlighted-text";
 import { ItemIcon } from "~/components/notes/item-icon";
-import { TagList } from "~/components/notes/tag-list";
 import { ShortcutKey } from "~/components/shortcut-key";
 import {
   Command,
@@ -30,6 +31,8 @@ import {
   isCommandPaletteKey,
   SHORTCUT_LABELS,
 } from "~/lib/keyboard";
+import { matchesSearch } from "~/lib/notes/note-search";
+import { foldersQueryOptions } from "~/queries/notes/folders";
 import { noteSearchQueryOptions } from "~/queries/notes/notes";
 import {
   autosaveAtom,
@@ -38,6 +41,7 @@ import {
 } from "~/store/atoms";
 
 import { APP_PAGES } from "./app-pages";
+import { useShowFolder } from "./use-show-folder";
 
 // What the prompt starts with decides what it looks for: pages, actions, or notes when it is neither.
 const PAGES_PREFIX = "/";
@@ -72,7 +76,7 @@ export function CommandPalette() {
       }}
       className="max-w-lg"
     >
-      {/* The notes come filtered from the search. */}
+      {/* The notes and folders come filtered. */}
       <Command shouldFilter={!isNotes}>
         <CommandInput
           value={prompt}
@@ -84,7 +88,7 @@ export function CommandPalette() {
           {!prompt && <Suggestions onPick={setPrompt} />}
           {isPages && <PageCommands prompt={prompt} onDone={close} />}
           {isActions && <ActionCommands onDone={close} />}
-          {isNotes && <NoteCommands prompt={prompt} onDone={close} />}
+          {isNotes && <FoundCommands prompt={prompt} onDone={close} />}
         </CommandList>
       </Command>
     </CommandDialog>
@@ -217,38 +221,66 @@ function ActionCommands({ onDone }: CommandsProps) {
   );
 }
 
-function NoteCommands({ prompt, onDone }: CommandsProps & { prompt: string }) {
+function FoundCommands({ prompt, onDone }: CommandsProps & { prompt: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   // Not suspense: the notes found so far stay while the next letter is searched for.
-  const { data: notes = [] } = useQuery({
+  const { data: notes } = useQuery({
     ...noteSearchQueryOptions(prompt),
     placeholderData: keepPreviousData,
   });
 
-  if (notes.length === 0) return null;
+  const { data: folders = [] } = useQuery(foldersQueryOptions());
+  const showFolder = useShowFolder();
+  const foundFolders = folders.filter(({ name }) =>
+    matchesSearch({ name, search: prompt }),
+  );
 
+  // Together with the notes: the first item to show gets selected, and that is the first note.
+  if (!notes) return null;
   return (
-    <CommandGroup heading={t("commandNotes")}>
-      {notes.map((note) => (
-        <CommandItem
-          key={note.id}
-          value={note.id}
-          onSelect={() => {
-            onDone();
-            void navigate({
-              to: "/note/$noteId",
-              params: { noteId: note.id },
-            });
-          }}
-        >
-          <ItemIcon item={note} DefaultIcon={StickyNoteIcon} />
-          <div className="grid gap-1">
-            <span className="font-medium">{note.title}</span>
-            <TagList tags={note.tags} />
-          </div>
-        </CommandItem>
-      ))}
-    </CommandGroup>
+    <>
+      {notes.length > 0 && (
+        <CommandGroup heading={t("commandNotes")}>
+          {notes.map((note) => (
+            <CommandItem
+              key={note.id}
+              value={note.id}
+              onSelect={() => {
+                onDone();
+                void navigate({
+                  to: "/note/$noteId",
+                  params: { noteId: note.id },
+                });
+              }}
+            >
+              <ItemIcon item={note} DefaultIcon={StickyNoteIcon} />
+              <span className="font-medium">
+                <HighlightedText text={note.title} search={prompt} />
+              </span>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+      )}
+      {foundFolders.length > 0 && (
+        <CommandGroup heading={t("commandFolders")}>
+          {foundFolders.map((folder) => (
+            <CommandItem
+              key={folder.id}
+              value={folder.id}
+              onSelect={() => {
+                onDone();
+                showFolder({ folder, folders });
+              }}
+            >
+              <ItemIcon item={folder} DefaultIcon={FolderIcon} />
+              <span className="font-medium">
+                <HighlightedText text={folder.name} search={prompt} />
+              </span>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+      )}
+    </>
   );
 }

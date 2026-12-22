@@ -12,7 +12,7 @@ paths:
 ## Components
 
 - `components/ui/` is generated: stock shadcn (`base-vega`, neutral) with the fewest changes. Compose it, do not hand-patch it.
-  Its files stay complete: do not delete the parts nothing uses. The only edits are `t()` for its built-in text, `isLetterKey` for its shortcuts, safe areas, dialogs that scroll, and container queries instead of `sm:`/`md:` (see Styling). Add one
+  Its files stay complete: do not delete the parts nothing uses. The only edits are `t()` for its built-in text, `sidebarOpenAtom` as the state of the sidebar, `isLetterKey` for its shortcuts, safe areas, dialogs that scroll, and container queries instead of `sm:`/`md:` (see Styling). Add one
   with `npx shadcn@latest add <name>`, then `npm run ui:theme src/components/ui/<name>.tsx` (drops `dark:` classes),
   `npm run lint:tw-canonical -- --fix` and `npm run rules:fix`, and review the diff. It is built on Base UI, not Radix: `render`
   instead of `asChild`.

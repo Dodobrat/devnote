@@ -12,7 +12,6 @@ import {
   PencilIcon,
   PinIcon,
   PinOffIcon,
-  TagsIcon,
   Trash2Icon,
 } from "lucide-react";
 
@@ -36,7 +35,6 @@ import type { Note } from "~/schemas/notes/notes";
 
 import { AppearanceDialog } from "./appearance-dialog";
 import { EditNoteTitleDialog } from "./edit-note-title-dialog";
-import { ManageTagsDialog } from "./manage-tags-dialog";
 import { MoveToFolderDialog } from "./move-to-folder-dialog";
 import { NoteDetails } from "./note-details";
 
@@ -45,7 +43,7 @@ type NoteActionsMenuProps = {
   className?: string;
 } & Pick<React.ComponentProps<typeof DropdownMenuContent>, "side" | "align">;
 
-type NoteDialog = "tags" | "title" | "appearance" | "move" | "delete";
+type NoteDialog = "title" | "appearance" | "move" | "delete";
 
 export function NoteActionsMenu({
   note,
@@ -115,10 +113,6 @@ export function NoteActionsMenu({
         >
           <NoteDetails note={note} />
           <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={() => setOpenDialog("tags")}>
-            <TagsIcon />
-            {t("noteManageTags")}
-          </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setOpenDialog("title")}>
             <PencilIcon />
             {t("noteEditTitle")}
@@ -159,11 +153,6 @@ export function NoteActionsMenu({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <ManageTagsDialog
-        note={note}
-        open={openDialog === "tags"}
-        onClose={closeDialog}
-      />
       <EditNoteTitleDialog
         note={note}
         open={openDialog === "title"}
