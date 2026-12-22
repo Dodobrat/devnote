@@ -14,7 +14,6 @@ Detailed rules load by path from `.claude/rules/`:
 - `react-ui.md`: components, styling, loading/empty/error states, i18n, animation, accessibility
 - `react-forms.md`: the form system
 - `react-editor.md`: the note pages and CodeMirror
-- `react-tests.md`: what to test and how
 - `react-decisions.md`: standing decisions (CSS first, measure first, stored data, PWA)
 
 # Skills
@@ -47,12 +46,12 @@ routes/      TanStack Router files. Thin: beforeLoad/loader + component. Folders
 pages/       the UI of the routes, the path mirrors the route: pages/<route-path>/{components,hooks,lib}/
 components/  UI used by two or more routes. ui/ is generated shadcn, form/ the form system, route/ the page shell
 hooks/       hooks used by two or more routes
-lib/         pure logic and the app's setup (router.ts), no components
+lib/         pure logic, no components
 constants/   values only, one file per concern
 store/       Jotai atoms and their storage keys
 locales/     i18n.ts and resources/en.ts, the text of the UI
 styles/      global CSS, index.css is the entry
-testing/     what the browser tests share
+main.tsx     the entry: the router, the query client and the providers
 ```
 
 A lower layer never imports a higher one: `schemas` → `api` → `queries` → `routes`/`pages`. A page folder never imports
@@ -64,21 +63,20 @@ No `index.ts` barrels anywhere: import the file itself, so only what is used is 
 
 # Names
 
-| What              | Name                                             | Example                 |
-| ----------------- | ------------------------------------------------ | ----------------------- |
-| Folder, file      | kebab-case, named after its main export          | `note-actions-menu.tsx` |
-| Component         | PascalCase                                       | `NoteActionsMenu`       |
-| Page              | `<name>-page.tsx` → `<Name>Page`                 | `note-page.tsx`         |
-| Its pending state | `<Name>PagePending`, in the same file            | `NotePagePending`       |
-| Hook              | `use-*.ts` → `use*`                              | `use-draft.ts`          |
-| Requests          | `<feature>Api`, members start with a verb        | `notesApi.list`         |
-| Query options     | `<feature>QueryOptions`, `<feature>QueryKeys`    | `noteQueryOptions`      |
-| Schema and type   | `<name>Schema`, `<Name>`                         | `noteSchema`, `Note`    |
-| Atom              | `<name>Atom`                                     | `autosaveAtom`          |
-| Boolean           | `is`/`has`/`can` + what it says                  | `isDirty`               |
-| Constant          | SCREAMING_SNAKE_CASE                             | `AUTOSAVE_DEBOUNCE_MS`  |
-| Translation key   | camelCase, prefixed by feature                   | `notesImportTitle`      |
-| Test              | `*.test.ts`, in the browser `*.browser.test.tsx` | `note-title.test.ts`    |
+| What              | Name                                          | Example                 |
+| ----------------- | --------------------------------------------- | ----------------------- |
+| Folder, file      | kebab-case, named after its main export       | `note-actions-menu.tsx` |
+| Component         | PascalCase                                    | `NoteActionsMenu`       |
+| Page              | `<name>-page.tsx` → `<Name>Page`              | `note-page.tsx`         |
+| Its pending state | `<Name>PagePending`, in the same file         | `NotePagePending`       |
+| Hook              | `use-*.ts` → `use*`                           | `use-draft.ts`          |
+| Requests          | `<feature>Api`, members start with a verb     | `notesApi.list`         |
+| Query options     | `<feature>QueryOptions`, `<feature>QueryKeys` | `noteQueryOptions`      |
+| Schema and type   | `<name>Schema`, `<Name>`                      | `noteSchema`, `Note`    |
+| Atom              | `<name>Atom`                                  | `autosaveAtom`          |
+| Boolean           | `is`/`has`/`can` + what it says               | `isDirty`               |
+| Constant          | SCREAMING_SNAKE_CASE                          | `AUTOSAVE_DEBOUNCE_MS`  |
+| Translation key   | camelCase, prefixed by feature                | `notesImportTitle`      |
 
 Route files are named by TanStack Router (`$noteId.tsx`, `__root.tsx`).
 
@@ -102,7 +100,6 @@ Reference feature: notes (`schemas/notes/notes.ts`, `api/notes/notes.ts`, `queri
 - `npm run rules:fix`: ESLint, then Prettier
 - `npm run lint:tw-canonical -- --fix`: Tailwind classes in their canonical form
 - `npm run ui:theme <files>`: fits added shadcn components to the theme
-- `npm test` / `npm run test:watch`: unit and browser tests (once: `npx playwright install chromium`)
 - `npm run build`: type check and production build
 
-Run `npm run types`, `npm run rules:fix` and `npm test` before every commit.
+Run `npm run types` and `npm run rules:fix` before every commit.

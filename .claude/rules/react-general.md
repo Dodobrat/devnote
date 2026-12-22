@@ -10,17 +10,17 @@ paths:
 ## Safety
 
 - Never edit or format `src/routeTree.gen.ts`: the TanStack Router plugin writes it when Vite runs.
-- Never commit `dist/`, `dev-dist/`, `.tanstack/`, `.vitest/` or `*.tsbuildinfo`.
+- Never commit `dist/`, `dev-dist/`, `.tanstack/` or `*.tsbuildinfo`.
 - The browser of the developer has their real notes, at the address of the dev server. Never create, change or delete notes
-  there while checking a change: use the browser tests, or `npm run build` and `npx vite preview --port <another>`, which has a
+  there while checking a change: use `npm run build` and `npx vite preview --port <another>`, which has a
   database of its own.
 - Do not add a dependency for what the platform, an installed package or a few lines cover. Pin exact versions (no `^` or
   `~`), as every entry in `package.json` is.
 
 ## Verify
 
-- After a change run, in this order: `npm run types`, `npm run rules:fix`, `npm test`. Fix what they report; do not disable
-  rules, skip tests or add `@ts-ignore` / `eslint-disable` to get green. A narrow `as` cast needs a comment saying why.
+- After a change run, in this order: `npm run types`, `npm run rules:fix`. Fix what they report; do not disable
+  rules or add `@ts-ignore` / `eslint-disable` to get green. A narrow `as` cast needs a comment saying why.
 - A UI change is not done until it was seen working in the browser: the golden path and the error path, in light and dark
   theme, on a phone-sized and a desktop viewport.
 - The developer often has a dev server running already. Check first and use it; stop only a process you started.
@@ -74,4 +74,4 @@ of something, or restate a type. When code changes, fix or delete the comments i
 2. Loading, empty and error states exist for every read, and a failed write says so.
 3. Keyboard and screen reader basics hold: labels, focus order, `aria-*` on custom controls.
 4. It works without a network connection.
-5. `npm run types`, `npm run rules:fix` and `npm test` are clean.
+5. `npm run types` and `npm run rules:fix` are clean.

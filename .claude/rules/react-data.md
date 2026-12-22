@@ -39,7 +39,7 @@ paths:
   its parent. Invalidate with the factory, never with string literals.
 - Builders take no argument or exactly one (two or more values in one object).
 - `select` gets a module-level function.
-- `networkMode: "always"` is the default for queries and mutations (`lib/router.ts`): the data is local, and TanStack Query would
+- `networkMode: "always"` is the default for queries and mutations (`main.tsx`): the data is local, and TanStack Query would
   otherwise pause them without a connection. Do not override it.
 
 ## `routes/`

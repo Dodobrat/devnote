@@ -180,6 +180,3 @@ dev-dist
 
 # TanStack Router generator cache
 .tanstack
-
-# Vitest output (attachments, screenshots)
-.vitest

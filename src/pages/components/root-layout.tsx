@@ -1,7 +1,10 @@
+import { TanStackDevtools } from "@tanstack/react-devtools";
+import { FormDevtoolsPanel } from "@tanstack/react-form-devtools";
+import { ReactQueryDevtoolsPanel } from "@tanstack/react-query-devtools";
 import { Outlet, useNavigate } from "@tanstack/react-router";
+import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { useAtom } from "jotai";
 
-import { Devtools } from "~/components/devtools";
 import { SidebarInset, SidebarProvider } from "~/components/ui/sidebar";
 import { Toaster } from "~/components/ui/toast";
 import { TooltipProvider } from "~/components/ui/tooltip";
@@ -40,7 +43,19 @@ export function RootLayout() {
         <CommandPalette />
       </TooltipProvider>
       <Toaster />
-      <Devtools />
+      {/* Development only: `devtools()` in vite.config.ts takes it out of the production build. */}
+      <TanStackDevtools
+        config={{ hideUntilHover: true, position: "middle-left" }}
+        plugins={[
+          {
+            name: "TanStack Router",
+            render: <TanStackRouterDevtoolsPanel />,
+            defaultOpen: true,
+          },
+          { name: "TanStack Query", render: <ReactQueryDevtoolsPanel /> },
+          { name: "TanStack Form", render: <FormDevtoolsPanel /> },
+        ]}
+      />
     </>
   );
 }

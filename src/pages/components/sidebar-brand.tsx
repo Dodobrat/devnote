@@ -10,7 +10,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "~/components/ui/sidebar";
-import { GITHUB_URL } from "~/constants/links";
 import { commandPaletteOpenAtom } from "~/store/atoms";
 
 export function SidebarBrand() {
@@ -34,7 +33,7 @@ export function SidebarBrand() {
           <span className="sr-only">{t("commandOpen")}</span>
         </SidebarMenuButton>
         <a
-          href={GITHUB_URL}
+          href="https://github.com/Dodobrat/devnote"
           target="_blank"
           rel="noreferrer"
           aria-label={t("sidebarGithub")}

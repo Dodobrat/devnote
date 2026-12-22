@@ -59,7 +59,7 @@ paths:
 
 - `<AnimatedSuspense>` with a skeleton for loading, inside a `SectionErrorBoundary` when the rest of the page should stay up. A
   skeleton mirrors its UI; a layout change updates it in the same change.
-- Route-level failures are handled by `RouteError` and `RouteNotFound` (defaults in `lib/router.ts`): do not wrap pages again.
+- Route-level failures are handled by `RouteError` and `RouteNotFound` (defaults in `main.tsx`): do not wrap pages again.
 - An error a user can act on is shown in place, and in a dialog always inside it. Toasts report what happened elsewhere, or what
   has no place left (the menu it came from is closed).
 
@@ -71,7 +71,7 @@ paths:
 - A second language is a file in `locales/resources/` typed `satisfies Record<keyof typeof en, string>`, an entry in
   `locales/i18n.ts`, a persisted setting to pick it, `<html lang>`, and the `locale` of every `date-fns` `format`.
 - Interpolate (`t("key", { name })`), never concatenate translated fragments. Plurals use `_one` / `_other`.
-- Dates: `date-fns` `format` with a format from `constants/date.ts`.
+- Dates: `date-fns` `format`.
 
 ## Animation
 

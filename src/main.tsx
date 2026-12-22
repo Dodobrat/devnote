@@ -1,21 +1,69 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { SpeedInsights } from "@vercel/speed-insights/react";
+import { Provider as JotaiProvider } from "jotai";
 
-import { App } from "~/components/app";
-import { watchInstallPrompt } from "~/lib/install-prompt";
-import { createAppRouter, createQueryClient } from "~/lib/router";
+import { RouteError } from "~/components/route/error";
+import { RouteNotFound } from "~/components/route/not-found";
+import { DEFAULT_STALE_TIME } from "~/constants/query";
 import { leaveSplashAfterFirstRoute } from "~/lib/splash";
+import { installPromptAtom, jotaiStore } from "~/store/atoms";
+
+import { routeTree } from "./routeTree.gen";
 
 import "~/locales/i18n";
 import "~/lib/zod-error-map";
 
 import "~/styles/index.css";
 
-watchInstallPrompt();
+// The browser offers to install while the page loads, before the button that uses the offer is on the screen.
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  jotaiStore.set(installPromptAtom, event);
+});
+window.addEventListener("appinstalled", () => {
+  jotaiStore.set(installPromptAtom, null);
+});
 
-const queryClient = createQueryClient();
-const router = createAppRouter({ queryClient });
+// `networkMode`: the data is in this browser. By default a query or mutation started offline waits for the network.
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 0,
+      staleTime: DEFAULT_STALE_TIME,
+      networkMode: "always",
+    },
+    mutations: { networkMode: "always" },
+  },
+});
+
+const router = createRouter({
+  routeTree,
+  context: { queryClient },
+  defaultPreload: "intent",
+  // TanStack Query decides what is fresh, also for a preload.
+  defaultPreloadStaleTime: 0,
+  // How long a route waits before it shows its pending component, and how long that component then stays up at least.
+  defaultPendingMs: 200,
+  defaultPendingMinMs: 200,
+  defaultStructuralSharing: true,
+  defaultErrorComponent: RouteError,
+  defaultNotFoundComponent: RouteNotFound,
+  scrollRestoration: true,
+});
+
+declare module "@tanstack/react-router" {
+  interface Register {
+    router: typeof router;
+  }
+
+  interface HistoryState {
+    // Where the editor puts the cursor, when the note was just created from what is on the screen.
+    cursorPosition?: number;
+  }
+}
 
 const rootElement = document.getElementById("app");
 if (!rootElement) throw new Error("index.html has no #app element");
@@ -25,6 +73,10 @@ leaveSplashAfterFirstRoute(router);
 createRoot(rootElement).render(
   <StrictMode>
     {import.meta.env.PROD && <SpeedInsights />}
-    <App queryClient={queryClient} router={router} />
+    <JotaiProvider store={jotaiStore}>
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </JotaiProvider>
   </StrictMode>,
 );

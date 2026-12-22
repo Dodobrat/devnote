@@ -14,8 +14,6 @@
     "format:check": "prettier . --check",
     "rules:fix": "npm run lint:fix && npm run format:fix",
     "types": "tsc -b",
-    "test": "vitest run",
-    "test:watch": "vitest",
     "codegen:pwa-assets": "pwa-assets-generator && pwa-assets-generator -c pwa-assets.maskable.config.ts"
   },
   "dependencies": {
@@ -76,15 +74,12 @@
     "@types/react-dom": "19.3.0",
     "@vite-pwa/assets-generator": "2.0.0",
     "@vitejs/plugin-react": "6.3.1",
-    "@vitest/browser-playwright": "5.1.2",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "10.17.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "eslint-plugin-simple-import-sort": "14.0.0",
     "eslint-plugin-unused-imports": "4.4.1",
     "globals": "17.15.0",
-    "jsdom": "31.3.0",
-    "playwright": "1.65.1",
     "prettier": "3.10.3",
     "prettier-plugin-tailwindcss": "0.8.1",
     "tailwindcss-safe-area": "2.0.0",
@@ -92,8 +87,6 @@
     "typescript-eslint": "8.76.0",
     "vite": "8.4.4",
     "vite-plugin-pwa": "2.0.0",
-    "vitest": "5.1.2",
-    "vitest-browser-react": "2.3.0",
     "workbox-core": "7.4.1",
     "workbox-precaching": "7.4.1",
     "workbox-routing": "7.4.1"

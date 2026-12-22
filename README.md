@@ -15,7 +15,6 @@ npm run dev # http://localhost:3000
 | `npm run types`             | Type check                                                              |
 | `npm run rules:fix`         | ESLint and Prettier, with fixes                                         |
 | `npm run lint:tw-canonical` | Lists Tailwind classes not in canonical form (`-- --fix` rewrites them) |
-| `npm test`                  | Unit and browser tests (once: `npx playwright install chromium`)        |
 | `npm run build`             | Type check and production build                                         |
 | `npm run preview`           | Serves the build                                                        |
 

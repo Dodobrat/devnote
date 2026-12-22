@@ -8,14 +8,13 @@ import {
   TagsIcon,
 } from "lucide-react";
 
-import { DATE_TIME_FORMAT } from "~/constants/date";
 import type { Note } from "~/schemas/notes/notes";
 
 import { TagList } from "./tag-list";
 
 export function NoteDetails({ note }: { note: Note }) {
   const { t } = useTranslation();
-  const formatDate = (date: Date) => format(date, DATE_TIME_FORMAT);
+  const formatDate = (date: Date) => format(date, "dd MMM yyyy, HH:mm:ss");
 
   return (
     <dl className="grid gap-3 p-2 text-sm">

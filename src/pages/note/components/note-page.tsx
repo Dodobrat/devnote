@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import {
+  type QueryClient,
   useMutation,
   useQueryClient,
   useSuspenseQuery,
@@ -12,8 +13,11 @@ import { NoteActionsMenu } from "~/components/notes/note-actions-menu";
 import { RouteNotFound } from "~/components/route/not-found";
 import { PageHeader, PageHeaderBar } from "~/components/route/page-header";
 import { Skeleton } from "~/components/ui/skeleton";
-import { updateSavedNoteInCache } from "~/lib/notes/notes-cache";
-import { noteQueryOptions } from "~/queries/notes/notes";
+import {
+  noteQueryKeys,
+  noteQueryOptions,
+  notesQueryOptions,
+} from "~/queries/notes/notes";
 import type { Note } from "~/schemas/notes/notes";
 import { autosaveAtom } from "~/store/atoms";
 
@@ -24,6 +28,21 @@ import { SaveNoteButton } from "./save-note-button";
 import { UnsavedChangesGuard } from "./unsaved-changes-guard";
 
 const routeApi = getRouteApi("/note/$noteId");
+
+// Puts a note whose text was saved in the cache as it is, so an autosave does not read every note again. Its title, folder
+// and order did not change, so the list stays in order.
+const updateSavedNoteInCache = ({
+  queryClient,
+  note,
+}: {
+  queryClient: QueryClient;
+  note: Note;
+}) => {
+  queryClient.setQueryData(noteQueryKeys.detail(note.id), note);
+  queryClient.setQueryData(notesQueryOptions().queryKey, (notes) =>
+    notes?.map((other) => (other.id === note.id ? note : other)),
+  );
+};
 
 export function NotePage() {
   const { t } = useTranslation();
