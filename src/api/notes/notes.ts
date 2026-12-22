@@ -5,6 +5,7 @@ import {
 } from "~/api/database";
 import { PINNED_FOLDER_ID, ROOT_FOLDER_ID } from "~/constants/folders";
 import { StorageError } from "~/lib/errors";
+import { renameNoteLinks } from "~/lib/notes/note-links";
 import { matchesSearch } from "~/lib/notes/note-search";
 import { getNoteTitle } from "~/lib/notes/note-title";
 import { LAST_INDEX } from "~/lib/notes/note-tree";
@@ -49,6 +50,16 @@ const getOrThrow = async (transaction: NotesTransaction, id: Note["id"]) => {
   const note = await transaction.objectStore("notes").get(id);
   if (!note) throw new StorageError("errorStorageNoteNotFound");
   return note;
+};
+
+// Links have the title of their note, so a new title goes in all of them.
+const renameLinksTo = async (transaction: NotesTransaction, note: Note) => {
+  const notesStore = transaction.objectStore("notes");
+  for (const other of await notesStore.getAll()) {
+    const text = renameNoteLinks({ text: other.note, note });
+    if (text !== other.note)
+      await notesStore.put(noteSchema.parse({ ...other, note: text }));
+  }
 };
 
 // `index` counts the notes in the new folder without the moved one.
@@ -116,7 +127,6 @@ export const notesApi = {
         folderId: (await hasFolder(transaction, folderId))
           ? folderId
           : ROOT_FOLDER_ID,
-        isProtected: 0,
         note,
         icon: null,
         color: null,
@@ -130,12 +140,14 @@ export const notesApi = {
   update: (update: NoteUpdate): Promise<Note> =>
     writeNotes(async (transaction) => {
       const changes = noteUpdateSchema.parse(update);
+      const stored = await getOrThrow(transaction, changes.id);
       const note = noteSchema.parse({
-        ...(await getOrThrow(transaction, changes.id)),
+        ...stored,
         ...changes,
         updatedAt: new Date(),
       });
       await transaction.objectStore("notes").put(note);
+      if (note.title !== stored.title) await renameLinksTo(transaction, note);
       return note;
     }),
 

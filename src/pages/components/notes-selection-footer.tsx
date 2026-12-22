@@ -13,6 +13,7 @@ import {
 import { ConfirmDialog } from "~/components/confirm-dialog";
 import { IconActionButton } from "~/components/icon-action-button";
 import { MutationError } from "~/components/mutation-error";
+import { LinkingNotes } from "~/components/notes/linking-notes";
 import { PendingButton } from "~/components/pending-button";
 import { Button } from "~/components/ui/button";
 import { SidebarFooter } from "~/components/ui/sidebar";
@@ -93,7 +94,9 @@ function DeleteSelected({ ids, onDone }: SelectedNotesProps) {
           setIsConfirmOpen(false);
           deleteMutation.reset();
         }}
-      />
+      >
+        <LinkingNotes ids={ids} />
+      </ConfirmDialog>
     </>
   );
 }

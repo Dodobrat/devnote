@@ -15,6 +15,13 @@ paths:
   create or a delete, passes `ignoreBlocker`.
 - An autosave does not invalidate the lists: `updateSavedNoteInCache` puts the saved note in the cache.
 
+## Links to notes
+
+- A link is stored as `[@Title](/note/<id>)` (`lib/notes/note-links.ts`), and the id is what counts. The editor shows it as a path
+  from the folder of the note, worked out from the notes and folders there are: nothing in a text changes when something moves.
+- Only a new title is written in the links to a note, so an exported file and the link to a deleted note have the last one.
+- Which notes link to a note is read from their texts, not stored.
+
 ## CodeMirror
 
 - Extensions live in `lib/`, as module-level constants. A new array or object on each render makes CodeMirror configure itself

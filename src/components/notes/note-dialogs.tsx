@@ -6,6 +6,7 @@ import type { Note } from "~/schemas/notes/notes";
 
 import { AppearanceDialog } from "./appearance-dialog";
 import { EditNoteTitleDialog } from "./edit-note-title-dialog";
+import { LinkingNotes } from "./linking-notes";
 import { MoveToFolderDialog } from "./move-to-folder-dialog";
 
 export type NoteDialog = "title" | "appearance" | "move" | "delete";
@@ -56,7 +57,9 @@ export function NoteDialogs({
           onClose();
           deleteMutation.reset();
         }}
-      />
+      >
+        <LinkingNotes ids={[note.id]} />
+      </ConfirmDialog>
     </>
   );
 }

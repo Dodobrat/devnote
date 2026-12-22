@@ -42,6 +42,21 @@
     border-left: 2px solid var(--foreground);
   }
 
+  /* Links to other notes. */
+
+  & .cm-editor .cm-note-link {
+    border-radius: var(--radius-sm);
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  & .cm-editor .cm-note-link-deleted {
+    color: var(--muted-foreground);
+    text-decoration: line-through;
+  }
+
   /* Selection and search. */
 
   & .cm-editor .cm-selectionLayer .cm-selectionBackground {

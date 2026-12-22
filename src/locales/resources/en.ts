@@ -154,6 +154,10 @@ export const en = {
   notesDeleteTitle_other: "Delete {{count}} notes?",
   notesDeleteDescription:
     "This action cannot be undone. This will permanently delete your notes.",
+  notesLinkedFrom_one:
+    "Used in {{count}} note, where the link will be struck through:",
+  notesLinkedFrom_other:
+    "Used in {{count}} notes, where the links will be struck through:",
   notesDeleted_one: "{{count}} note deleted",
   notesDeleted_other: "{{count}} notes deleted",
   notesExportTitle: "Export notes",

@@ -8,9 +8,6 @@ import { folderIdSchema } from "./folders";
 const TITLE_MIN_LENGTH = 2;
 const TITLE_MAX_LENGTH = 100;
 
-// IndexedDB cannot index booleans, so a flag is stored as 0 or 1.
-const flagSchema = z.number().int().min(0).max(1);
-
 export const noteTitleSchema = z
   .string()
   .trim()
@@ -25,7 +22,6 @@ export const noteSchema = z.object({
   title: noteTitleSchema,
   order: z.coerce.number().int(),
   folderId: folderIdSchema,
-  isProtected: flagSchema,
   note: z.string(),
   ...appearanceSchema.shape,
 });
@@ -33,7 +29,6 @@ export type Note = z.infer<typeof noteSchema>;
 
 export const noteUpdateSchema = noteSchema
   .pick({
-    isProtected: true,
     note: true,
     title: true,
     icon: true,

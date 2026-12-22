@@ -1,10 +1,15 @@
 import { noteTitleSchema } from "~/schemas/notes/notes";
 
+import { replaceLinksWithTitles } from "./note-links";
+
 const HTML_TAG = /<\/?[^>]+(>|$)/g;
 const NOT_WORD_OR_SPACE = /[^\w\s]/g;
 
 const toPlainText = (line: string) =>
-  line.replace(HTML_TAG, "").replace(NOT_WORD_OR_SPACE, "").trim();
+  replaceLinksWithTitles(line)
+    .replace(HTML_TAG, "")
+    .replace(NOT_WORD_OR_SPACE, "")
+    .trim();
 
 // A new note is named after its first line with text; one without a usable line after the time it was created.
 export function getNoteTitle({ text, now }: { text: string; now: Date }) {

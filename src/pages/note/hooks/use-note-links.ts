@@ -1,0 +1,37 @@
+import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import type { Extension } from "@uiw/react-codemirror";
+
+import type { LinkTarget } from "~/lib/notes/note-links";
+import { foldersQueryOptions } from "~/queries/notes/folders";
+import { notesQueryOptions } from "~/queries/notes/notes";
+import type { Note } from "~/schemas/notes/notes";
+
+import { noteLinksFacet } from "../lib/note-links";
+
+// Only what a link shows: the result stays the same object when a text is saved, so the editor is not configured again.
+const toLinkTargets = (notes: Note[]): LinkTarget[] =>
+  notes.map(({ id, title, folderId }) => ({ id, title, folderId }));
+
+// Gives the editor the notes to link to. `folderId` is the folder of the note being edited.
+export function useNoteLinks(folderId: string): Extension {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  // Not suspense: a note can be read and written before the others are there.
+  const { data: folders } = useQuery(foldersQueryOptions());
+  const { data: notes } = useQuery({
+    ...notesQueryOptions(),
+    select: toLinkTargets,
+  });
+
+  if (!folders || !notes) return [];
+  return noteLinksFacet.of({
+    folders,
+    notes,
+    folderId,
+    pinnedName: t("notesPinned"),
+    openNote: (noteId) =>
+      void navigate({ to: "/note/$noteId", params: { noteId } }),
+  });
+}

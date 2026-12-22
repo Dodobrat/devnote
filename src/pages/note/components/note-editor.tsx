@@ -11,7 +11,6 @@ type NoteEditorProps = {
   title: string;
   // Makes the title a button. Without it the title cannot be edited: a new note gets one when it is saved.
   onEditTitle?: () => void;
-  folderId: string;
   actions: React.ReactNode;
   saveError: unknown;
 } & React.ComponentProps<typeof CodeEditor>;
@@ -54,7 +53,7 @@ export function NoteEditor({
         <MutationError error={saveError} title={t("editorSaveFailed")} />
       </div>
       <div className="min-h-0 grow">
-        <CodeEditor {...editorProps} />
+        <CodeEditor folderId={folderId} {...editorProps} />
       </div>
     </div>
   );

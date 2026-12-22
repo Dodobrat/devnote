@@ -8,6 +8,8 @@ import {
 import type { Extension } from "@uiw/react-codemirror";
 import type { TFunction } from "i18next";
 
+import { completeNoteLink, FOLDER_COMPLETION } from "./note-links";
+
 const HEADING_LEVELS = [1, 2, 3, 4, 5, 6];
 
 const CODE_BLOCKS = [
@@ -160,7 +162,7 @@ const createSnippets = (t: TFunction) => {
   ] satisfies { name: string; snippets: Snippet[] }[];
 };
 
-// Snippets for the elements of markdown. All of them are offered each time: CodeMirror filters by the typed word.
+// Links to other notes, and snippets for the elements of markdown. All of them are offered each time: CodeMirror filters by the typed word.
 export function markdownCompletions(t: TFunction): Extension {
   const options = createSnippets(t).flatMap(({ name, snippets }, rank) =>
     snippets.map(({ apply, ...completion }): Completion => ({
@@ -178,8 +180,9 @@ export function markdownCompletions(t: TFunction): Extension {
   };
 
   return autocompletion({
-    override: [complete],
+    override: [completeNoteLink, complete],
     activateOnTyping: true,
+    activateOnCompletion: ({ type }) => type === FOLDER_COMPLETION,
     filterStrict: true,
     icons: false,
   });

@@ -21,6 +21,8 @@ type ConfirmDialogProps = {
   error?: unknown;
   onConfirm: () => void;
   onCancel: () => void;
+  // More about what is confirmed, under the description.
+  children?: React.ReactNode;
 };
 
 // Escape and the cancel button both call `onCancel`; an alert dialog ignores backdrop clicks.
@@ -36,6 +38,7 @@ export function ConfirmDialog({
   error,
   onConfirm,
   onCancel,
+  children,
 }: ConfirmDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={(isOpen) => !isOpen && onCancel()}>
@@ -44,6 +47,7 @@ export function ConfirmDialog({
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
+        {children}
         <MutationError error={error} />
         <AlertDialogFooter>
           <AlertDialogCancel>{cancelLabel}</AlertDialogCancel>

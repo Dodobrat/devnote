@@ -2,6 +2,10 @@
 
 ### Added
 
+- Links between notes: type `@` and pick a note, or type its path, as in `@../Work/API/`. `../` goes one folder up
+- A link to a note follows it when it is moved or renamed, and is struck through when it is deleted
+- Click a link to a note to open it, or press `Alt + Enter` with the cursor next to it
+- Deleting notes lists the notes that link to them
 - Folders in the sidebar: create, nest, rename and delete them, and drag notes and folders where you want them
 - Icons and colors for notes and folders, from `Icon and color` in their menu
 - Pinned notes are in a folder of their own, always the first one
