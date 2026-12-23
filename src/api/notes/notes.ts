@@ -16,17 +16,19 @@ import {
   type NoteUpdate,
   noteUpdateSchema,
 } from "~/schemas/notes/notes";
+import { trashedNoteSchema } from "~/schemas/notes/trash";
 
 import { hasFolder } from "./folders";
 import { byOrder, putInOrder, UNORDERED } from "./order";
 
-type NotesTransaction = WriteTransaction<["folders", "notes"]>;
+type NotesTransaction = WriteTransaction<["folders", "notes", "trash"]>;
 
-const writeNotes = <Result>(
+// This and the next two are also for the requests of the trash.
+export const writeNotes = <Result>(
   write: (transaction: NotesTransaction) => Promise<Result>,
-) => writeInTransaction(["folders", "notes"], write);
+) => writeInTransaction(["folders", "notes", "trash"], write);
 
-const listInFolder = async (
+export const listInFolder = async (
   transaction: NotesTransaction,
   folderId: Note["folderId"],
 ) => {
@@ -37,7 +39,7 @@ const listInFolder = async (
   return notes.sort(byOrder);
 };
 
-const putNotesInOrder = (
+export const putNotesInOrder = (
   transaction: NotesTransaction,
   notes: readonly Note[],
 ) =>
@@ -59,6 +61,13 @@ const renameLinksTo = async (transaction: NotesTransaction, note: Note) => {
     const text = renameNoteLinks({ text: other.note, note });
     if (text !== other.note)
       await notesStore.put(noteSchema.parse({ ...other, note: text }));
+  }
+  // Those in the trash too, so they have the new title when they are restored.
+  const trashStore = transaction.objectStore("trash");
+  for (const other of await trashStore.getAll()) {
+    const text = renameNoteLinks({ text: other.note, note });
+    if (text !== other.note)
+      await trashStore.put(trashedNoteSchema.parse({ ...other, note: text }));
   }
 };
 
@@ -159,14 +168,19 @@ export const notesApi = {
 
   unpin: (id: Note["id"]) => move({ id, folderId: ROOT_FOLDER_ID, index: 0 }),
 
-  // One that is already gone, deleted in another tab, does not keep the others from being deleted.
+  // Moves the notes to the trash (`trashApi`). One that is already gone, deleted in another tab, does not keep the others
+  // from being deleted.
   delete: (ids: readonly Note["id"][]) =>
     writeNotes(async (transaction) => {
+      const deletedAt = new Date();
       const folderIds = new Set<Note["folderId"]>();
       for (const id of ids) {
         const note = await transaction.objectStore("notes").get(id);
         if (!note) continue;
         folderIds.add(note.folderId);
+        await transaction
+          .objectStore("trash")
+          .put(trashedNoteSchema.parse({ ...note, deletedAt }));
         await transaction.objectStore("notes").delete(id);
       }
       for (const folderId of folderIds)

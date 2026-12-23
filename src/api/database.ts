@@ -13,6 +13,7 @@ import { uuid } from "~/lib/utils";
 import { type Folder, FOLDER_NAME_MAX_LENGTH } from "~/schemas/notes/folders";
 import type { NoteImage } from "~/schemas/notes/images";
 import type { Note } from "~/schemas/notes/notes";
+import type { TrashedNote } from "~/schemas/notes/trash";
 
 import { byOrder, putInOrder, UNORDERED } from "./notes/order";
 
@@ -34,6 +35,10 @@ interface NotesDatabase extends DBSchema {
     key: string;
     value: NoteImage;
   };
+  trash: {
+    key: string;
+    value: TrashedNote;
+  };
 }
 
 type StoreName = StoreNames<NotesDatabase>;
@@ -41,7 +46,7 @@ type StoreNameList = [StoreName, ...StoreName[]];
 
 // Users have their notes under this name and version: a change to the stores needs a new version and an upgrade step.
 const DATABASE_NAME = "devnotes-db";
-const DATABASE_VERSION = 8;
+const DATABASE_VERSION = 9;
 
 type UpgradeTransaction = IDBPTransaction<
   NotesDatabase,
@@ -170,6 +175,7 @@ const openDatabase = () =>
           transaction.objectStore("notes").createIndex("folderId", "folderId");
         }
         if (oldVersion < 7) db.createObjectStore("images", { keyPath: "id" });
+        if (oldVersion < 9) db.createObjectStore("trash", { keyPath: "id" });
         // Users from before version 5 still have a `tags` store: nothing reads it, but a store is never deleted.
         // `unwrap`, as the types of idb only know the indexes there are now.
         const storedNotes = unwrap(transaction.objectStore("notes"));
@@ -207,6 +213,17 @@ export function getDatabase() {
     throw error;
   });
   return database;
+}
+
+// Without this the browser may delete the notes, their only copy, when the disk is full. Some browsers ask the user, so not
+// before there is a note to protect. Others decide by how much the app is used, so one that refused is asked again at the
+// next start.
+export async function requestPersistentStorage() {
+  // Missing outside a secure context, such as the dev server at a LAN address.
+  if (!("storage" in navigator) || (await navigator.storage.persisted()))
+    return;
+  if ((await (await getDatabase()).count("notes")) > 0)
+    await navigator.storage.persist();
 }
 
 export type WriteTransaction<Names extends StoreNameList> = IDBPTransaction<

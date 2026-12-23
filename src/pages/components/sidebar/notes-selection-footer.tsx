@@ -17,6 +17,7 @@ import { MutationError } from "~/components/feedback/mutation-error";
 import { LinkingNotes } from "~/components/notes/linking-notes";
 import { Button } from "~/components/ui/button";
 import { SidebarFooter } from "~/components/ui/sidebar";
+import { TRASH_DAYS } from "~/constants/trash";
 import { useDeleteNotes } from "~/hooks/notes/use-delete-notes";
 import { downloadFile } from "~/lib/download-file";
 import { exportNotes } from "~/lib/notes/export-notes";
@@ -83,7 +84,7 @@ function DeleteSelected({ ids, onDone }: SelectedNotesProps) {
       <ConfirmDialog
         open={isConfirmOpen}
         title={t("notesDeleteTitle", { count: ids.length })}
-        description={t("notesDeleteDescription")}
+        description={t("notesDeleteDescription", { days: TRASH_DAYS })}
         confirmLabel={t("delete")}
         cancelLabel={t("cancel")}
         pending={deleteMutation.isPending}

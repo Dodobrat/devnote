@@ -47,6 +47,7 @@ export const en = {
   navNewNote: "Create new note",
   navChangelog: "Changelog",
   navSettings: "Settings",
+  navTrash: "Trash",
 
   // Changelog
   changelogGithub: "GitHub Repository",
@@ -185,18 +186,33 @@ export const en = {
   notesDeleteTitle_one: "Delete {{count}} note?",
   notesDeleteTitle_other: "Delete {{count}} notes?",
   notesDeleteDescription:
-    "This action cannot be undone. This will permanently delete your notes.",
+    "They go to the trash, where you can restore them for {{days}} days.",
   notesLinkedFrom_one:
     "Used in {{count}} note, where the link will be struck through:",
   notesLinkedFrom_other:
     "Used in {{count}} notes, where the links will be struck through:",
   notesDeleted_one: "{{count}} note deleted",
   notesDeleted_other: "{{count}} notes deleted",
+  notesDeleteUndo: "Undo",
   notesExportTitle: "Export notes",
   notesSelectAll: "Select all",
   notesDeselectAll: "Deselect all",
   notesExportCancel: "Disable export mode",
   notesExporting: "Exporting...",
+
+  // Trash
+  notesRestored_one: "{{count}} note restored",
+  notesRestored_other: "{{count}} notes restored",
+  notesRestoreFailed: "Failed to restore",
+  trashEmpty: "The trash is empty",
+  trashDescription: "Deleted notes stay here for {{days}} days.",
+  trashDates: "Deleted {{deletedAt}}, kept until {{keptUntil}}",
+  trashRestore: "Restore",
+  trashDelete: "Delete forever",
+  trashDeleteAll: "Empty trash",
+  trashDeleteTitle_one: "Delete {{count}} note forever?",
+  trashDeleteTitle_other: "Delete {{count}} notes forever?",
+  trashDeleteDescription: "This action cannot be undone.",
 
   // Import dialog
   notesImportTitle: "Import notes",
@@ -231,7 +247,7 @@ export const en = {
   noteDownloadFailed: "Failed to download the note",
   noteDeleteTitle: "Delete this note?",
   noteDeleteDescription:
-    "This action cannot be undone. This will permanently delete your note.",
+    "It goes to the trash, where you can restore it for {{days}} days.",
 
   // Note title dialog
   noteTitleTitle: "Update note title",

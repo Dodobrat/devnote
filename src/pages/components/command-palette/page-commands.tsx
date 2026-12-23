@@ -5,6 +5,7 @@ import {
   GitMergeIcon,
   type LucideIcon,
   MilestoneIcon,
+  RecycleIcon,
   SettingsIcon,
   StickyNotePlusIcon,
 } from "lucide-react";
@@ -22,6 +23,7 @@ export const PAGES_PREFIX = "/";
 const APP_PAGES = [
   { to: "/app/changelog", label: "navChangelog", Icon: GitMergeIcon },
   { to: "/app/settings", label: "navSettings", Icon: SettingsIcon },
+  { to: "/app/trash", label: "navTrash", Icon: RecycleIcon },
 ] as const satisfies readonly {
   to: LinkProps["to"];
   label: ParseKeysWithoutVariables;

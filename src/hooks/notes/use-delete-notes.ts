@@ -5,17 +5,21 @@ import { useRouter } from "@tanstack/react-router";
 import { notesApi } from "~/api/notes/notes";
 import { toast } from "~/components/ui/toast";
 import { noteQueryKeys } from "~/queries/notes/notes";
+import { trashQueryKeys } from "~/queries/notes/trash";
 import {
   jotaiStore,
   lastOpenedNoteAtom,
   notesSelectionAtom,
 } from "~/store/atoms";
 
-// Deletes the notes and leaves the page of one of them, if it is open, without asking about its unsaved text.
+import { useRestoreNotes } from "./use-restore-notes";
+
+// Moves the notes to the trash and leaves the page of one of them, if it is open, without asking about its unsaved text.
 export function useDeleteNotes({ onDeleted }: { onDeleted?: () => void } = {}) {
   const { t } = useTranslation();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const restoreMutation = useRestoreNotes();
 
   return useMutation({
     mutationFn: notesApi.delete,
@@ -40,9 +44,17 @@ export function useDeleteNotes({ onDeleted }: { onDeleted?: () => void } = {}) {
       for (const id of ids)
         queryClient.removeQueries({ queryKey: noteQueryKeys.detail(id) });
       void queryClient.invalidateQueries({ queryKey: noteQueryKeys.all() });
-      toast.add({
+      void queryClient.invalidateQueries({ queryKey: trashQueryKeys.all() });
+      const toastId = toast.add({
         type: "success",
         title: t("notesDeleted", { count: ids.length }),
+        actionProps: {
+          children: t("notesDeleteUndo"),
+          onClick: () => {
+            toast.close(toastId);
+            restoreMutation.mutate(ids);
+          },
+        },
       });
       onDeleted?.();
     },

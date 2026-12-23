@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import {
   DownloadIcon,
   EllipsisVerticalIcon,
   FoldVerticalIcon,
+  RecycleIcon,
   Trash2Icon,
   UnfoldVerticalIcon,
   UploadIcon,
@@ -89,6 +91,11 @@ export function NotesBulkMenu() {
           >
             <Trash2Icon />
             {t("notesBulkDelete")}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem render={<Link to="/app/trash" />}>
+            <RecycleIcon />
+            {t("navTrash")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

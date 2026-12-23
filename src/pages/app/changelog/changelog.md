@@ -1,3 +1,13 @@
+## 23 Dec 2026
+
+### Added
+
+- Trash: deleted notes stay in it for 30 days, with their images. Restore one and it goes back to its place in its folder. It is in the menu next to `Notes` and in the command palette
+- Undo, in the message that shows after notes are deleted
+- The app asks the browser to keep your notes when the disk is almost full. Some browsers ask you first
+
+---
+
 ## 22 Dec 2026
 
 ### Added

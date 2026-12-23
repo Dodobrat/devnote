@@ -33,6 +33,13 @@ link) and when it can go. Never change the app's own layout to hide one.
 The app is in use. Notes, folders and settings that people already have must keep working: the database and the storage keys change
 only as `react-data.md` says. What is read from local storage may be old, hand-edited or missing: parse it and fall back.
 
+## Trash
+
+- `notesApi.delete` moves a note to the `trash` store, as it was, for `TRASH_DAYS`. It is a store of its own, not a flag on the note, so
+  nothing that reads notes has to leave out the deleted ones.
+- What reads the text of every note to change or keep something reads those in the trash too: the titles in links, and the images
+  in use. A restored note has to be as good as one never deleted.
+
 ## Drag and drop
 
 - A note or folder is in one folder (`folderId`, `parentId`). The top level and the pinned notes are folders too, but only their
