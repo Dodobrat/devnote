@@ -5,6 +5,7 @@ import { StickyNoteIcon } from "lucide-react";
 import { ItemIcon } from "~/components/notes/item-icon";
 import { NoteActionsMenu } from "~/components/notes/note-actions-menu";
 import { SidebarMenuButton, useSidebar } from "~/components/ui/sidebar";
+import { createNoteLink, NOTE_LINK_DRAG_TYPE } from "~/lib/notes/note-links";
 import type { Note } from "~/schemas/notes/notes";
 import { type NotesSelection, notesSelectionAtom } from "~/store/atoms";
 
@@ -55,6 +56,10 @@ function NoteLink({ note, search = "", style }: NoteItemProps) {
         className="pr-9"
         style={style}
         title={note.title}
+        // In the search results, which are dragged by the browser. In the tree dnd-kit does it (`drag-note-to-text.ts`).
+        onDragStart={({ dataTransfer }) =>
+          dataTransfer.setData(NOTE_LINK_DRAG_TYPE, createNoteLink(note))
+        }
         // Not `useMatchRoute`: it renders every note again on each navigation, the link only when it becomes active or stops.
         render={<Link {...linkProps} activeProps={{ "data-active": "" }} />}
       >

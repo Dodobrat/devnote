@@ -19,6 +19,9 @@ export function createNoteLink({ id, title }: Pick<Note, "id" | "title">) {
   return `[@${title.replace(/[\\[\]]/g, "\\$&")}](/note/${id})`;
 }
 
+// What a drag of a note carries: the link, for the text it is dropped in.
+export const NOTE_LINK_DRAG_TYPE = "application/x-devnote-note-link";
+
 // The title in a link, without the escapes it is stored with.
 export function unescapeLinkTitle(title: string) {
   return title.replace(/\\(.)/g, "$1");

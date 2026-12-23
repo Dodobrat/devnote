@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Accessibility } from "@dnd-kit/dom";
 import {
@@ -32,6 +32,11 @@ import { foldersQueryOptions } from "~/queries/notes/folders";
 import { notesQueryOptions } from "~/queries/notes/notes";
 import { openFoldersAtom } from "~/store/atoms";
 
+import {
+  dragNoteOverText,
+  dropNoteInText,
+  leaveText,
+} from "./drag-note-to-text";
 import { FolderContents } from "./folder-contents";
 import {
   type Move,
@@ -59,6 +64,8 @@ export function NotesTree() {
   const { data: notes } = useSuspenseQuery(notesQueryOptions());
   const openFolders = useAtomValue(openFoldersAtom);
   const [drop, setDrop] = useState<Drop | null>(null);
+  // The text of the open note, while a note is dragged over it.
+  const textUnderDragRef = useRef<Element | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const moveMutation = useMoveTreeItem();
 
@@ -87,6 +94,8 @@ export function NotesTree() {
   };
 
   const findDrop = ({ operation }: Pick<DragMoveEvent, "operation">) => {
+    // The name that is dragged can still touch the tree.
+    if (textUnderDragRef.current) return null;
     const dragged: TreeItem | undefined = operation.source?.data.item;
     const target: TreeItem | undefined = operation.target?.data.item;
     const box = operation.target?.element?.getBoundingClientRect();
@@ -100,17 +109,48 @@ export function NotesTree() {
     });
   };
 
+  const dragOverText = ({ operation, to }: DragMoveEvent) => {
+    const item: NamedTreeItem | undefined = operation.source?.data.item;
+    if (item?.type !== "note") return;
+    textUnderDragRef.current = dragNoteOverText({
+      previousText: textUnderDragRef.current,
+      note: { id: item.id, title: item.name },
+      // The operation still has the position before this move.
+      position: to ?? operation.position.current,
+    });
+  };
+
   return (
     <NotesTreeContext value={{ tree, drop, onMove }}>
       <DragDropProvider
         sensors={SENSORS}
         plugins={withoutAccessibility}
-        onDragMove={(event) => setDrop(findDrop(event))}
+        onDragMove={(event) => {
+          dragOverText(event);
+          setDrop(findDrop(event));
+        }}
         onDragOver={(event) => setDrop(findDrop(event))}
-        onDragEnd={(event) => {
+        onDragEnd={(event, manager) => {
           setDrop(null);
           const item: NamedTreeItem | undefined =
             event.operation.source?.data.item;
+          const text = textUnderDragRef.current;
+          textUnderDragRef.current = null;
+          if (item && text) {
+            const drag = {
+              text,
+              note: { id: item.id, title: item.name },
+              position: event.operation.position.current,
+            };
+            // dnd-kit clears every selection until its drag is over, and the cursor of the text is one.
+            const dropWhenDragIsOver = () => {
+              if (manager.dragOperation.status.idle) dropNoteInText(drag);
+              else requestAnimationFrame(dropWhenDragIsOver);
+            };
+            if (event.canceled) leaveText(drag);
+            else dropWhenDragIsOver();
+            return;
+          }
           const found = event.canceled ? null : findDrop(event);
           if (item && found)
             void onMove({

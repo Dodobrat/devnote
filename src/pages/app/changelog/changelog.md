@@ -17,6 +17,7 @@
 - Comments, which other apps leave out: `Cmd/Ctrl + /` makes one of the selected text or of the line
 - Links between notes: type `@` and pick a note, or type its path, as in `@../Work/API/`. `../` goes one folder up
 - Links to notes show the icons and colors of the note and its folders
+- Drag a note from the sidebar into the text to link to it there
 - A link to a note follows it when it is moved or renamed, and is struck through when it is deleted
 - Click a link to open it, or press `Alt + Enter` with the cursor next to it. A web page opens in a new tab
 - Hover a link to a note to see the note, and any other link to see its address. Both have a button to edit the link, also when the address is all there is in the text
@@ -45,7 +46,7 @@
 - Export: a button to select or deselect all notes
 - Drag the edge of the sidebar to resize it, or focus it and use the arrow keys
 - Setting to have the sidebar on the left or on the right
-- Click the title of an open note to edit it, and see the folders it is in below it, with their icons and colors. A pen shows next to the title on hover
+- Click the title of an open note to edit it, and see the folders it is in above it, with their icons and colors. A pen shows next to the title on hover
 - The button that toggles the sidebar has a tooltip with its shortcut
 - Setting to hide the install button
 - The logo of the loading screen flashes its cursor, then moves to its place in the sidebar

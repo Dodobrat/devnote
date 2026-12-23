@@ -42,6 +42,7 @@ export function NoteEditor({
           <ItemIcon item={appearance} DefaultIcon={StickyNoteIcon} />
         </div>
         <div className="grid grow gap-0.5 overflow-hidden">
+          <FolderPath folderId={folderId} />
           <h1 className="flex min-w-0 text-base leading-tight font-semibold">
             {onEditTitle ? (
               <button
@@ -58,7 +59,6 @@ export function NoteEditor({
               <span className="truncate">{title}</span>
             )}
           </h1>
-          <FolderPath folderId={folderId} />
         </div>
         <div className="flex items-center gap-2">{actions}</div>
       </PageHeaderBar>

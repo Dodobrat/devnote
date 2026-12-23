@@ -32,6 +32,7 @@ import {
 import {
   createNoteLink,
   NOTE_LINK,
+  NOTE_LINK_DRAG_TYPE,
   unescapeLinkTitle,
 } from "~/lib/notes/note-links";
 import type { Note } from "~/schemas/notes/notes";
@@ -163,7 +164,27 @@ const linkDecorations = ViewPlugin.fromClass(
   },
 );
 
-export const noteLinks: Extension = linkDecorations;
+// A note dragged from the sidebar.
+const droppedNotes = EditorView.domEventHandlers({
+  // Handling it is what accepts the drop.
+  dragover: ({ dataTransfer }) =>
+    dataTransfer?.types.includes(NOTE_LINK_DRAG_TYPE) ?? false,
+  drop: (event, view) => {
+    const link = event.dataTransfer?.getData(NOTE_LINK_DRAG_TYPE);
+    if (!link) return false;
+    const pos = view.posAtCoords({ x: event.clientX, y: event.clientY }, false);
+    view.focus();
+    // The cursor goes after the link. CodeMirror's own drop selects it, and the next letter would replace it.
+    view.dispatch({
+      changes: { from: pos, insert: link },
+      selection: { anchor: pos + link.length },
+      userEvent: "input.drop",
+    });
+    return true;
+  },
+});
+
+export const noteLinks: Extension = [linkDecorations, droppedNotes];
 
 // The `@` starts a word, so not the one of an email address. Titles have spaces, so the path runs to the cursor.
 const TYPED_LINK = /(?<![^\s(])@((?!\s)[^@]*)$/;
