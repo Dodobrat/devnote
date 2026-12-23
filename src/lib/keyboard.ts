@@ -3,6 +3,7 @@ import {
   COMMAND_PALETTE_SHORTCUT_KEY,
   FIND_IN_NOTES_SHORTCUT_KEY,
   KEYS,
+  QUICK_OPEN_SHORTCUT_KEY,
   SAVE_SHORTCUT_KEY,
   SIDEBAR_SHORTCUT_KEY,
 } from "~/constants/keyboard";
@@ -35,7 +36,8 @@ export function isCommandPaletteKey(event: ShortcutEvent) {
   return (
     hasModifierKey(event) &&
     !event.shiftKey &&
-    isLetterKey(event, COMMAND_PALETTE_SHORTCUT_KEY)
+    (isLetterKey(event, COMMAND_PALETTE_SHORTCUT_KEY) ||
+      isLetterKey(event, QUICK_OPEN_SHORTCUT_KEY))
   );
 }
 
@@ -128,6 +130,7 @@ export function getRemainingShortcutLabel({
 // The shortcuts as they are shown to the user.
 export const SHORTCUT_LABELS = {
   commandPalette: `${MODIFIER_LABEL} + K`,
+  quickOpen: `${MODIFIER_LABEL} + P`,
   actionPalette: `${MODIFIER_LABEL} + Shift + P`,
   findInNotes: `${MODIFIER_LABEL} + Shift + F`,
   newNote: `${MODIFIER_LABEL} + Enter`,

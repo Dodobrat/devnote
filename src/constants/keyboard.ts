@@ -1,7 +1,8 @@
 // Letter shortcuts are matched with `isLetterKey`, so they work on any keyboard layout. All of them take Cmd (Apple) or
 // Ctrl.
 export const COMMAND_PALETTE_SHORTCUT_KEY = "k";
-// With Shift: the command palette on its actions, as in VS Code.
+// As in VS Code: the command palette to find a note, and with Shift on its actions.
+export const QUICK_OPEN_SHORTCUT_KEY = "p";
 export const ACTION_PALETTE_SHORTCUT_KEY = "p";
 // With Shift: the command palette on the text of the notes. Without it the editor searches in the open one.
 export const FIND_IN_NOTES_SHORTCUT_KEY = "f";

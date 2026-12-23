@@ -15,6 +15,7 @@ import { EditNoteTitleDialog } from "~/components/notes/edit-note-title-dialog";
 import { NoteActionsMenu } from "~/components/notes/note-actions-menu";
 import { RouteNotFound } from "~/components/route/not-found";
 import { PageHeader, PageHeaderBar } from "~/components/route/page-header";
+import { ButtonGroup } from "~/components/ui/button-group";
 import { Skeleton } from "~/components/ui/skeleton";
 import {
   noteQueryKeys,
@@ -102,10 +103,10 @@ function SavedNote({ note }: { note: Note }) {
         onEditTitle={() => setIsTitleDialogOpen(true)}
         folderId={note.folderId}
         actions={
-          <>
+          <ButtonGroup>
             <SaveNoteButton isDirty={isDirty} onSave={save} />
             <NoteActionsMenu note={note} variant="outline" align="end" />
-          </>
+          </ButtonGroup>
         }
         saveError={saveMutation.error}
         value={draft}

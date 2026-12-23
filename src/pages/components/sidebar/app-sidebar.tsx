@@ -74,10 +74,13 @@ export function AppSidebar() {
         </a>
       )}
       <SidebarHeader className="border-b">
-        <SidebarBrand />
+        <div className="flex items-center gap-1">
+          <SidebarBrand />
+          <SidebarSettingsLink />
+        </div>
         <InstallButton />
       </SidebarHeader>
-      <SidebarContent className="gap-0">
+      <SidebarContent className="scroll-fade-y scroll-py-10 gap-0 not-supports-[animation-timeline:scroll()]:mask-none">
         <SectionErrorBoundary>
           <AnimatedSuspense fallback={<SidebarNotesSkeleton />}>
             <SidebarNotes />
@@ -85,7 +88,6 @@ export function AppSidebar() {
         </SectionErrorBoundary>
       </SidebarContent>
       {selection && <NotesSelectionFooter selection={selection} />}
-      <SidebarSettingsLink />
       <SidebarResizeRail />
     </Sidebar>
   );

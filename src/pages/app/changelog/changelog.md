@@ -43,6 +43,8 @@
 - A list of the keyboard shortcuts, in the settings and in the command palette
 - Expand and collapse all folders, from the menu next to `Notes`
 - `/` goes to the search of the sidebar
+- `Cmd/Ctrl + P` opens the command palette to find a note, as `Cmd/Ctrl + K` does
+- The list of notes fades where there is more of it to scroll to
 - Bulk export and delete: click a folder to select every note in it
 - Export: a button to select or deselect all notes
 - Drag the edge of the sidebar to resize it, or focus it and use the arrow keys
@@ -58,9 +60,10 @@
 
 - `Cmd/Ctrl + B` makes text bold while you write in the editor, and toggles the sidebar everywhere else
 - `Cmd/Ctrl + Shift + P` opens the command palette with its actions
+- The buttons to save a note and for its actions are joined
 - New font (Inter), and roomier buttons, fields and dialogs
 - Simplified the sidebar notes list to a single compact design
-- More room for notes in the sidebar: the buttons for a new note and a new folder are next to each other, the search is as wide as the sidebar, and the settings are at the bottom. The changelog is in the settings
+- More room for notes in the sidebar: the buttons for a new note and a new folder are next to each other, the search is as wide as the sidebar, and the settings are a button at the top. The changelog is in the settings
 - Bulk export and delete: checked notes are blue for an export and red for a delete, and the buttons are shorter
 - Contained width fits 80 characters in a line instead of 65
 - Dialogs on mobile instead of drawers

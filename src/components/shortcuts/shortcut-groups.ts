@@ -17,7 +17,10 @@ export const SHORTCUT_GROUPS = [
   {
     title: "commandApp",
     shortcuts: [
-      { label: "commandOpen", keys: [SHORTCUT_LABELS.commandPalette] },
+      {
+        label: "commandOpen",
+        keys: [SHORTCUT_LABELS.commandPalette, SHORTCUT_LABELS.quickOpen],
+      },
       { label: "shortcutsActions", keys: [SHORTCUT_LABELS.actionPalette] },
       { label: "commandFindInNotes", keys: [SHORTCUT_LABELS.findInNotes] },
       { label: "navNewNote", keys: [SHORTCUT_LABELS.newNote] },
