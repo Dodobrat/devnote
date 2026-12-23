@@ -2,8 +2,8 @@ import { useTranslation } from "react-i18next";
 import { type LinkProps, useNavigate } from "@tanstack/react-router";
 import type { ParseKeysWithoutVariables } from "i18next";
 import {
+  ActivityIcon,
   GitMergeIcon,
-  LayoutDashboardIcon,
   type LucideIcon,
   MilestoneIcon,
   RecycleIcon,
@@ -22,8 +22,8 @@ export const PAGES_PREFIX = "/";
 
 // The app's own pages, beside the notes.
 const APP_PAGES = [
+  { to: "/app/activity", label: "navActivity", Icon: ActivityIcon },
   { to: "/app/changelog", label: "navChangelog", Icon: GitMergeIcon },
-  { to: "/app/dashboard", label: "navDashboard", Icon: LayoutDashboardIcon },
   { to: "/app/settings", label: "navSettings", Icon: SettingsIcon },
   { to: "/app/trash", label: "navTrash", Icon: RecycleIcon },
 ] as const satisfies readonly {

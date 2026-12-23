@@ -43,7 +43,9 @@ only as `react-data.md` says. What is read from local storage may be old, hand-e
 ## Activity
 
 - The `activity` store has one entry per day, by the local date: the ids of the notes worked on and the seconds the app was used. It is
-  what the dashboard shows, and never leaves the browser.
+  what the activity page shows, and never leaves the browser.
+- What was done with a note is not stored: the timeline works it out from these days, the date a note was created, and the trash. So a
+  note deleted for good is only a number in it.
 - The requests of the notes record a note in their own transaction. Only a new note, text or title counts, and a note counts once a
   day: autosave would make a count of saves meaningless.
 - Time is counted by `lib/record-time.ts`, started in `main.tsx`, and only while the window has the focus and gets some input.

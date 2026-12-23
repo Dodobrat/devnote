@@ -9,7 +9,7 @@ export function useFormatDuration() {
     const hours = Math.floor(allMinutes / 60);
     const minutes = allMinutes % 60;
     return hours > 0
-      ? t("dashboardHours", { hours, minutes })
-      : t("dashboardMinutes", { minutes });
+      ? t("activityHours", { hours, minutes })
+      : t("activityMinutes", { minutes });
   };
 }
