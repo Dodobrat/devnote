@@ -52,7 +52,10 @@ const createBoard = (
         },
         files: api.getFiles(),
       });
-      return new Blob([svg.outerHTML], { type: "image/svg+xml" });
+      // Not `outerHTML`: it writes a non-breaking space as `&nbsp;`, which an SVG file does not know, and the image is broken.
+      return new Blob([new XMLSerializer().serializeToString(svg)], {
+        type: "image/svg+xml",
+      });
     },
   };
 };
