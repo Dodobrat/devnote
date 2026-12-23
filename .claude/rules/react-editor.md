@@ -28,8 +28,8 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
   was just typed.
 - An autosave does not invalidate the lists: `updateSavedNoteInCache` puts the saved note in the cache.
 
-- Line numbers are per note, in local storage (`numberedNotesAtom`). They hang in the margin as the marks of headings do, drawn by
-  `line-numbers.ts` and not by CodeMirror's gutter, which would move the text.
+- Line numbers are per note, in local storage (`numberedNotesAtom`). They hang in the margin, drawn by `line-numbers.ts` and
+  not by CodeMirror's gutter, which is a column of its own. Only where the margin is too narrow for them does the text make room.
 
 ## Links to notes
 
@@ -43,14 +43,14 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 - The text in the editor is the markdown that is stored. `markdown/markdown-preview.ts` only decorates it, so no note is ever
   rewritten by opening it. A format that markdown (GFM) does not have, such as underline, is not offered. The one exception is a task in
   progress, `- [-]`: `markdown/tasks.ts` teaches it to the parser and to the Enter key, and other apps show its mark as text.
-- Text must not move when the cursor goes through it. A mark is always drawn as something of the same width (bullets, quotes),
-  hangs in the margin (headings), or shows only while the cursor is in its own word (bold and the like) or line (the marks of a
-  code block). The address of a link and the markdown of an image show only when the selection is inside them. Nothing changes the
-  height of a line.
+- Text moves as little as possible when the cursor goes through it. A mark is always drawn as something of the same width
+  (bullets, quotes), or shows only while the cursor is in its own word (bold and the like) or line (headings, the marks of a code
+  block). The address of a link and the markdown of an image show only when the selection is inside them. No mark is higher than
+  the text of its line.
 - What the toolbar and the keys do is one table, `FORMATTING` (`formatting/formatting.ts`), with its keys in `FORMATTING_KEYS`
-  (`constants/keyboard.ts`). They stop the event: in the text Mod-b is bold and Mod-k a link, everywhere else they are the
-  sidebar and the command palette. Code blocks are beside it (`formatting/code-blocks.ts`), as they take a language; the toolbar
-  and the completions offer the same ones (`CODE_BLOCKS`), and so does the menu in each block (`markdown/code-language-menu.tsx`).
+  (`constants/keyboard.ts`). They stop the event: in the text Mod-b is bold, everywhere else it is the sidebar. While Mod is
+  held in the text, the toolbar shows what is left to press below its buttons (`toolbar/use-held-modifiers.ts`).
+  Code blocks are beside it (`formatting/code-blocks.ts`), as they take a language; the toolbar and the completions offer the same ones (`CODE_BLOCKS`), and so does the menu in each block (`markdown/code-language-menu.tsx`).
 - The toolbar is a panel over the top of the text. The padding of `.cm-scroller` makes room for it, and is also how far from the
   top a line that is scrolled to stops. At the bottom that is its `scroll-padding-bottom`.
 
@@ -59,7 +59,7 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 - `findLink` (`links/find-link.ts`) says what link is at a position: every link has a preview with its address and the edit
   button. The click and `Alt-Enter` ask `findOpenableLink`, so an address that is not safe is never opened by one of them.
 - An icon after a link says if it stays in the app or leaves it (`createLinkIcon`). An address with the app's own host stays.
-- A link is edited in the text: `editLinkAddress` selects its address, which shows it. The button in the preview and Mod-k do that,
+- A link is edited in the text: `editLinkAddress` selects its address, which shows it. The button in the preview and the link shortcut do that,
   also for an address alone in the text. A click on a link that is partly selected puts the cursor there instead of opening it.
 - The preview of a note (`links/link-previews.ts`) is an editor that cannot be edited, with the same extensions, and `inert`: a
   task checked in it would not be saved. A web page has none, only its address: that would need a server.

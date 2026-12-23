@@ -62,7 +62,7 @@ export const FORMATTING = {
     run: toggleTasks("started"),
   },
   link: { key: FORMATTING_KEYS.link, run: editLink },
-  quote: { run: toggleQuote },
+  quote: { key: FORMATTING_KEYS.quote, run: toggleQuote },
   horizontalRule: { run: insertBlock("---\n#{}") },
   table: {
     run: insertBlock(
@@ -72,7 +72,7 @@ export const FORMATTING = {
 } as const satisfies Record<string, FormattingCommand>;
 export type FormattingAction = keyof typeof FORMATTING;
 
-// Over CodeMirror's own keys. The app has some of these too (the sidebar, the command palette), so the event stops here.
+// Over CodeMirror's own keys. The app has some of these too (the sidebar), so the event stops here.
 export const formattingKeyBindings: Extension = Prec.high(
   keymap.of(
     Object.values<FormattingCommand>(FORMATTING).flatMap(({ key, run }) =>

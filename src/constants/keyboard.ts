@@ -6,15 +6,17 @@ export const ACTION_PALETTE_SHORTCUT_KEY = "p";
 export const SAVE_SHORTCUT_KEY = "s";
 export const SIDEBAR_SHORTCUT_KEY = "b";
 
-// The formats of the text, as keys of a CodeMirror keymap. They are those of rich text editors. None of them is one that
-// CodeMirror has for editing code, but Mod-i: it selects the parent syntax, which says little in a text. Inline code is
-// not on the usual Mod-e: the Claude extension opens with it, and a page never gets the keys of a browser extension.
+// The formats of the text, as keys of a CodeMirror keymap. Bold and italic are those of every editor, the others take Shift
+// and the headings Alt. The only ones that CodeMirror has too are Mod-i, which selects the parent syntax, and on Apple
+// devices Mod-Shift-u, which redoes a selection: both say little in a text. Inline code is not on the usual Mod-e: the Claude
+// extension opens with it, and a page never gets the keys of a browser extension. A link is not on the usual Mod-k: that is
+// the command palette, also in the text.
 export const FORMATTING_KEYS = {
   bold: "Mod-b",
   italic: "Mod-i",
   strikethrough: "Mod-Shift-x",
   inlineCode: "Mod-Shift-e",
-  link: "Mod-k",
+  link: "Mod-Shift-u",
   text: "Mod-Alt-0",
   heading1: "Mod-Alt-1",
   heading2: "Mod-Alt-2",
@@ -25,6 +27,7 @@ export const FORMATTING_KEYS = {
   numberedList: "Mod-Shift-7",
   bulletList: "Mod-Shift-8",
   taskList: "Mod-Shift-9",
+  quote: "Mod-Shift-.",
   taskDone: "Mod-Alt-Enter",
   taskStarted: "Mod-Alt-Shift-Enter",
 } as const;

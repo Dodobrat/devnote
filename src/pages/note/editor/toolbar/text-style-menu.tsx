@@ -12,11 +12,12 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
-import { getShortcutLabel } from "~/lib/keyboard";
+import { getRemainingShortcutLabel, getShortcutLabel } from "~/lib/keyboard";
 
 import { FORMATTING, type FormattingAction } from "../formatting/formatting";
 import { HEADING_LEVELS, type HeadingLevel } from "../formatting/line-formats";
 import type { EditorToolbar } from "./editor-toolbar";
+import { ShortcutHint } from "./shortcut-hint";
 
 // As the headings are in the text (`styles/code-editor.css`).
 const HEADING_CLASSES = {
@@ -32,17 +33,26 @@ const HEADING_CLASSES = {
 export function TextStyleMenu({
   view,
   activeFormats,
+  heldModifiers,
   onRun,
 }: Pick<
   React.ComponentProps<typeof EditorToolbar>,
   "view" | "activeFormats"
-> & { onRun: (action: FormattingAction) => void }) {
+> & {
+  heldModifiers: string;
+  onRun: (action: FormattingAction) => void;
+}) {
   const { t } = useTranslation();
   const activeLevel = HEADING_LEVELS.find((level) =>
     activeFormats.includes(`heading${level}`),
   );
   const getLabel = (level: (typeof HEADING_LEVELS)[number] | undefined) =>
     level ? t("formatHeading", { level }) : t("formatText");
+
+  // From the key of plain text to that of the last heading.
+  const hint =
+    heldModifiers &&
+    getRemainingShortcutLabel({ key: FORMATTING.text.key, heldModifiers });
 
   return (
     <DropdownMenu>
@@ -53,7 +63,7 @@ export function TextStyleMenu({
               <Button
                 variant="ghost"
                 size="sm"
-                className="w-28 justify-between"
+                className="relative w-28 justify-between"
                 aria-label={t("formatTextStyle", {
                   style: getLabel(activeLevel),
                 })}
@@ -64,6 +74,7 @@ export function TextStyleMenu({
       >
         {getLabel(activeLevel)}
         <ChevronDownIcon />
+        {hint && <ShortcutHint>{hint} – 6</ShortcutHint>}
       </Toolbar.Button>
       <DropdownMenuContent className="w-88" finalFocus={() => view?.contentDOM}>
         <DropdownMenuRadioGroup value={activeLevel ?? 0}>

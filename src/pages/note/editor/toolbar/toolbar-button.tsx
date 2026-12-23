@@ -4,15 +4,17 @@ import { cn } from "cn";
 import type { ParseKeysWithoutVariables } from "i18next";
 import type { LucideIcon } from "lucide-react";
 
+import { TooltipShortcut } from "~/components/shortcuts/tooltip-shortcut";
 import { Button } from "~/components/ui/button";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "~/components/ui/tooltip";
-import { getShortcutLabel } from "~/lib/keyboard";
+import { getRemainingShortcutLabel, getShortcutLabel } from "~/lib/keyboard";
 
 import { FORMATTING, type FormattingAction } from "../formatting/formatting";
+import { ShortcutHint } from "./shortcut-hint";
 
 export type ToolbarItem = {
   action: FormattingAction;
@@ -24,14 +26,23 @@ export function ToolbarButton({
   action,
   label,
   Icon,
+  heldModifiers,
   className,
   children,
   ...props
 }: Omit<ToolbarItem, "action"> &
   Partial<Pick<ToolbarItem, "action">> &
-  Omit<React.ComponentProps<typeof Button>, "size">) {
+  Omit<React.ComponentProps<typeof Button>, "size"> & {
+    // Shows what is left to press of the shortcut.
+    heldModifiers?: string;
+  }) {
   const { t } = useTranslation();
   const command = action && FORMATTING[action];
+  const shortcut = command && "key" in command ? command.key : undefined;
+  const hint =
+    shortcut &&
+    heldModifiers &&
+    getRemainingShortcutLabel({ key: shortcut, heldModifiers });
 
   return (
     <Tooltip>
@@ -45,7 +56,7 @@ export function ToolbarButton({
                 aria-label={t(label)}
                 {...props}
                 className={cn(
-                  "aria-pressed:bg-muted aria-pressed:text-foreground",
+                  "relative aria-pressed:bg-muted aria-pressed:text-foreground",
                   className,
                 )}
               />
@@ -55,13 +66,12 @@ export function ToolbarButton({
       >
         <Icon />
         {children}
+        {hint && <ShortcutHint>{hint}</ShortcutHint>}
       </TooltipTrigger>
       <TooltipContent side="bottom">
         {t(label)}
-        {command && "key" in command && (
-          <kbd className="font-sans opacity-70">
-            {getShortcutLabel(command.key)}
-          </kbd>
+        {shortcut && (
+          <TooltipShortcut>{getShortcutLabel(shortcut)}</TooltipShortcut>
         )}
       </TooltipContent>
     </Tooltip>

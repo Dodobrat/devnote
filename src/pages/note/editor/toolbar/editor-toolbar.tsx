@@ -37,6 +37,7 @@ import {
   type ToolbarItem,
   ToolbarSeparator,
 } from "./toolbar-button";
+import { useHeldModifiers } from "./use-held-modifiers";
 
 // The formats that are on or off at the cursor.
 const TOGGLE_GROUPS = [
@@ -86,6 +87,7 @@ export function EditorToolbar({
   >) {
   const { t } = useTranslation();
   const isContainedWidth = useAtomValue(containedWidthAtom);
+  const heldModifiers = useHeldModifiers(view);
 
   const run = (action: FormattingAction) => {
     if (!view) return;
@@ -94,8 +96,8 @@ export function EditorToolbar({
   };
 
   return (
-    // The same padding, scrollbar gutter and font (for `ch`) as the text has.
-    <div className="pointer-events-none absolute inset-x-0 top-0 z-10 scrollbar-gutter-stable overflow-hidden pr-6 pb-4 pl-10 font-mono">
+    // The same padding, scrollbar gutter and font (for `ch`) as the text has. The padding is also that of the page's header.
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-10 scrollbar-gutter-stable overflow-hidden px-4 pb-4 font-mono">
       <div
         className={cn(
           "mx-auto max-w-full transition-[max-width]",
@@ -109,10 +111,17 @@ export function EditorToolbar({
           onMouseDown={(event) => event.preventDefault()}
         >
           {/* What scrolls is in the box, not the box itself: the edges that fade would fade its border too. */}
-          <div className="flex scroll-fade-x scroll-px-10 scrollbar-none items-center gap-0.5 overflow-x-auto p-1">
+          <div
+            className={cn(
+              "flex scroll-fade-x scroll-px-10 scrollbar-none items-center gap-0.5 overflow-x-auto p-1 transition-[padding]",
+              // Room for the hints, over the text: nothing in it moves.
+              heldModifiers && "pb-5 delay-300",
+            )}
+          >
             <TextStyleMenu
               view={view}
               activeFormats={activeFormats}
+              heldModifiers={heldModifiers}
               onRun={run}
             />
             {TOGGLE_GROUPS.map((items) => (
@@ -123,6 +132,7 @@ export function EditorToolbar({
                     key={action}
                     {...item}
                     action={action}
+                    heldModifiers={heldModifiers}
                     aria-pressed={activeFormats.includes(action)}
                     onClick={() => run(action)}
                   />

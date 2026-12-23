@@ -85,6 +85,7 @@ export const SHORTCUT_GROUPS = [
         label: "formatTaskList",
         keys: [getShortcutLabel(FORMATTING_KEYS.taskList)],
       },
+      { label: "formatQuote", keys: [getShortcutLabel(FORMATTING_KEYS.quote)] },
       {
         label: "shortcutsTaskDone",
         keys: [getShortcutLabel(FORMATTING_KEYS.taskDone)],

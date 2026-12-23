@@ -1,7 +1,7 @@
 import {
   Decoration,
   type DecorationSet,
-  type EditorView,
+  EditorView,
   type Extension,
   type Range,
   ViewPlugin,
@@ -22,9 +22,9 @@ const createLineNumbers = ({ state: { doc }, visibleRanges }: EditorView) => {
   return Decoration.set(decorations);
 };
 
-// Numbers that hang in the margin, as the marks of a heading do (`styles/code-editor.css`). CodeMirror's own are in a column that
-// moves the text, and do not know of the room above the code in a block.
-export const lineNumbers: Extension = ViewPlugin.fromClass(
+// Numbers that hang in the margin (`styles/code-editor.css`). CodeMirror's own are in a column that moves the text,
+// and do not know of the room above the code in a block.
+const numberDecorations = ViewPlugin.fromClass(
   class {
     decorations: DecorationSet;
 
@@ -39,3 +39,9 @@ export const lineNumbers: Extension = ViewPlugin.fromClass(
   },
   { decorations: ({ decorations }) => decorations },
 );
+
+export const lineNumbers: Extension = [
+  numberDecorations,
+  // Room for the numbers where the margin has too little.
+  EditorView.contentAttributes.of({ class: "cm-numbered" }),
+];

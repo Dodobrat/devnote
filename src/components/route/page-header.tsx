@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "cn";
 import { useAtomValue } from "jotai";
 
+import { TooltipShortcut } from "~/components/shortcuts/tooltip-shortcut";
 import { Separator } from "~/components/ui/separator";
 import { SidebarTrigger } from "~/components/ui/sidebar";
 import {
@@ -32,9 +33,7 @@ export function PageHeaderBar({ children }: React.PropsWithChildren) {
         />
         <TooltipContent>
           {t("sidebarToggle")}
-          <kbd className="font-sans opacity-70">
-            {SHORTCUT_LABELS.toggleSidebar}
-          </kbd>
+          <TooltipShortcut>{SHORTCUT_LABELS.toggleSidebar}</TooltipShortcut>
         </TooltipContent>
       </Tooltip>
       <Separator

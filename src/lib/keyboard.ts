@@ -67,6 +67,7 @@ export function isNewNoteKey(event: ShortcutEvent) {
   return hasModifierKey(event) && event.key === KEYS.enter;
 }
 
+const SHIFT = "Shift";
 const MODIFIER_LABEL = isApple ? "⌘" : "Ctrl";
 
 const KEY_LABELS = new Map<string, string>([
@@ -87,6 +88,32 @@ export function getShortcutLabel(key: string) {
         KEY_LABELS.get(part) ?? (part.length === 1 ? part.toUpperCase() : part),
     )
     .join(" + ");
+}
+
+// The modifiers held down, as in a key of a CodeMirror keymap (`Mod-Shift`). Empty without Mod: every format takes it.
+export function getHeldModifiers(event: ShortcutEvent & { altKey: boolean }) {
+  if (!hasModifierKey(event)) return "";
+  return ["Mod", event.altKey && "Alt", event.shiftKey && SHIFT]
+    .filter(Boolean)
+    .join("-");
+}
+
+// What is left to press of a shortcut (`Mod-Shift-x`) while `heldModifiers` are down, short enough to fit below an icon.
+// Nothing when they are not part of it.
+export function getRemainingShortcutLabel({
+  key,
+  heldModifiers,
+}: {
+  key: string;
+  heldModifiers: string;
+}) {
+  const parts = key.split("-");
+  const held = heldModifiers.split("-");
+  if (!held.every((modifier) => parts.includes(modifier))) return undefined;
+  return parts
+    .filter((part) => !held.includes(part))
+    .map((part) => (part === SHIFT ? "⇧" : getShortcutLabel(part)))
+    .join(" ");
 }
 
 // The shortcuts as they are shown to the user.

@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { StickyNotePlusIcon } from "lucide-react";
 
 import { ButtonLink } from "~/components/buttons/button-link";
+import { TooltipShortcut } from "~/components/shortcuts/tooltip-shortcut";
 import {
   Tooltip,
   TooltipContent,
@@ -29,7 +30,7 @@ export function NewNoteLink() {
       </TooltipTrigger>
       <TooltipContent>
         {t("navNewNote")}
-        <kbd className="font-sans opacity-70">{SHORTCUT_LABELS.newNote}</kbd>
+        <TooltipShortcut>{SHORTCUT_LABELS.newNote}</TooltipShortcut>
       </TooltipContent>
     </Tooltip>
   );

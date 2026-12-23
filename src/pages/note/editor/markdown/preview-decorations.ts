@@ -23,9 +23,8 @@ import { TaskWidget } from "./task-widget";
 import { getTaskState } from "./tasks";
 
 // Draws the markdown as what it stands for. The text itself never changes, and as little as possible moves when the cursor
-// goes through it: a mark is either always drawn as something of the same width (bullets, quotes, tasks), or it hangs in the
-// margin (headings), or it shows only around the word the cursor is in (bold and the like). The marks of a code block are alone
-// in their lines, so they show while the cursor is in that line.
+// goes through it: a mark is either always drawn as something of the same width (bullets, quotes, tasks), or it shows only around
+// the word the cursor is in (bold and the like), or in the line the cursor is in (headings, code blocks).
 
 const HIDDEN = Decoration.replace({});
 const createLineDecoration = (className: string) =>
@@ -42,7 +41,6 @@ const LINES = {
 
 const MARKS = {
   shown: createMark("cm-shown-mark"),
-  heading: createMark("cm-heading-mark"),
   bullet: createMark("cm-bullet"),
   quote: createMark("cm-quote-mark"),
   inlineCode: createMark("cm-inline-code"),
@@ -96,7 +94,7 @@ export function createPreview({
     if (!mark?.type.is("HeaderMark") || mark.from !== node.from) return;
     const spaces = /^[ \t]*/.exec(doc.sliceString(mark.to, line.to))?.[0] ?? "";
     addMark(
-      hasCursorIn(line) ? MARKS.heading : HIDDEN,
+      hasCursorIn(line) ? MARKS.shown : HIDDEN,
       mark.from,
       mark.to + spaces.length,
     );

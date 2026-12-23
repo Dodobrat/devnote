@@ -15,9 +15,8 @@
   }
 
   & .cm-editor .cm-scroller {
-    /* Room for the toolbar, which is over the text, and for what hangs beside it: line numbers, and the marks of a heading, up to
-       six. The toolbar has the same on its sides. */
-    padding: 3.75rem 1.5rem 1rem 2.5rem;
+    /* Room for the toolbar, which is over the text and has the same on its sides. */
+    padding: 3.75rem 1rem 1rem;
     /* How far from the bottom the line being written stays. */
     scroll-padding-bottom: min(8rem, 25%);
     /* The toolbar has it too, so both are as wide with a scrollbar as without. */
@@ -30,6 +29,11 @@
     /* The end of a long note can be scrolled up from the edge of the screen. */
     padding-block: 0 50svh;
     transition: max-width 150ms;
+  }
+
+  /* A margin and not padding, which the selection would be drawn over. */
+  & .cm-editor .cm-numbered {
+    margin-inline-start: 1.5rem;
   }
 
   & .cm-editor .cm-line {
@@ -75,23 +79,9 @@
     line-height: 1.6;
   }
 
-  /* Out of the flow: the text of the heading stays where it is when its mark shows. */
-  & .cm-editor .cm-heading-mark {
-    position: absolute;
-    top: 0;
-    right: 100%;
-    color: var(--muted-foreground);
-    font-size: 0.65rem;
-    /* Six of them fit beside the text. */
-    letter-spacing: -0.1em;
-    /* As high as the first line of the heading, so in the middle of it. */
-    line-height: 1lh;
-    white-space: pre;
-  }
-
-  /* The number of a line (line-numbers.ts), in the same place as the mark of a heading, which hides it. No `top`: it is beside
-     the first text of its line, below the bar of a code block. */
-  & .cm-editor .cm-line[data-line]:not(:has(.cm-heading-mark))::before {
+  /* The number of a line (line-numbers.ts), in the margin. No `top`: it is beside the first text of its line, below the bar of a
+     code block. */
+  & .cm-editor .cm-line[data-line]::before {
     content: attr(data-line);
     /* Screen readers skip it, where the browser knows how. */
     content: attr(data-line) / "";
@@ -112,7 +102,7 @@
     font-weight: 400;
   }
 
-  & .cm-editor :is(.cm-heading-mark, .cm-shown-mark) * {
+  & .cm-editor .cm-shown-mark * {
     color: inherit;
   }
 
@@ -479,4 +469,9 @@
 .code-editor-contained .cm-editor .cm-content {
   max-width: 80ch;
   margin-inline: auto;
+
+  /* The same place as without numbers, unless they do not fit there. */
+  &.cm-numbered {
+    margin-inline-start: max(1.5rem, (100% - 80ch) / 2);
+  }
 }
