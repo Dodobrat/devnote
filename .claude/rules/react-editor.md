@@ -53,6 +53,7 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
   (bullets, quotes), or shows only while the cursor is in its own word (bold and the like) or line (headings, the marks of a code
   block). The address of a link and the markdown of an image show only when the selection is inside them. No mark is higher than
   the text of its line.
+- A code block is drawn, and can be run, only once it has its closing mark. Until then it is text, as it goes on to the end of the note.
 - A table (`markdown/table-decorations.ts`) stays lines of text. Each line is a grid with the same columns, worked out from the text of the
   whole table, never measured: CodeMirror has only the rows in view in the page. Its cells are `outerDecorations`, so no other
   decoration splits one. What is added directly in such a line would be a cell of the grid.

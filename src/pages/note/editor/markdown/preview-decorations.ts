@@ -15,7 +15,7 @@ import {
   footnoteDefinitions,
 } from "../footnotes/footnote-syntax";
 import { FOOTNOTE_CLASS, getFootnoteLabel } from "../footnotes/footnotes";
-import { getCodeTag } from "../formatting/code-blocks";
+import { getCodeTag, isBlockClosed } from "../formatting/code-blocks";
 import { getCommentMarks } from "../formatting/comments";
 import { type ImageInText, listImages } from "../images/find-image";
 import { ImageWidget } from "../images/image-widget";
@@ -248,13 +248,13 @@ export function createPreview({
     };
 
     const addCodeBlock = (node: SyntaxNode) => {
+      // Still being typed: a box would take in all the text below it.
+      if (!isBlockClosed(node)) return;
       addLines(LINES.code, node);
       const marks = node.getChildren("CodeMark");
       const firstLine = doc.lineAt(node.from);
       decorations.push(LINES.codeStart.range(firstLine.from));
-      // One without an end goes on to the end of the text.
-      if (marks.length > 1)
-        decorations.push(LINES.codeEnd.range(doc.lineAt(node.to).from));
+      decorations.push(LINES.codeEnd.range(doc.lineAt(node.to).from));
       for (const { from } of marks) {
         const line = doc.lineAt(from);
         if (!hasCursorIn(line)) addMark(HIDDEN, from, line.to);

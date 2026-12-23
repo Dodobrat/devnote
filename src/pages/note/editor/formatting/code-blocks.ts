@@ -48,6 +48,10 @@ export function findBlockAt(state: EditorState, pos: number) {
   return node;
 }
 
+// Without a closing mark, a block goes on to the end of the text.
+export const isBlockClosed = (block: SyntaxNode) =>
+  block.getChildren("CodeMark").length > 1;
+
 // The language of a block, as it is written after its first mark.
 export function getCodeTag(state: EditorState, block: SyntaxNode) {
   const info = block.getChild("CodeInfo");
@@ -98,8 +102,7 @@ export function setCodeBlock(tag: string): Command {
 export const insertRunnableBlock: Command = (view) => {
   const { state } = view;
   const block = findFencedCode(state);
-  const isClosed = block && block.getChildren("CodeMark").length > 1;
-  if (block ? !isClosed : !state.selection.main.empty)
+  if (block ? !isBlockClosed(block) : !state.selection.main.empty)
     return setCodeBlock("js")(view);
   if (block) view.dispatch({ selection: { anchor: block.to } });
   return insertBlock("```js\n#{}\n```")(view);
@@ -113,7 +116,7 @@ export const removeCodeBlock: Command = (view) => {
   if (!block) return false;
   const firstLine = doc.lineAt(block.from);
   const lastLine = doc.lineAt(block.to);
-  const isClosed = block.getChildren("CodeMark").length > 1;
+  const isClosed = isBlockClosed(block);
   dispatchChanges({
     view,
     changes: [

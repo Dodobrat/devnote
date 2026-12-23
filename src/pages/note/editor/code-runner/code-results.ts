@@ -21,6 +21,7 @@ import {
   findBlockAt,
   getBlockCode,
   getCodeTag,
+  isBlockClosed,
 } from "../formatting/code-blocks";
 import type { TextRange } from "../syntax-tree";
 import { type CodeOutput, runCode } from "./run-code";
@@ -211,7 +212,8 @@ const codeRunner = ViewPlugin.fromClass(
 export function runCodeBlock(view: EditorView, pos: number) {
   const { state } = view;
   const block = findBlockAt(state, pos);
-  if (!block || !isRunnable(getCodeTag(state, block))) return false;
+  if (!block || !isBlockClosed(block)) return false;
+  if (!isRunnable(getCodeTag(state, block))) return false;
   const code = getBlockCode(state, pos);
   if (code?.trim()) view.plugin(codeRunner)?.start({ block, code });
   return true;
