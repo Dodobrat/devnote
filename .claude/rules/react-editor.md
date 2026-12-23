@@ -13,6 +13,8 @@ paths:
 - Nothing may lose what was typed: a save that fails shows an error and keeps the draft, and `UnsavedChangesGuard` holds a
   navigation until the draft is saved (autosave on) or the user decides (off). Code that navigates away on purpose, after a
   create or a delete, passes `ignoreBlocker`.
+- The editor gets its text through `useEditorText`, never as the `value` of `CodeMirror`: that can put an older text back over what
+  was just typed.
 - An autosave does not invalidate the lists: `updateSavedNoteInCache` puts the saved note in the cache.
 
 ## Links to notes
@@ -21,6 +23,24 @@ paths:
   from the folder of the note, worked out from the notes and folders there are: nothing in a text changes when something moves.
 - Only a new title is written in the links to a note, so an exported file and the link to a deleted note have the last one.
 - Which notes link to a note is read from their texts, not stored.
+
+## Markdown drawn as rich text
+
+- The text in the editor is the markdown that is stored. `lib/markdown-preview.ts` only decorates it, so no note is ever rewritten
+  by opening it. A format that markdown (GFM) does not have, such as underline, is not offered.
+- Text must not move when the cursor goes through it. A mark is always drawn as something of the same width (bullets, quotes),
+  hangs in the margin (headings), or shows only while the cursor is in its own word (bold and the like). The address of a link and
+  the markdown of an image show only when the selection is inside them. Nothing changes the height of a line.
+- What the toolbar and the keys do is one table, `FORMATTING` (`lib/formatting.ts`). Its keys stop the event: Mod-b is bold in the
+  text and the sidebar everywhere else.
+
+## Images
+
+- An image is a `Blob` in the `images` store, and the text has `![description](/image/<id>)` (`lib/notes/note-images.ts`). Never put the
+  image itself in the text: every autosave writes all of it, and the list reads the text of every note.
+- Deleting an image from a text, or a note, does not delete it from the store: it can come back with an undo.
+  `imagesApi.deleteUnused` does that when the app starts, days later.
+- An export has the images as files beside the notes, and an import reads them back under new ids.
 
 ## CodeMirror
 

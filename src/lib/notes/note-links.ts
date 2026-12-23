@@ -10,6 +10,10 @@ import { getFolderPath } from "./note-tree";
 export const NOTE_LINK =
   /\[@((?:\\.|[^\\\]\n])*)\]\(\/note\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\)/g;
 
+export function isNoteLink(text: string) {
+  return text.search(NOTE_LINK) === 0;
+}
+
 export function createNoteLink({ id, title }: Pick<Note, "id" | "title">) {
   return `[@${title.replace(/[\\[\]]/g, "\\$&")}](/note/${id})`;
 }

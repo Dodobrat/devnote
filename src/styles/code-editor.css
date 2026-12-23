@@ -15,7 +15,8 @@
   }
 
   & .cm-editor .cm-scroller {
-    padding: 1rem;
+    /* Room for the marks of a heading, which hang beside the text. */
+    padding: 1rem 1.5rem;
     font-family: var(--font-mono);
   }
 
@@ -40,6 +41,137 @@
   & .cm-editor .cm-cursor {
     margin-left: -1px;
     border-left: 2px solid var(--foreground);
+  }
+
+  /* Markdown drawn as what it stands for (lib/markdown-preview.ts). */
+
+  & .cm-editor .cm-line {
+    position: relative;
+  }
+
+  /* CodeMirror puts these beside what is hidden. Aligned to the text, they would make the line of a big heading higher. */
+  & .cm-editor .cm-widgetBuffer {
+    vertical-align: top;
+  }
+
+  & .cm-editor .cm-heading-1 {
+    font-size: 2.25rem;
+    line-height: 2.625rem;
+  }
+
+  & .cm-editor .cm-heading-2 {
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+
+  & .cm-editor .cm-heading-3 {
+    font-size: 1.25rem;
+    line-height: 2rem;
+  }
+
+  /* Out of the flow: the text of the heading stays where it is when its mark shows. */
+  & .cm-editor .cm-heading-mark {
+    position: absolute;
+    top: 0;
+    right: 100%;
+    color: var(--muted-foreground);
+    font-size: 0.65rem;
+    white-space: pre;
+  }
+
+  & .cm-editor .cm-shown-mark {
+    color: var(--muted-foreground);
+    font-size: 0.8em;
+    font-weight: 400;
+  }
+
+  & .cm-editor :is(.cm-heading-mark, .cm-shown-mark) * {
+    color: inherit;
+  }
+
+  & .cm-editor .cm-inline-code {
+    border-radius: var(--radius-sm);
+    background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  }
+
+  & .cm-editor .cm-link-text {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  & .cm-editor .cm-open-link {
+    padding-inline: 0.25ch;
+    color: var(--muted-foreground);
+  }
+
+  /* Drawn over the mark itself, which keeps its place. */
+  & .cm-editor :is(.cm-bullet, .cm-quote-mark, .cm-rule) {
+    &,
+    & * {
+      color: transparent;
+    }
+  }
+
+  & .cm-editor .cm-bullet {
+    position: relative;
+
+    &::before {
+      content: "•";
+      position: absolute;
+      inset-inline: 0;
+      color: var(--muted-foreground);
+      text-align: center;
+    }
+  }
+
+  & .cm-editor .cm-quote {
+    box-shadow: inset 3px 0 0 var(--border);
+  }
+
+  & .cm-editor .cm-rule {
+    background: linear-gradient(var(--border), var(--border)) center / 100% 1px
+      no-repeat;
+  }
+
+  /* See-through, as the selection is drawn under the text. */
+  & .cm-editor .cm-code-line {
+    background: color-mix(in oklab, var(--foreground) 5%, transparent);
+  }
+
+  & .cm-editor .cm-task {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0 0.75ch 0 0;
+    accent-color: var(--primary);
+    vertical-align: text-bottom;
+    cursor: pointer;
+  }
+
+  & .cm-editor .cm-image {
+    /* As wide as the line, for the image to be at most that wide. */
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: bottom;
+
+    & img {
+      max-width: 100%;
+      border-radius: var(--radius-md);
+    }
+  }
+
+  & .cm-editor .cm-image-selected img {
+    outline: 2px solid var(--selection);
+    outline-offset: 2px;
+  }
+
+  & .cm-editor .cm-image-missing {
+    color: var(--muted-foreground);
+  }
+
+  & .cm-editor .cm-done-task {
+    color: var(--muted-foreground);
+    text-decoration: line-through;
   }
 
   /* Links to other notes. */

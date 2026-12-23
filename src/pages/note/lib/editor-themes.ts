@@ -5,25 +5,11 @@ import { githubDarkInit, githubLightInit } from "@uiw/codemirror-theme-github";
 import type { ResolvedTheme } from "~/schemas/preferences";
 
 const styles: TagStyle[] = [
+  // Their size is on the line, so an empty heading is as high as one with text.
   {
-    tag: tags.heading1,
-    fontSize: "2.25em",
-    lineHeight: "1.17",
+    tag: [tags.heading1, tags.heading2, tags.heading3, tags.heading4],
     fontWeight: "bold",
   },
-  {
-    tag: tags.heading2,
-    fontSize: "1.5em",
-    lineHeight: "1.3",
-    fontWeight: "bold",
-  },
-  {
-    tag: tags.heading3,
-    fontSize: "1.25em",
-    lineHeight: "1.6",
-    fontWeight: "bold",
-  },
-  { tag: tags.heading4, fontWeight: "bold" },
   { tag: [tags.heading5, tags.heading6], fontWeight: "normal" },
   { tag: tags.strikethrough, textDecoration: "line-through" },
   { tag: tags.link, textDecoration: "underline" },

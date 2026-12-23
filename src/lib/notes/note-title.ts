@@ -1,12 +1,13 @@
 import { noteTitleSchema } from "~/schemas/notes/notes";
 
+import { replaceImagesWithDescriptions } from "./note-images";
 import { replaceLinksWithTitles } from "./note-links";
 
 const HTML_TAG = /<\/?[^>]+(>|$)/g;
 const NOT_WORD_OR_SPACE = /[^\w\s]/g;
 
 const toPlainText = (line: string) =>
-  replaceLinksWithTitles(line)
+  replaceLinksWithTitles(replaceImagesWithDescriptions(line))
     .replace(HTML_TAG, "")
     .replace(NOT_WORD_OR_SPACE, "")
     .trim();

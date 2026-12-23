@@ -2,6 +2,11 @@
 
 ### Added
 
+- The editor shows markdown as rich text: headings, bold, lists, quotes, links and more. Its marks show only around the cursor, and the note stays plain markdown
+- A toolbar with every format, and shortcuts for them: `Cmd/Ctrl + B`, `I` and `E`, `Shift + X` for strikethrough, `Alt + 1` to `6` for headings and `Shift + 7` to `9` for lists
+- Tasks have a checkbox to click, or press `Cmd/Ctrl + Alt + Enter` on their line
+- Images in notes: paste, drop or pick them. Click one to select it, double-click it or press `Alt + Enter` to edit its description
+- An export has the images of the notes, and an import of that `.zip` brings them back
 - Links between notes: type `@` and pick a note, or type its path, as in `@../Work/API/`. `../` goes one folder up
 - A link to a note follows it when it is moved or renamed, and is struck through when it is deleted
 - Click a link to a note to open it, or press `Alt + Enter` with the cursor next to it
@@ -28,6 +33,7 @@
 
 ### Refactor
 
+- `Cmd/Ctrl + B` makes text bold while you write in the editor, and toggles the sidebar everywhere else
 - New font (Inter), and roomier buttons, fields and dialogs
 - Simplified the sidebar notes list to a single compact design
 - More room for notes in the sidebar: a new note is the `+` next to the logo, the changelog and the settings are at the bottom

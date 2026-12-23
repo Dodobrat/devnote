@@ -1,6 +1,10 @@
+import { imagesApi } from "~/api/notes/images";
 import { notesApi } from "~/api/notes/notes";
 import { StorageError } from "~/lib/errors";
+import { IMAGE_EXTENSIONS, imageTypeSchema } from "~/schemas/notes/images";
 import type { Note } from "~/schemas/notes/notes";
+
+import { listImageIds, replaceImageAddresses } from "./note-images";
 
 const toSnakeCase = (title: string) =>
   title
@@ -22,6 +26,7 @@ export function getExportFileNames(notes: readonly Pick<Note, "title">[]) {
   });
 }
 
+// The notes, and in a folder beside them the images they show.
 export async function exportNotes(ids: readonly Note["id"][]) {
   const { default: JSZip } = await import("jszip");
   const found = await Promise.all(ids.map(notesApi.get));
@@ -30,6 +35,24 @@ export async function exportNotes(ids: readonly Note["id"][]) {
 
   const zip = new JSZip();
   const names = getExportFileNames(notes);
-  notes.forEach(({ note }, index) => zip.file(names[index], note));
+
+  const imagePaths = new Map<string, string>();
+  for (const id of new Set(notes.flatMap(({ note }) => listImageIds(note)))) {
+    const image = await imagesApi.get(id);
+    const type = imageTypeSchema.safeParse(image?.blob.type);
+    if (!image || !type.success) continue;
+    const path = `images/${id}.${IMAGE_EXTENSIONS[type.data]}`;
+    zip.file(path, image.blob);
+    imagePaths.set(id, path);
+  }
+  notes.forEach(({ note }, index) =>
+    zip.file(
+      names[index],
+      replaceImageAddresses({
+        text: note,
+        getAddress: (id) => imagePaths.get(id),
+      }),
+    ),
+  );
   return zip.generateAsync({ type: "blob" });
 }

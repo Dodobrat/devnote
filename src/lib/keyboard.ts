@@ -69,6 +69,23 @@ export function isNewNoteKey(event: ShortcutEvent) {
 
 const MODIFIER_LABEL = isApple ? "⌘" : "Ctrl";
 
+const MODIFIER_LABELS = new Map([
+  ["Mod", MODIFIER_LABEL],
+  ["Alt", isApple ? "⌥" : "Alt"],
+]);
+
+// A key of a CodeMirror keymap (`Mod-Shift-x`) as it is shown to the user.
+export function getShortcutLabel(key: string) {
+  return key
+    .split("-")
+    .map(
+      (part) =>
+        MODIFIER_LABELS.get(part) ??
+        (part.length === 1 ? part.toUpperCase() : part),
+    )
+    .join(" + ");
+}
+
 // The shortcuts as they are shown to the user.
 export const SHORTCUT_LABELS = {
   commandPalette: `${MODIFIER_LABEL} + K`,

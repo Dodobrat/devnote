@@ -15,6 +15,8 @@ export const en = {
     "DevNote is open in another tab that runs an older version. Close that tab, then try again.",
   errorStorageFolderInItself: "A folder cannot go into itself.",
   errorStorageFolderNotFound: "This folder no longer exists.",
+  errorStorageImageType:
+    "This kind of image is not supported. Use PNG, JPEG, GIF, WebP, AVIF or SVG.",
   errorStorageNoteNotFound: "This note no longer exists.",
   notFoundTitle: "Not found",
   notFoundHeading: "The page you are looking for does not exist",
@@ -195,6 +197,8 @@ export const en = {
   noteLinkCopyFailed: "Failed to copy link",
   noteOpenInNewTab: "Open in New Tab",
   noteDownload: "Download .md file",
+  noteDownloadZip: "Download .zip with images",
+  noteDownloadFailed: "Failed to download the note",
   noteDeleteTitle: "Delete this note?",
   noteDeleteDescription:
     "This action cannot be undone. This will permanently delete your note.",
@@ -217,6 +221,26 @@ export const en = {
   editorUnsavedDescription:
     "You will lose your changes if you don't save them.",
   editorKeepEditing: "Keep editing",
+
+  // Editor toolbar
+  editorToolbar: "Formatting",
+  formatTextStyle: "Text style: {{style}}",
+  formatText: "Text",
+  formatHeading: "Heading {{level}}",
+  formatBold: "Bold",
+  formatItalic: "Italic",
+  formatStrikethrough: "Strikethrough",
+  formatInlineCode: "Inline code",
+  formatLink: "Link",
+  formatTaskList: "Task list",
+  formatBulletList: "Bullet list",
+  formatNumberedList: "Numbered list",
+  formatQuote: "Quote",
+  formatCodeBlock: "Code block",
+  formatTable: "Table",
+  formatRule: "Horizontal rule",
+  formatImage: "Image",
+  editorImageFailed: "Failed to add the image",
 
   // Editor search
   editorSearch: "Search text",

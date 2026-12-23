@@ -1,12 +1,56 @@
-import { notesApi } from "~/api/notes/notes";
+import type { JSZipObject } from "jszip";
 
-export type ImportedNote = { fileName: string; text: string };
+import { imagesApi } from "~/api/notes/images";
+import { notesApi } from "~/api/notes/notes";
+import { IMAGE_EXTENSIONS } from "~/schemas/notes/images";
+
+// `images` are those of the zip the note came in, by their address in the text.
+export type ImportedNote = {
+  fileName: string;
+  text: string;
+  images?: ReadonlyMap<string, Blob>;
+};
 
 const isMarkdownFile = (name: string) => name.toLowerCase().endsWith(".md");
 const isZipFile = (name: string) => name.toLowerCase().endsWith(".zip");
 // macOS adds a hidden `__MACOSX/._file.md` beside every file it zips.
 const isHiddenFile = (path: string) =>
   path.split("/").some((part) => part.startsWith("."));
+
+const IMAGE_START = /(!\[(?:\\.|[^\\\]\n])*\]\()([^)\s]+)/g;
+
+// The file in the zip that an address in a note leads to. The host only makes a relative address one that can be parsed.
+const getPathInZip = ({
+  address,
+  notePath,
+}: {
+  address: string;
+  notePath: string;
+}) => {
+  try {
+    const base = new URL(encodeURI(notePath), "http://zip.invalid/");
+    const url = new URL(address, base);
+    return url.host === base.host
+      ? decodeURIComponent(url.pathname.slice(1))
+      : null;
+  } catch {
+    return null; // Not an address, or a `%` that is part of the name.
+  }
+};
+
+const IMAGE_TYPES = new Map<string, string>([
+  ...Object.entries(IMAGE_EXTENSIONS).map(
+    ([type, extension]) => [extension, type] as const,
+  ),
+  ["jpeg", "image/jpeg"],
+]);
+
+const readImage = async (entry: JSZipObject) => {
+  const extension = entry.name.split(".").at(-1)?.toLowerCase() ?? "";
+  const type = IMAGE_TYPES.get(extension);
+  // The files of a zip have no type.
+  return type ? new Blob([await entry.async("blob")], { type }) : null;
+};
 
 async function readZip(file: File): Promise<ImportedNote[]> {
   const { default: JSZip } = await import("jszip");
@@ -15,10 +59,17 @@ async function readZip(file: File): Promise<ImportedNote[]> {
     ({ name, dir }) => !dir && isMarkdownFile(name) && !isHiddenFile(name),
   );
   return Promise.all(
-    entries.map(async (entry) => ({
-      fileName: entry.name,
-      text: await entry.async("string"),
-    })),
+    entries.map(async (entry) => {
+      const text = await entry.async("string");
+      const images = new Map<string, Blob>();
+      for (const [, , address] of text.matchAll(IMAGE_START)) {
+        const path = getPathInZip({ address, notePath: entry.name });
+        const file = path && zip.file(path);
+        const image = file && (await readImage(file));
+        if (image) images.set(address, image);
+      }
+      return { fileName: entry.name, text, images };
+    }),
   );
 }
 
@@ -54,13 +105,31 @@ export function addImportedNotes({
   return { notes, duplicates };
 }
 
+// Stores the images of a note, and puts their new addresses in its text.
+const importImages = async ({ text, images }: ImportedNote) => {
+  if (!images?.size) return text;
+  const ids = await imagesApi.create([...images.values()]);
+  const newAddresses = new Map(
+    [...images.keys()].map((address, index) => [
+      address,
+      `/image/${ids[index]}`,
+    ]),
+  );
+  return text.replace(
+    IMAGE_START,
+    (_match, start: string, address: string) =>
+      start + (newAddresses.get(address) ?? address),
+  );
+};
+
 // Creates a note per file, one after the other so they keep their order. One that fails does not stop the rest.
 export async function importNotes(notes: readonly ImportedNote[]) {
   let createdCount = 0;
   const failedNotes: ImportedNote[] = [];
   for (const importedNote of notes) {
-    const { fileName, text } = importedNote;
+    const { fileName } = importedNote;
     try {
+      const text = await importImages(importedNote);
       await notesApi.create({ note: `<!-- ${fileName} -->\n\n${text}` });
       createdCount++;
     } catch {

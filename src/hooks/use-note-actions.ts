@@ -20,7 +20,8 @@ import { toast } from "~/components/ui/toast";
 import { PINNED_FOLDER_ID } from "~/constants/folders";
 import { downloadFile } from "~/lib/download-file";
 import { normalizeError } from "~/lib/normalize-error";
-import { getExportFileNames } from "~/lib/notes/export-notes";
+import { exportNotes, getExportFileNames } from "~/lib/notes/export-notes";
+import { listImageIds } from "~/lib/notes/note-images";
 import { noteQueryKeys } from "~/queries/notes/notes";
 import type { Note } from "~/schemas/notes/notes";
 
@@ -76,11 +77,27 @@ export function useNoteActions({
     }
   };
 
-  const download = () =>
+  const [fileName] = getExportFileNames([note]);
+  // With its images when it has some, which takes a zip.
+  const hasImages = listImageIds(note.note).length > 0;
+  const zipMutation = useMutation({
+    mutationFn: exportNotes,
+    onSuccess: (blob) =>
+      downloadFile({ blob, name: fileName.replace(/md$/, "zip") }),
+    onError: (error) =>
+      toast.add({
+        type: "error",
+        title: t("noteDownloadFailed"),
+        description: normalizeError(error, t),
+      }),
+  });
+  const download = () => {
+    if (hasImages) return zipMutation.mutate([note.id]);
     downloadFile({
       blob: new Blob([note.note], { type: "text/markdown" }),
-      name: getExportFileNames([note])[0],
+      name: fileName,
     });
+  };
 
   return [
     [
@@ -116,7 +133,11 @@ export function useNoteActions({
         Icon: ArrowUpRightIcon,
         run: () => window.open(getUrl(), "_blank", "noopener"),
       },
-      { label: t("noteDownload"), Icon: DownloadIcon, run: download },
+      {
+        label: t(hasImages ? "noteDownloadZip" : "noteDownload"),
+        Icon: DownloadIcon,
+        run: download,
+      },
     ],
     [
       {

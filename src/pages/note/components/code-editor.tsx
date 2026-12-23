@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import CodeMirror, { EditorView } from "@uiw/react-codemirror";
 import { cn } from "cn";
@@ -8,13 +9,23 @@ import { useTheme } from "~/hooks/use-theme";
 import { isSaveKey } from "~/lib/keyboard";
 import { containedWidthAtom } from "~/store/atoms";
 
+import { useEditorText } from "../hooks/use-editor-text";
+import { useNoteImages } from "../hooks/use-note-images";
 import { useNoteLinks } from "../hooks/use-note-links";
 import { EDITOR_THEMES } from "../lib/editor-themes";
+import {
+  type Format,
+  formattingKeyBindings,
+  getActiveFormats,
+} from "../lib/formatting";
 import { hyperlinks } from "../lib/hyperlinks";
 import { editorKeyBindings } from "../lib/key-bindings";
 import { markdownCompletions } from "../lib/markdown-completions";
 import { markdownLanguageSupport } from "../lib/markdown-language";
+import { markdownPreview } from "../lib/markdown-preview";
+import { noteImages } from "../lib/note-images";
 import { noteLinks } from "../lib/note-links";
+import { EditorToolbar } from "./editor-toolbar";
 import { searchPanel } from "./search-panel";
 
 import "~/styles/code-editor.css";
@@ -25,6 +36,9 @@ const BASIC_SETUP = {
   foldGutter: false,
   lintKeymap: false,
 } as const;
+
+const hasSameItems = (one: readonly Format[], other: readonly Format[]) =>
+  one.length === other.length && one.every((item) => other.includes(item));
 
 type CodeEditorProps = {
   value: string;
@@ -49,6 +63,10 @@ export function CodeEditor({
   const { resolvedTheme } = useTheme();
   const isContainedWidth = useAtomValue(containedWidthAtom);
   const linkedNotes = useNoteLinks(folderId);
+  const storedImages = useNoteImages();
+  const [view, setView] = useState<EditorView | null>(null);
+  const editorText = useEditorText({ view, value, onChange });
+  const [activeFormats, setActiveFormats] = useState<Format[]>([]);
 
   // On the document: saving also works with the focus outside the editor.
   useDocumentKeyDown((event) => {
@@ -58,32 +76,50 @@ export function CodeEditor({
   });
 
   return (
-    <CodeMirror
-      className={cn("code-editor", isContainedWidth && "code-editor-contained")}
-      value={value}
-      onChange={onChange}
-      theme={EDITOR_THEMES[resolvedTheme]}
-      basicSetup={BASIC_SETUP}
-      placeholder={t("editorPlaceholder")}
-      extensions={[
-        markdownLanguageSupport,
-        hyperlinks,
-        noteLinks,
-        linkedNotes,
-        searchPanel,
-        editorKeyBindings,
-        markdownCompletions(t),
-        // On the text field itself: a prop would name the element around it.
-        EditorView.contentAttributes.of({ "aria-label": t("editorLabel") }),
-      ]}
-      onCreateEditor={(view) => {
-        if (viewRef) viewRef.current = view;
-        view.dispatch({
-          selection: { anchor: Math.min(initialCursor, view.state.doc.length) },
-          scrollIntoView: true,
-        });
-        view.focus();
-      }}
-    />
+    <div className="flex h-full flex-col">
+      <EditorToolbar view={view} activeFormats={activeFormats} />
+      <CodeMirror
+        className={cn(
+          "code-editor min-h-0 grow",
+          isContainedWidth && "code-editor-contained",
+        )}
+        {...editorText}
+        onUpdate={({ state }) => {
+          const formats = getActiveFormats(state);
+          setActiveFormats((current) =>
+            hasSameItems(current, formats) ? current : formats,
+          );
+        }}
+        theme={EDITOR_THEMES[resolvedTheme]}
+        basicSetup={BASIC_SETUP}
+        placeholder={t("editorPlaceholder")}
+        extensions={[
+          markdownLanguageSupport,
+          markdownPreview,
+          hyperlinks,
+          noteLinks,
+          linkedNotes,
+          noteImages,
+          storedImages,
+          searchPanel,
+          editorKeyBindings,
+          formattingKeyBindings,
+          markdownCompletions(t),
+          // On the text field itself: a prop would name the element around it.
+          EditorView.contentAttributes.of({ "aria-label": t("editorLabel") }),
+        ]}
+        onCreateEditor={(view) => {
+          setView(view);
+          if (viewRef) viewRef.current = view;
+          view.dispatch({
+            selection: {
+              anchor: Math.min(initialCursor, view.state.doc.length),
+            },
+            scrollIntoView: true,
+          });
+          view.focus();
+        }}
+      />
+    </div>
   );
 }

@@ -5,6 +5,7 @@ import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { Provider as JotaiProvider } from "jotai";
 
+import { imagesApi } from "~/api/notes/images";
 import { RouteError } from "~/components/route/error";
 import { RouteNotFound } from "~/components/route/not-found";
 import { DEFAULT_STALE_TIME } from "~/constants/query";
@@ -73,6 +74,9 @@ if (import.meta.env.DEV) {
   // The app reports by itself when the database does not open.
   await seedNotes().catch(console.error);
 }
+
+// Not awaited: nothing on the screen depends on it, and it runs again the next time.
+void imagesApi.deleteUnused().catch(console.error);
 
 leaveSplashAfterFirstRoute(router);
 
