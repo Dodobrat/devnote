@@ -20,11 +20,13 @@ import {
 } from "../lib/formatting";
 import { hyperlinks } from "../lib/hyperlinks";
 import { editorKeyBindings } from "../lib/key-bindings";
+import { linkPreviews } from "../lib/link-previews";
 import { markdownCompletions } from "../lib/markdown-completions";
 import { markdownLanguageSupport } from "../lib/markdown-language";
 import { markdownPreview } from "../lib/markdown-preview";
 import { noteImages } from "../lib/note-images";
 import { noteLinks } from "../lib/note-links";
+import { startedTasks } from "../lib/tasks";
 import { EditorToolbar } from "./editor-toolbar";
 import { searchPanel } from "./search-panel";
 
@@ -104,6 +106,8 @@ export function CodeEditor({
           hyperlinks,
           noteLinks,
           linkedNotes,
+          linkPreviews,
+          startedTasks,
           noteImages,
           storedImages,
           searchPanel,

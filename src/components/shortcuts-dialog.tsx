@@ -98,6 +98,10 @@ const SHORTCUT_GROUPS = [
         label: "shortcutsTaskDone",
         keys: [getShortcutLabel(FORMATTING_KEYS.taskDone)],
       },
+      {
+        label: "shortcutsTaskStarted",
+        keys: [getShortcutLabel(FORMATTING_KEYS.taskStarted)],
+      },
     ],
   },
   {

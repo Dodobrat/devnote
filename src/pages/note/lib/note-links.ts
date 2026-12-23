@@ -5,13 +5,11 @@ import type {
   CompletionResult,
 } from "@codemirror/autocomplete";
 import {
-  type Command,
   Decoration,
   type DecorationSet,
   EditorView,
   type Extension,
   Facet,
-  keymap,
   MatchDecorator,
   ViewPlugin,
   type ViewUpdate,
@@ -36,7 +34,12 @@ import {
 } from "~/lib/notes/note-links";
 import type { Note } from "~/schemas/notes/notes";
 
-type NoteLinks = LinkContext & { openNote: (id: Note["id"]) => void };
+type NoteLinks = LinkContext & {
+  // Opens a path of the app.
+  openPath: (path: string) => void;
+  // `null` when the note is gone.
+  loadNote: (id: Note["id"]) => Promise<Note | null>;
+};
 
 // The notes there are, for the links in the text. `null` until they are read.
 export const noteLinksFacet = Facet.define<NoteLinks, NoteLinks | null>({
@@ -107,7 +110,7 @@ class NoteLinkWidget extends WidgetType {
       // The browser opens these in a new tab or window.
       if (event.metaKey || event.ctrlKey || event.shiftKey) return;
       event.preventDefault();
-      view.state.facet(noteLinksFacet)?.openNote(this.id);
+      view.state.facet(noteLinksFacet)?.openPath(`/note/${this.id}`);
     };
     return link;
   }
@@ -158,24 +161,7 @@ const linkDecorations = ViewPlugin.fromClass(
   },
 );
 
-const openLinkAtCursor: Command = ({ state }) => {
-  const { head } = state.selection.main;
-  const line = state.doc.lineAt(head);
-  const link = [...line.text.matchAll(NOTE_LINK)].find(
-    ({ 0: text, index }) =>
-      line.from + index <= head && head <= line.from + index + text.length,
-  );
-  const noteLinks = state.facet(noteLinksFacet);
-  const target = noteLinks?.notes.find(({ id }) => id === link?.[2]);
-  if (!noteLinks || !target) return false;
-  noteLinks.openNote(target.id);
-  return true;
-};
-
-export const noteLinks: Extension = [
-  linkDecorations,
-  keymap.of([{ key: "Alt-Enter", run: openLinkAtCursor }]),
-];
+export const noteLinks: Extension = linkDecorations;
 
 // The `@` starts a word, so not the one of an email address. Titles have spaces, so the path runs to the cursor.
 const TYPED_LINK = /(?<![^\s(])@((?!\s)[^@]*)$/;

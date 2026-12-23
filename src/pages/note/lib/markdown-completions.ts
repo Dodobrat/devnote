@@ -58,6 +58,11 @@ const createSnippets = (t: TFunction) => {
           apply: "- [x] #{task}",
           detail: t("completionTaskDone"),
         },
+        {
+          label: "- [-] Task list in progress",
+          apply: "- [-] #{task}",
+          detail: t("completionTaskStarted"),
+        },
       ],
     },
     {

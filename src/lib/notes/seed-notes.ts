@@ -4,6 +4,11 @@ import { PINNED_FOLDER_ID, ROOT_FOLDER_ID } from "~/constants/folders";
 import type { Appearance } from "~/schemas/notes/appearance";
 import type { Folder } from "~/schemas/notes/folders";
 
+import { seedEditorNote } from "./seed-editor-note";
+
+// In folders and with an icon, so a link to it shows all a link can.
+const LINKED_NOTE_TITLE = "Slow orders query";
+
 type SeedNote = { text: string } & Partial<Appearance>;
 type SeedFolder = Pick<Folder, "name"> &
   Partial<Appearance> & { folders?: SeedFolder[]; notes?: SeedNote[] };
@@ -31,7 +36,7 @@ const FOLDERS: SeedFolder[] = [
             text: "# Status codes\n\n| Code | Meaning |\n| --- | --- |\n| 201 | Created |\n| 409 | Conflict |\n| 422 | Not valid |\n",
           },
           {
-            text: "# Slow orders query\n\n```sql\nSELECT id, total\nFROM orders\nWHERE customer_id = $1\nORDER BY created_at DESC\nLIMIT 20;\n```\n\nNeeds an index on `(customer_id, created_at)`.\n",
+            text: `# ${LINKED_NOTE_TITLE}\n\n\`\`\`sql\nSELECT id, total\nFROM orders\nWHERE customer_id = $1\nORDER BY created_at DESC\nLIMIT 20;\n\`\`\`\n\nNeeds an index on \`(customer_id, created_at)\`.\n`,
             icon: "database",
             color: "orange",
           },
@@ -112,4 +117,8 @@ export async function seedNotes() {
     folders: FOLDERS,
     notes: NOTES,
   });
+  const linkedNote = (await notesApi.list()).find(
+    ({ title }) => title === LINKED_NOTE_TITLE,
+  );
+  if (linkedNote) await seedEditorNote(linkedNote);
 }

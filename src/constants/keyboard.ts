@@ -26,6 +26,7 @@ export const FORMATTING_KEYS = {
   bulletList: "Mod-Shift-8",
   taskList: "Mod-Shift-9",
   taskDone: "Mod-Alt-Enter",
+  taskStarted: "Mod-Alt-Shift-Enter",
 } as const;
 
 // `KeyboardEvent.key` values the app reads; the DOM types `key` as a plain string.

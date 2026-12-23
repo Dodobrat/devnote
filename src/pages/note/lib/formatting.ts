@@ -13,6 +13,8 @@ import {
 
 import { FORMATTING_KEYS } from "~/constants/keyboard";
 
+import { getTaskState, TASK_MARKS } from "./tasks";
+
 type SyntaxNode = ReturnType<ReturnType<typeof syntaxTree>["resolve"]>;
 type TextRange = { from: number; to: number };
 
@@ -32,7 +34,7 @@ export type Format = InlineFormat | LineFormat | "quote" | "codeBlock" | "link";
 
 // What a line starts with: its indentation and quote marks, then the mark of a heading or a list.
 const LINE_START =
-  /^((?:[ \t]*>)*[ \t]*)(?:(?<heading>#{1,6})(?:[ \t]+|$)|(?<task>[-*+][ \t]+\[[ xX]\](?:[ \t]+|$))|(?<bullet>[-*+][ \t]+)|(?<number>\d+[.)][ \t]+))?/;
+  /^((?:[ \t]*>)*[ \t]*)(?:(?<heading>#{1,6})(?:[ \t]+|$)|(?<task>[-*+][ \t]+\[[ xX-]\](?:[ \t]+|$))|(?<bullet>[-*+][ \t]+)|(?<number>\d+[.)][ \t]+))?/;
 const QUOTE_START = /^[ \t]*>[ \t]?/;
 
 const parseLineStart = (text: string) => {
@@ -392,25 +394,27 @@ const insertBlock =
     return true;
   };
 
-const toggleTaskDone: Command = (view) => {
-  const { state } = view;
-  const tasks = listLines(state).flatMap(({ from, text }) => {
-    const { format, textFrom } = parseLineStart(text);
-    if (format !== "taskList") return [];
-    const at = from + text.slice(0, textFrom).lastIndexOf("]") - 1;
-    return [{ at, isDone: /\S/.test(state.sliceDoc(at, at + 1)) }];
-  });
-  const isDone = tasks.every((task) => task.isDone);
-  view.dispatch({
-    changes: tasks.map(({ at }) => ({
-      from: at,
-      to: at + 1,
-      insert: isDone ? " " : "x",
-    })),
-    userEvent: "input",
-  });
-  return true;
-};
+const toggleTasks =
+  (target: "started" | "done"): Command =>
+  (view) => {
+    const { state } = view;
+    const tasks = listLines(state).flatMap(({ from, text }) => {
+      const { format, textFrom } = parseLineStart(text);
+      if (format !== "taskList") return [];
+      const at = from + text.slice(0, textFrom).lastIndexOf("]") - 1;
+      return [{ at, task: getTaskState(state.sliceDoc(at, at + 1)) }];
+    });
+    const isOn = tasks.every(({ task }) => task === target);
+    view.dispatch({
+      changes: tasks.map(({ at }) => ({
+        from: at,
+        to: at + 1,
+        insert: TASK_MARKS[isOn ? "open" : target],
+      })),
+      userEvent: "input",
+    });
+    return true;
+  };
 
 type FormattingCommand = { key?: string; run: Command };
 
@@ -441,7 +445,11 @@ export const FORMATTING = {
     run: setLineFormat("bulletList"),
   },
   taskList: { key: FORMATTING_KEYS.taskList, run: setLineFormat("taskList") },
-  taskDone: { key: FORMATTING_KEYS.taskDone, run: toggleTaskDone },
+  taskDone: { key: FORMATTING_KEYS.taskDone, run: toggleTasks("done") },
+  taskStarted: {
+    key: FORMATTING_KEYS.taskStarted,
+    run: toggleTasks("started"),
+  },
   link: { key: FORMATTING_KEYS.link, run: editLink },
   quote: { run: toggleQuote },
   horizontalRule: { run: insertBlock("---\n#{}") },

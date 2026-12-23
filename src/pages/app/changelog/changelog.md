@@ -5,13 +5,15 @@
 - The editor shows markdown as rich text: headings, bold, lists, quotes, links and more. Its marks show only around the cursor, and the note stays plain markdown
 - A toolbar with every format, and shortcuts for them: `Cmd/Ctrl + B` for bold, `I` for italic, `K` for a link, `Shift + X` for strikethrough, `Shift + E` for inline code, `Alt + 1` to `6` for headings and `Shift + 7` to `9` for lists
 - The toolbar floats over the text and is as wide as it, its headings look as they do in the note, and its code block button lists the languages
-- Tasks have a checkbox to click, or press `Cmd/Ctrl + Alt + Enter` on their line
+- Tasks have a checkbox to click, or press `Cmd/Ctrl + Alt + Enter` on their line. Hovering the checkbox shows the task as done
+- Tasks in progress, written as `- [-]`: `Shift` and a click on the checkbox, or `Cmd/Ctrl + Alt + Shift + Enter`
 - Images in notes: paste, drop or pick them. Click one to select it, double-click it or press `Alt + Enter` to edit its description
 - An export has the images of the notes, and an import of that `.zip` brings them back
 - Links between notes: type `@` and pick a note, or type its path, as in `@../Work/API/`. `../` goes one folder up
 - Links to notes show the icons and colors of the note and its folders
 - A link to a note follows it when it is moved or renamed, and is struck through when it is deleted
-- Click a link to a note to open it, or press `Alt + Enter` with the cursor next to it
+- Click a link to open it, or press `Alt + Enter` with the cursor next to it. A web page opens in a new tab
+- Hover a link to a note to see the note, and a link with a text to see its address
 - Deleting notes lists the notes that link to them
 - Folders in the sidebar: create, nest, rename and delete them, and drag notes and folders where you want them
 - Icons and colors for notes and folders, from `Icon and color` in their menu. Those of the open note are also next to its title

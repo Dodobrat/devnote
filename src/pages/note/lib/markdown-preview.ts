@@ -5,6 +5,7 @@ import {
   Decoration,
   type DecorationSet,
   EditorSelection,
+  type EditorState,
   EditorView,
   type Extension,
   keymap,
@@ -18,8 +19,9 @@ import {
 
 import { isNoteLink } from "~/lib/notes/note-links";
 
-import { OPEN_LINK_ICON } from "./hyperlinks";
+import { createLinkDecoration, getLinkParts } from "./hyperlinks";
 import { ImageWidget } from "./note-images";
+import { getTaskState, TASK_MARKS, type TaskState } from "./tasks";
 
 type SyntaxNode = ReturnType<ReturnType<typeof syntaxTree>["resolve"]>;
 
@@ -44,7 +46,7 @@ const MARKS = {
   bullet: createMark("cm-bullet"),
   quote: createMark("cm-quote-mark"),
   inlineCode: createMark("cm-inline-code"),
-  linkText: createMark("cm-link-text"),
+  openTask: createMark("cm-open-task"),
   doneTask: createMark("cm-done-task"),
 } as const;
 
@@ -53,70 +55,49 @@ const HEADING_LINES = [1, 2, 3, 4, 5, 6].map((level) =>
   createLineDecoration(`cm-heading-${level}`),
 );
 
-const TASK_MARK = /\[(?:[xX]|( ))\]/;
-
 class TaskWidget extends WidgetType {
-  readonly isDone: boolean;
+  readonly task: TaskState;
   readonly label: string;
 
-  constructor({ isDone, label }: Pick<TaskWidget, "isDone" | "label">) {
+  constructor({ task, label }: Pick<TaskWidget, "task" | "label">) {
     super();
-    this.isDone = isDone;
+    this.task = task;
     this.label = label;
   }
 
   eq(other: TaskWidget) {
-    return this.isDone === other.isDone && this.label === other.label;
+    return this.task === other.task && this.label === other.label;
   }
 
   toDOM(view: EditorView) {
+    // The space after the checkbox is in the widget: the cursor of a task without a text is at the end of it.
+    const wrapper = document.createElement("span");
+    wrapper.className = "cm-task";
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
-    checkbox.className = "cm-task";
-    checkbox.checked = this.isDone;
+    checkbox.checked = this.task === "done";
+    checkbox.indeterminate = this.task === "started";
     checkbox.ariaLabel = this.label;
+    wrapper.append(checkbox);
     // Keeps the focus and the cursor in the text.
     checkbox.onmousedown = (event) => event.preventDefault();
-    checkbox.onclick = () => {
-      const from = view.posAtDOM(checkbox);
+    checkbox.onclick = ({ shiftKey }) => {
+      const from = view.posAtDOM(wrapper);
       const { to } = view.state.doc.lineAt(from);
-      const mark = TASK_MARK.exec(view.state.sliceDoc(from, to));
+      const mark = /\[[ xX-]\]/.exec(view.state.sliceDoc(from, to));
       if (!mark) return;
       const at = from + mark.index + 1;
+      const clicked = shiftKey ? "started" : "done";
       view.dispatch({
-        changes: { from: at, to: at + 1, insert: mark[1] ? "x" : " " },
+        changes: {
+          from: at,
+          to: at + 1,
+          insert: TASK_MARKS[this.task === clicked ? "open" : clicked],
+        },
         userEvent: "input",
       });
     };
-    return checkbox;
-  }
-}
-
-// Addresses that are safe to open: a text can come from an imported file.
-const OPENABLE_ADDRESS = /^(?:https?:\/\/|mailto:|\/(?:note|app)\/)/i;
-
-class OpenLinkWidget extends WidgetType {
-  readonly url: string;
-
-  constructor(url: string) {
-    super();
-    this.url = url;
-  }
-
-  eq(other: OpenLinkWidget) {
-    return this.url === other.url;
-  }
-
-  toDOM() {
-    const link = document.createElement("a");
-    link.className = "cm-open-link";
-    link.href = this.url;
-    link.target = "_blank";
-    link.rel = "noreferrer";
-    link.title = this.url;
-    link.ariaLabel = this.url;
-    link.textContent = OPEN_LINK_ICON;
-    return link;
+    return wrapper;
   }
 }
 
@@ -173,15 +154,15 @@ const createPreview = (
   };
 
   const addLink = (node: SyntaxNode) => {
-    const [open, close] = node.getChildren("LinkMark");
-    const url = node.getChild("URL");
-    if (!open || !close || !url || open.to === close.from) return;
-    if (!isOnOneLine(close.from, node.to)) return;
-    const address = doc.sliceString(url.from, url.to);
+    const parts = getLinkParts(node);
+    if (!parts) return;
+    const { open, close, url } = parts;
+    if (open.to === close.from || !isOnOneLine(close.from, node.to)) return;
     // Links to notes are drawn by `noteLinks`.
     if (isNoteLink(doc.sliceString(node.from, node.to))) return;
 
-    addMark(MARKS.linkText, open.to, close.from);
+    const address = doc.sliceString(url.from, url.to);
+    addMark(createLinkDecoration(address), open.to, close.from);
     // The address is long, so it does not show for a cursor that passes by: only when the cursor or the selection is in it.
     const isAddressShown = selection.some(
       ({ from, to }) => close.from < from && to < node.to,
@@ -189,10 +170,7 @@ const createPreview = (
     if (isAddressShown) return;
     const hiddenRanges = [
       HIDDEN.range(open.from, open.to),
-      (OPENABLE_ADDRESS.test(address)
-        ? Decoration.replace({ widget: new OpenLinkWidget(address) })
-        : HIDDEN
-      ).range(close.from, node.to),
+      HIDDEN.range(close.from, node.to),
     ];
     decorations.push(...hiddenRanges);
     linkMarks.push(...hiddenRanges);
@@ -230,15 +208,21 @@ const createPreview = (
     const isBullet =
       task.parent?.parent?.type.is("BulletList") &&
       isOnOneLine(listMark.from, marker.to);
-    const isDone = /[xX]/.test(doc.sliceString(marker.from, marker.to));
+    const taskState = getTaskState(
+      doc.sliceString(marker.from + 1, marker.to - 1),
+    );
     const text = doc.sliceString(marker.to, doc.lineAt(marker.to).to).trim();
     const checkbox = Decoration.replace({
-      widget: new TaskWidget({ isDone, label: text }),
+      widget: new TaskWidget({ task: taskState, label: text }),
       // With the space after it, so deleting it leaves plain text.
     }).range(isBullet ? listMark.from : marker.from, marker.to + 1);
     decorations.push(checkbox);
     atomicRanges.push(checkbox);
-    if (isDone) addMark(MARKS.doneTask, marker.to + 1, task.to);
+    addMark(
+      taskState === "done" ? MARKS.doneTask : MARKS.openTask,
+      marker.to + 1,
+      task.to,
+    );
   };
 
   for (const visibleRange of visibleRanges) {
@@ -293,6 +277,10 @@ const createPreview = (
   };
 };
 
+// A text that is only shown has no cursor.
+const listShownSelection = (state: EditorState) =>
+  state.facet(EditorView.editable) ? state.selection.ranges : [];
+
 const previewPlugin = ViewPlugin.fromClass(
   class {
     preview: Preview;
@@ -303,7 +291,7 @@ const previewPlugin = ViewPlugin.fromClass(
     listeners = new AbortController();
 
     constructor(view: EditorView) {
-      this.selection = view.state.selection.ranges;
+      this.selection = listShownSelection(view.state);
       this.preview = createPreview(view, this.selection);
 
       const releaseMouse = () => {
@@ -321,7 +309,7 @@ const previewPlugin = ViewPlugin.fromClass(
       const { view, state, startState, changes } = update;
       const selection = this.isMouseDown
         ? this.selection.map((range) => range.map(changes))
-        : state.selection.ranges;
+        : listShownSelection(state);
       const isSelectionChanged =
         selection.length !== this.selection.length ||
         selection.some((range, index) => !range.eq(this.selection[index]));

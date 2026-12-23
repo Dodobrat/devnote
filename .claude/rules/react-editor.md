@@ -27,7 +27,8 @@ paths:
 ## Markdown drawn as rich text
 
 - The text in the editor is the markdown that is stored. `lib/markdown-preview.ts` only decorates it, so no note is ever rewritten
-  by opening it. A format that markdown (GFM) does not have, such as underline, is not offered.
+  by opening it. A format that markdown (GFM) does not have, such as underline, is not offered. The one exception is a task in
+  progress, `- [-]`: `lib/tasks.ts` teaches it to the parser and to the Enter key, and other apps show its mark as text.
 - Text must not move when the cursor goes through it. A mark is always drawn as something of the same width (bullets, quotes),
   hangs in the margin (headings), or shows only while the cursor is in its own word (bold and the like). The address of a link and
   the markdown of an image show only when the selection is inside them. Nothing changes the height of a line.
@@ -37,6 +38,13 @@ paths:
   completions offer the same ones (`CODE_BLOCKS`).
 - The toolbar is a panel over the top of the text. The padding of `.cm-scroller` makes room for it, and is also how far from the
   top a line that is scrolled to stops.
+
+## Links and their previews
+
+- `findLink` (`lib/hyperlinks.ts`) says what link is at a position and whether it can be opened. The click, `Alt-Enter` and the
+  preview all ask it, so an address that is not safe is never opened by one of them.
+- The preview of a note (`lib/link-previews.ts`) is an editor that cannot be edited, with the same extensions, and `inert`: a
+  task checked in it would not be saved. A web page has none, only its address: that would need a server.
 
 ## Images
 
