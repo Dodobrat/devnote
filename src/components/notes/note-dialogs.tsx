@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { ConfirmDialog } from "~/components/dialogs/confirm-dialog";
+import { TRASH_DAYS } from "~/constants/trash";
 import { useDeleteNotes } from "~/hooks/notes/use-delete-notes";
 import type { Note } from "~/schemas/notes/notes";
 
@@ -46,7 +47,7 @@ export function NoteDialogs({
       <ConfirmDialog
         open={openDialog === "delete"}
         title={t("noteDeleteTitle")}
-        description={t("noteDeleteDescription")}
+        description={t("noteDeleteDescription", { days: TRASH_DAYS })}
         confirmLabel={t("delete")}
         cancelLabel={t("cancel")}
         pending={deleteMutation.isPending}

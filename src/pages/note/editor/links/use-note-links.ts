@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import type { Extension } from "@uiw/react-codemirror";
 
+import { BUILT_IN_FOLDERS } from "~/components/notes/built-in-folders";
 import type { LinkTarget } from "~/lib/notes/note-link-paths";
 import { foldersQueryOptions } from "~/queries/notes/folders";
 import { noteQueryOptions, notesQueryOptions } from "~/queries/notes/notes";
@@ -37,7 +38,12 @@ export function useNoteLinks(folderId: string): Extension {
     folders,
     notes,
     folderId,
-    pinnedName: t("notesPinned"),
+    builtInFolders: BUILT_IN_FOLDERS.map(({ id, label }) => ({
+      id,
+      name: t(label),
+      icon: null,
+      color: null,
+    })),
     openPath: (path) => void navigate({ href: path }),
     loadNote: (id) => queryClient.query(noteQueryOptions(id)),
   });

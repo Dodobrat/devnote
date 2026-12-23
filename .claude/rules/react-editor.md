@@ -16,7 +16,9 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 - `formatting/`: the commands that change the text. `formatting.ts` is the table of them, the other files have one kind each.
 - `markdown/`: the language, its completions, and how it is drawn.
 - `links/` and `images/`: all there is about each, with the hook that gives them the stored notes and images.
+- `boards/`: the drawings, made with Excalidraw.
 - `footnotes/`: their syntax, the commands and the preview.
+- `code-runner/`: runs the JavaScript blocks and shows their results.
 
 - The two note pages (a note, a new one) are each a `NoteEditor` with their own way to save. What differs
   between them is in the page, never a check of the route inside a shared component.
@@ -52,6 +54,7 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
   (bullets, quotes), or shows only while the cursor is in its own word (bold and the like) or line (headings, the marks of a code
   block). The address of a link and the markdown of an image show only when the selection is inside them. No mark is higher than
   the text of its line.
+- A code block is drawn, and can be run, only once it has its closing mark. Until then it is text, as it goes on to the end of the note.
 - A table (`markdown/table-decorations.ts`) stays lines of text. Each line is a grid with the same columns, worked out from the text of the
   whole table, never measured: CodeMirror has only the rows in view in the page. Its cells are `outerDecorations`, so no other
   decoration splits one. What is added directly in such a line would be a cell of the grid.
@@ -89,12 +92,38 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
   image itself in the text: every autosave writes all of it, and the list reads the text of every note.
 - How an image is in its line (`IMAGE_LAYOUTS`) is the fragment of its address, `/image/<id>#full`: the text stays valid markdown, and
   other apps ignore it. Read and write addresses with `parseImageAddress` and `createImageAddress`.
+- An image on the left or right is a CSS float, so the lines after it go around it. What is as wide as the text (code, tables, quotes, rules)
+  starts below it, and the line before makes the room for that: CodeMirror goes wrong with a gap between two lines, so never `clear` a line.
 - An `<img>` tag is drawn the same, with the same buttons: `images/find-image.ts` finds both kinds, and no other code reads the
   parts of one. Of its attributes only `src`, `alt`, `width` and `height` count. No other tag is drawn.
   While its text is edited, the image is hidden.
 - Deleting an image from a text, or a note, does not delete it from the store: it can come back with an undo.
   `imagesApi.deleteUnused` does that when the app starts, days after it first found the image unused (`unusedSince`).
 - An export has the images as files beside the notes, and an import reads them back under new ids.
+
+## Drawings
+
+- A drawing is an image of the `images` store: an SVG with the scene of Excalidraw in it (`lib/notes/boards.ts`). Nothing else marks it, so
+  what works for images works for drawings, and an SVG that Excalidraw exported with its scene is one too.
+- An edited drawing is stored as a new image, and the text gets its id. Never write over the old one: an undo needs it, and a
+  cloned note shows it. `imagesApi.deleteUnused` removes it later.
+- Every way to close a drawing saves it. Only a save that failed can be discarded.
+- It is stored in the colors of the light theme, without a background. `code-editor.css` turns them dark with the filter Excalidraw uses,
+  which would turn a photo into its negative: that is why the image tool is off.
+- Excalidraw is loaded when a drawing is opened, and only by `loadBoard` and `board-canvas.tsx`. Its fonts come from the app
+  (`excalidraw-fonts.ts`), never from its CDN. Mermaid, which it can convert, is replaced by a stub (`lib/notes/no-mermaid.ts`).
+- While a drawing is open, no key reaches the shortcuts of the app (`board-dialog.tsx`).
+
+## Running code
+
+- The code of a note can come from anywhere, so it never runs in the app's own origin, where it could read and delete the notes: `run-code.ts`
+  starts a worker in a frame with `sandbox="allow-scripts"`. Never add `allow-same-origin`. The worker is there for an endless loop not to
+  block the app, and is ended after `RUN_LIMIT_MS`.
+- `code-worker.js` is loaded as text, so it is plain JavaScript without imports, and nothing compiles it.
+- Which line a value belongs to is written in the code before it runs (`markLines`), from its syntax tree. Code with a syntax error runs as it is
+  written, for the browser to say what is wrong.
+- What a line of code gives stays after it, on the same line, and is cut off where that ends. Only then a button shows all of it in a popover.
+- Every run starts from nothing: blocks share no variables. The results are only in the state of the editor, and are gone when their block changes.
 
 ## CodeMirror
 

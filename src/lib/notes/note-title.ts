@@ -27,3 +27,10 @@ export function getNoteTitle({ text, now }: { text: string; now: Date }) {
   const title = noteTitleSchema.safeParse(firstText && shorten(firstText));
   return title.success ? title.data : `New note - ${now.toUTCString()}`;
 }
+
+const COPY_SUFFIX = " (copy)";
+
+export function getCopyTitle(title: string) {
+  const start = title.slice(0, NOTE_TITLE_MAX_LENGTH - COPY_SUFFIX.length);
+  return start + COPY_SUFFIX;
+}

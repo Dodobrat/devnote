@@ -49,6 +49,11 @@
     background: color-mix(in oklab, var(--foreground) 8%, transparent);
   }
 
+  /* All the lines of a placeholder are in the first line of the text, which would be highlighted as one block. */
+  & .cm-editor .cm-activeLine:has(.cm-placeholder) {
+    background: none;
+  }
+
   & .cm-editor .cm-cursor {
     margin-left: -1px;
     border-left: 2px solid var(--foreground);
@@ -288,6 +293,100 @@
     background: color-mix(in oklab, var(--foreground) 4%, transparent);
   }
 
+  /* What a line of code gave when it ran (code-runner/code-results.ts), after the line. Itself it is only the least room for it: with less left, it goes to the next line. */
+  & .cm-editor .cm-code-output {
+    display: inline-block;
+    width: 8ch;
+    height: 1lh;
+    vertical-align: top;
+  }
+
+  /* Absolute without a place of its own, it starts where the code ends and is at most as wide as what is left of the line. */
+  & .cm-editor .cm-code-output > span {
+    position: absolute;
+    display: grid;
+    grid-template-columns: minmax(0, auto) auto;
+    justify-content: start;
+    margin-inline-end: 0.75rem;
+    padding-inline-start: 2ch;
+    color: var(--muted-foreground);
+
+    & > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      & > :not(:first-child) {
+        margin-inline-start: 1ch;
+      }
+    }
+
+    & > span > :first-child:not([data-kind="status"])::before,
+    & > [popover] > :not([data-kind="status"])::before {
+      content: "→ ";
+      content: "→ " / "";
+    }
+
+    & [data-kind="error"] {
+      color: var(--destructive);
+    }
+
+    /* Most code is done before this would be read. */
+    & [data-kind="status"] {
+      animation: cm-code-status 0s 300ms backwards;
+    }
+
+    /* Hidden, it keeps its place: the line would change its size with it, and be measured again. */
+    & > button {
+      visibility: hidden;
+      margin-inline-start: 0.5ch;
+      padding-inline: 0.75ch;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+
+      &:is(:hover, :focus-visible, :has(+ :popover-open)) {
+        background: var(--muted);
+      }
+    }
+
+    & > [data-cut-off] + button {
+      visibility: visible;
+    }
+
+    /* An error can be in the part that is cut off. */
+    &:has([data-kind="error"]) > button {
+      color: var(--destructive);
+    }
+
+    & > [popover] {
+      overflow-y: auto;
+      max-width: min(40rem, 100vw - 2rem);
+      max-height: min(20rem, 45svh);
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--popover);
+      color: var(--popover-foreground);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+
+      /* Without this it is in the middle of the screen. */
+      @supports (position-area: block-end) {
+        inset: auto;
+        margin: 0.25rem 0;
+        position-area: block-end span-inline-start;
+        position-try-fallbacks:
+          flip-block,
+          flip-inline,
+          flip-block flip-inline;
+      }
+
+      & > * {
+        display: block;
+      }
+    }
+  }
+
   & .cm-editor .cm-task {
     padding-inline-end: 0.75ch;
 
@@ -343,6 +442,52 @@
     &[data-layout="full"] img {
       width: 100%;
     }
+
+    /* The lines after it go around it too. Over them, or they would get the clicks on it. */
+    &:is([data-layout="left"], [data-layout="right"]) {
+      position: relative;
+      z-index: 1;
+      max-width: 50%;
+      margin-block: 0.25rem;
+    }
+
+    &[data-layout="left"] {
+      float: left;
+      margin-inline-end: 1rem;
+    }
+
+    &[data-layout="right"] {
+      float: right;
+      margin-inline-start: 1rem;
+    }
+  }
+
+  /* What is as wide as the text starts below an image at a side. The line before it makes the room: CodeMirror does not know of
+     any between two lines, which `clear` on the second one would leave. */
+  &
+    .cm-editor
+    .cm-line:is(
+      :has(+ :is(.cm-code-start, .cm-rule, .cm-edited-rule)),
+      :not(.cm-table-row):has(+ .cm-table-row),
+      :not(.cm-quote):has(+ .cm-quote)
+    )::after {
+    /* A space too wide to fit beside the image, so it goes below it. With `clear` all of this would, and the room would be a part of
+       the line above it: here it is the height of this, which hides the highlight of the active line. */
+    content: "\a0";
+    display: block;
+    overflow: clip;
+    contain: inline-size;
+    line-height: 0;
+    letter-spacing: 100vw;
+  }
+
+  & .cm-editor .cm-activeLine::after {
+    background: var(--background);
+  }
+
+  /* A drawing is stored in the colors of the light theme. This is how Excalidraw itself makes the dark ones. */
+  .dark & .cm-editor .cm-image[data-board] img {
+    filter: invert(93%) hue-rotate(180deg);
   }
 
   & .cm-editor .cm-image-selected img {
@@ -608,5 +753,11 @@
   /* The same place as without numbers, unless they do not fit there. */
   &.cm-numbered {
     margin-inline-start: max(1.5rem, (100% - 80ch) / 2);
+  }
+}
+
+@keyframes cm-code-status {
+  from {
+    visibility: hidden;
   }
 }

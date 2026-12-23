@@ -47,6 +47,7 @@ export const en = {
   navNewNote: "Create new note",
   navChangelog: "Changelog",
   navSettings: "Settings",
+  navTrash: "Trash",
 
   // Changelog
   changelogGithub: "GitHub Repository",
@@ -99,7 +100,9 @@ export const en = {
   shortcutsUndo: "Undo",
   shortcutsRedo: "Redo",
   shortcutsCompletions: "Show suggestions",
-  shortcutsOpenAtCursor: "Open a link or footnote, or edit an image",
+  shortcutsOpenAtCursor: "Open a link, footnote or drawing, or edit an image",
+  shortcutsBoardDone: "Finish a drawing and put it in the note",
+  shortcutsRunCode: "Run the JavaScript block",
   shortcutsIndent: "Indent more or less",
   shortcutsSelectLine: "Select line",
   shortcutsSelectNext: "Select next match",
@@ -185,18 +188,50 @@ export const en = {
   notesDeleteTitle_one: "Delete {{count}} note?",
   notesDeleteTitle_other: "Delete {{count}} notes?",
   notesDeleteDescription:
-    "This action cannot be undone. This will permanently delete your notes.",
+    "They go to the trash, where you can restore them for {{days}} days.",
   notesLinkedFrom_one:
     "Used in {{count}} note, where the link will be struck through:",
   notesLinkedFrom_other:
     "Used in {{count}} notes, where the links will be struck through:",
   notesDeleted_one: "{{count}} note deleted",
   notesDeleted_other: "{{count}} notes deleted",
+  notesDeleteUndo: "Undo",
   notesExportTitle: "Export notes",
   notesSelectAll: "Select all",
   notesDeselectAll: "Deselect all",
   notesExportCancel: "Disable export mode",
   notesExporting: "Exporting...",
+
+  // Trash
+  notesRestored_one: "{{count}} note restored",
+  notesRestored_other: "{{count}} notes restored",
+  notesRestoreFailed: "Failed to restore",
+  trashEmpty: "The trash is empty",
+  trashDescription: "Deleted notes stay here for {{days}} days.",
+  trashDates: "Deleted {{deletedAt}}, kept until {{keptUntil}}",
+  trashRestore: "Restore",
+  trashDelete: "Delete forever",
+  trashDeleteAll: "Empty trash",
+  trashDeleteTitle_one: "Delete {{count}} note forever?",
+  trashDeleteTitle_other: "Delete {{count}} notes forever?",
+  trashDeleteDescription: "This action cannot be undone.",
+
+  // Copy of the notes in a folder on disk
+  mirrorTitle: "Copy to a folder",
+  mirrorExperimental: "Experimental",
+  mirrorDescription:
+    "Keep a copy of every note in a folder on this computer, as .md files with their images. Try it with an empty folder first.",
+  mirrorUnsupported:
+    "This browser cannot write to a folder. Chrome and Edge on a computer can. Brave can too, once File System Access API is on in brave://flags.",
+  mirrorOn:
+    "Your notes are copied to {{name}}. Changes you make to the files there do not come to the app, and can be overwritten.",
+  mirrorLastCopy: "Last copied at {{time}}",
+  mirrorConnect: "Choose folder",
+  mirrorDisconnect: "Disconnect",
+  mirrorAllow: "Allow access",
+  mirrorPaused: "Your notes are not copied",
+  mirrorNeedsAccess: "The browser needs your permission for the folder again.",
+  mirrorFailed: "Failed to copy the notes to the folder",
 
   // Import dialog
   notesImportTitle: "Import notes",
@@ -231,7 +266,25 @@ export const en = {
   noteDownloadFailed: "Failed to download the note",
   noteDeleteTitle: "Delete this note?",
   noteDeleteDescription:
-    "This action cannot be undone. This will permanently delete your note.",
+    "It goes to the trash, where you can restore it for {{days}} days.",
+
+  noteClone: "Clone",
+  noteCloneFailed: "Failed to clone the note",
+
+  // Templates
+  templatesTitle: "Templates",
+  templatesStartFrom: "Start from a template",
+  templatesOwn: "Your templates",
+  templatesCreate: "New template",
+  templateUse: "New note from {{name}}",
+  templateNewNote: "New note from this template",
+  templateSave: "Save as template",
+  templateSaved: "Saved in Templates",
+  templateSaveFailed: "Failed to save the template",
+  templateMeeting: "Meeting",
+  templateBug: "Bug report",
+  templateDecision: "Decision record",
+  templateTodo: "To-do list",
 
   // Note title dialog
   noteTitleTitle: "Update note title",
@@ -245,6 +298,13 @@ export const en = {
   // Editor
   editorLabel: "Note text",
   editorPlaceholder: "Start typing...",
+  editorPlaceholderNewNote: `Start typing, or pick a template with the button next to Save.
+
+@ links to another note
+Paste or drop an image to add it
+{{runnableCode}} adds JavaScript you can run
+{{actions}} finds every action
+{{save}} saves the note`,
   editorSave: "Save note",
   editorSaveFailed: "Failed to save the note",
   editorUnsavedTitle: "Discard unsaved changes?",
@@ -257,6 +317,7 @@ export const en = {
   formatTextStyle: "Text style: {{style}}",
   formatText: "Text",
   formatHeading: "Heading {{level}}",
+  formatHeadingShort: "H{{level}}",
   formatBold: "Bold",
   formatItalic: "Italic",
   formatStrikethrough: "Strikethrough",
@@ -270,11 +331,13 @@ export const en = {
   formatNumberedList: "Numbered list",
   formatQuote: "Quote",
   formatCodeBlock: "Code block",
+  formatRunnableCode: "JavaScript block to run",
   formatCodeBlockPlain: "Plain",
   formatCodeBlockRemove: "Remove code block",
   formatTable: "Table",
   formatRule: "Horizontal rule",
   formatImage: "Image",
+  formatBoard: "Drawing",
   editorImageFailed: "Failed to add the image",
   editorLineNumbers: "Line numbers",
 
@@ -283,14 +346,30 @@ export const en = {
   codeCopy: "Copy code",
   codeCopied: "Code copied to clipboard",
   codeCopyFailed: "Failed to copy the code",
+  codeRun: "Run code",
+  codeRunning: "Running…",
+  codeRunEmpty: "Done, nothing to show",
+  codeOutput: "Output",
+  codeOutputShow: "Show the full output",
+  codeRunTimeout: "Stopped after {{seconds}} seconds",
   linkEdit: "Edit link",
   imageLayout: "Image layout",
   imageLayoutTop: "Text at the top",
   imageLayoutMiddle: "Text in the middle",
   imageLayoutBottom: "Text at the bottom",
+  imageLayoutLeft: "On the left, lines of text beside it",
+  imageLayoutRight: "On the right, lines of text beside it",
   imageLayoutCenter: "Centered, no text beside it",
   imageLayoutFull: "Full width, no text beside it",
   imageEditDescription: "Edit description",
+
+  // Drawings
+  boardTitle: "Drawing",
+  boardDescription: "Drawing",
+  boardEdit: "Edit drawing",
+  boardDone: "Done",
+  boardLoading: "Loading the drawing",
+  boardSaveFailed: "Failed to save the drawing",
 
   // Editor search
   editorSearch: "Search text",

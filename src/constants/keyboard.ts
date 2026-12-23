@@ -35,9 +35,14 @@ export const FORMATTING_KEYS = {
   footnote: "Mod-Alt-f",
   // CodeMirror's own, which every code editor has.
   comment: "Mod-/",
+  // With Shift alone, the block is run.
+  runnableCode: "Mod-Shift-Enter",
   taskDone: "Mod-Alt-Enter",
   taskStarted: "Mod-Alt-Shift-Enter",
 } as const;
+
+// As in a notebook. Only in a block of code that can be run: everywhere else it is a new line.
+export const RUN_CODE_KEY = "Shift-Enter";
 
 // `KeyboardEvent.key` values the app reads; the DOM types `key` as a plain string.
 export const KEYS = {

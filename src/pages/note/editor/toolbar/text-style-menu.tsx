@@ -63,7 +63,7 @@ export function TextStyleMenu({
               <Button
                 variant="ghost"
                 size="sm"
-                className="relative w-28 justify-between"
+                className="relative w-14 justify-between gap-0.5 px-1.5"
                 aria-label={t("formatTextStyle", {
                   style: getLabel(activeLevel),
                 })}
@@ -72,8 +72,10 @@ export function TextStyleMenu({
           />
         }
       >
-        {getLabel(activeLevel)}
-        <ChevronDownIcon />
+        {activeLevel
+          ? t("formatHeadingShort", { level: activeLevel })
+          : t("formatText")}
+        <ChevronDownIcon className="size-3" />
         {hint && <ShortcutHint>{hint} – 6</ShortcutHint>}
       </Toolbar.Button>
       <DropdownMenuContent className="w-88" finalFocus={() => view?.contentDOM}>

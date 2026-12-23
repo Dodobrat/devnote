@@ -40,8 +40,12 @@ export const imagesApi = {
 
   // Counts from when an image was first found unused, not from when it was added: an old one can have been cut a moment ago.
   deleteUnused: () =>
-    writeInTransaction(["images", "notes"], async (transaction) => {
-      const notes = await transaction.objectStore("notes").getAll();
+    writeInTransaction(["images", "notes", "trash"], async (transaction) => {
+      const notes = [
+        ...(await transaction.objectStore("notes").getAll()),
+        // A restored note needs its images.
+        ...(await transaction.objectStore("trash").getAll()),
+      ];
       const usedIds = new Set(notes.flatMap(({ note }) => listImageIds(note)));
       const now = new Date();
       const lastDate = subDays(now, UNUSED_IMAGE_DAYS);

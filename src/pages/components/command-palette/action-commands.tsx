@@ -10,6 +10,7 @@ import {
   FoldVerticalIcon,
   KeyboardIcon,
   LaptopMinimalIcon,
+  LayoutTemplateIcon,
   MoonIcon,
   PanelLeftIcon,
   PanelRightIcon,
@@ -23,11 +24,12 @@ import {
   UploadIcon,
 } from "lucide-react";
 
+import { BUILT_IN_FOLDERS } from "~/components/notes/built-in-folders";
 import type { NoteDialog } from "~/components/notes/note-dialogs";
 import { useSidebar } from "~/components/ui/sidebar";
-import { PINNED_FOLDER_ID } from "~/constants/folders";
 import { SAVE_NOTE_BUTTON_ID } from "~/constants/note-editor";
 import { useNoteActions } from "~/hooks/notes/use-note-actions";
+import { useTemplates } from "~/hooks/notes/use-templates";
 import { useTheme } from "~/hooks/use-theme";
 import { SHORTCUT_LABELS } from "~/lib/keyboard";
 import { foldersQueryOptions } from "~/queries/notes/folders";
@@ -76,6 +78,7 @@ export function ActionCommands({
   const openSidebar = useOpenSidebar();
   const focusNotesSearch = useFocusNotesSearch();
   const { theme, setTheme } = useTheme();
+  const { builtInTemplates, ownTemplates } = useTemplates();
   // Not suspense: the other actions do not need the folders.
   const { data: folders = [] } = useQuery(foldersQueryOptions());
   const [isAutosaveOn, setIsAutosaveOn] = useAtom(autosaveAtom);
@@ -149,7 +152,7 @@ export function ActionCommands({
             label: t("foldersExpandAll"),
             Icon: UnfoldVerticalIcon,
             run: () =>
-              showTree([PINNED_FOLDER_ID, ...folders.map(({ id }) => id)]),
+              showTree([...BUILT_IN_FOLDERS, ...folders].map(({ id }) => id)),
           },
           {
             label: t("foldersCollapseAll"),
@@ -170,6 +173,17 @@ export function ActionCommands({
             isDisabled: selection !== null,
           },
         ]}
+      />
+      <ActionGroup
+        heading={t("templatesTitle")}
+        onDone={onDone}
+        actions={[...ownTemplates, ...builtInTemplates].map(({ id, name }) => ({
+          id,
+          label: t("templateUse", { name }),
+          Icon: LayoutTemplateIcon,
+          run: () =>
+            void navigate({ to: "/note/new", search: { templateId: id } }),
+        }))}
       />
       <ActionGroup
         heading={t("settingsAppearance")}

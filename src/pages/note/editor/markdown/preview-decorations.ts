@@ -15,6 +15,7 @@ import {
   footnoteDefinitions,
 } from "../footnotes/footnote-syntax";
 import { FOOTNOTE_CLASS, getFootnoteLabel } from "../footnotes/footnotes";
+import { getCodeTag, isBlockClosed } from "../formatting/code-blocks";
 import { getCommentMarks } from "../formatting/comments";
 import { type ImageInText, listImages } from "../images/find-image";
 import { ImageWidget } from "../images/image-widget";
@@ -43,6 +44,7 @@ const createMark = (className: string) => Decoration.mark({ class: className });
 const LINES = {
   quote: createLineDecoration("cm-quote"),
   rule: createLineDecoration("cm-rule"),
+  editedRule: createLineDecoration("cm-edited-rule"),
   code: createLineDecoration("cm-code-line"),
   codeStart: createLineDecoration("cm-code-start"),
   codeEnd: createLineDecoration("cm-code-end"),
@@ -247,26 +249,22 @@ export function createPreview({
     };
 
     const addCodeBlock = (node: SyntaxNode) => {
+      // Still being typed: a box would take in all the text below it.
+      if (!isBlockClosed(node)) return;
       addLines(LINES.code, node);
       const marks = node.getChildren("CodeMark");
       const firstLine = doc.lineAt(node.from);
       decorations.push(LINES.codeStart.range(firstLine.from));
-      // One without an end goes on to the end of the text.
-      if (marks.length > 1)
-        decorations.push(LINES.codeEnd.range(doc.lineAt(node.to).from));
+      decorations.push(LINES.codeEnd.range(doc.lineAt(node.to).from));
       for (const { from } of marks) {
         const line = doc.lineAt(from);
         if (!hasCursorIn(line)) addMark(HIDDEN, from, line.to);
       }
 
       if (firstLine.to < visibleRange.from) return;
-      const info = node.getChild("CodeInfo");
-      const [tag] = info
-        ? doc.sliceString(info.from, info.to).split(/\s/, 1)
-        : [""];
       decorations.push(
         Decoration.widget({
-          widget: new CodeLanguageWidget(tag),
+          widget: new CodeLanguageWidget(getCodeTag(state, node)),
           side: 1,
         }).range(firstLine.to),
       );
@@ -311,7 +309,8 @@ export function createPreview({
       QuoteMark: ({ from, to }) => addMark(MARKS.quote, from, to),
       HorizontalRule: ({ from }) => {
         const line = doc.lineAt(from);
-        if (!hasCursorIn(line)) decorations.push(LINES.rule.range(line.from));
+        const rule = hasCursorIn(line) ? LINES.editedRule : LINES.rule;
+        decorations.push(rule.range(line.from));
       },
       FencedCode: addCodeBlock,
       Table: addTable,

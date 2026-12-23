@@ -109,6 +109,11 @@ export function getHeldModifiers(event: ShortcutEvent & { altKey: boolean }) {
     .join("-");
 }
 
+const SHORT_KEY_LABELS = new Map<string, string>([
+  [SHIFT, "⇧"],
+  [KEYS.enter, "↵"],
+]);
+
 // What is left to press of a shortcut (`Mod-Shift-x`) while `heldModifiers` are down, short enough to fit below an icon.
 // Nothing when they are not part of it.
 export function getRemainingShortcutLabel({
@@ -123,7 +128,7 @@ export function getRemainingShortcutLabel({
   if (!held.every((modifier) => parts.includes(modifier))) return undefined;
   return parts
     .filter((part) => !held.includes(part))
-    .map((part) => (part === SHIFT ? "⇧" : getShortcutLabel(part)))
+    .map((part) => SHORT_KEY_LABELS.get(part) ?? getShortcutLabel(part))
     .join(" ");
 }
 

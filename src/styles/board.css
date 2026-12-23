@@ -1,0 +1,19 @@
+/* What Excalidraw has no option to leave out. */
+
+.excalidraw {
+  /* That of the app breaks its short labels in two. */
+  overflow-wrap: normal;
+
+  /* The library: its items would be gone with the drawing, and its page of shared ones cannot come back to a note. */
+  & .default-sidebar-trigger {
+    display: none;
+  }
+
+  /* Mermaid diagrams, with the heading over them (`lib/notes/no-mermaid.ts`). */
+  &
+    .App-toolbar__extra-tools-dropdown
+    .dropdown-menu-container
+    > :nth-last-child(-n + 2) {
+    display: none;
+  }
+}

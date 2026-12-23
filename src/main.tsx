@@ -2,10 +2,11 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
-import { SpeedInsights } from "@vercel/speed-insights/react";
 import { Provider as JotaiProvider } from "jotai";
 
+import { requestPersistentStorage } from "~/api/database";
 import { imagesApi } from "~/api/notes/images";
+import { trashApi } from "~/api/notes/trash";
 import { RouteError } from "~/components/route/error";
 import { RouteNotFound } from "~/components/route/not-found";
 import { DEFAULT_STALE_TIME } from "~/constants/query";
@@ -61,6 +62,9 @@ declare module "@tanstack/react-router" {
   }
 }
 
+// Only the live site is measured: not a preview deployment, and not a production build opened on localhost.
+const MEASURED_HOSTNAME = "devnote-nine.vercel.app";
+
 const rootElement = document.getElementById("app");
 if (!rootElement) throw new Error("index.html has no #app element");
 
@@ -70,14 +74,21 @@ if (import.meta.env.DEV) {
   await seedNotes().catch(console.error);
 }
 
-// Not awaited: nothing on the screen depends on it, and it runs again the next time.
+// Not awaited: nothing on the screen depends on them, and they run again the next time.
+void requestPersistentStorage().catch(console.error);
+void trashApi.deleteExpired().catch(console.error);
 void imagesApi.deleteUnused().catch(console.error);
+
+if (window.location.hostname === MEASURED_HOSTNAME) {
+  void import("@vercel/speed-insights")
+    .then(({ injectSpeedInsights }) => injectSpeedInsights())
+    .catch(console.error);
+}
 
 leaveSplashAfterFirstRoute(router);
 
 createRoot(rootElement).render(
   <StrictMode>
-    {import.meta.env.PROD && <SpeedInsights />}
     <JotaiProvider store={jotaiStore}>
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />

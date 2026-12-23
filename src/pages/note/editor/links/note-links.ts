@@ -17,6 +17,7 @@ import {
 } from "@uiw/react-codemirror";
 import {
   FolderIcon,
+  LayoutTemplateIcon,
   type LucideIcon,
   PinIcon,
   StickyNoteIcon,
@@ -54,7 +55,8 @@ type LinkedItem = NonNullable<LinkPart["item"]>;
 const DEFAULT_ICONS = {
   note: StickyNoteIcon,
   folder: FolderIcon,
-  pinnedFolder: PinIcon,
+  pinned: PinIcon,
+  templates: LayoutTemplateIcon,
 } as const satisfies Record<LinkedItem["type"], LucideIcon>;
 
 const createLinkedItem = (name: string, item: LinkedItem) => {

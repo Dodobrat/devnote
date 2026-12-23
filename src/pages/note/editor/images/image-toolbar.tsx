@@ -17,10 +17,13 @@ import {
   AlignCenterHorizontalIcon,
   AlignEndHorizontalIcon,
   AlignHorizontalJustifyCenterIcon,
+  AlignHorizontalJustifyEndIcon,
+  AlignHorizontalJustifyStartIcon,
   AlignStartHorizontalIcon,
   type LucideIcon,
   MoveHorizontalIcon,
   PencilIcon,
+  ShapesIcon,
 } from "lucide-react";
 
 import { IconActionButton } from "~/components/buttons/icon-action-button";
@@ -29,9 +32,11 @@ import { KEYS } from "~/constants/keyboard";
 import { TOOLTIP_DELAY_MS } from "~/constants/tooltip";
 import { IMAGE_LAYOUTS, type ImageLayout } from "~/lib/notes/note-images";
 
+import { getBoardId } from "../boards/note-boards";
 import {
   editImageAtCursor,
   findSelectedImage,
+  openImageAtCursor,
   setImageLayout,
 } from "./note-images";
 
@@ -39,6 +44,8 @@ const LAYOUTS = {
   top: { label: "imageLayoutTop", Icon: AlignStartHorizontalIcon },
   middle: { label: "imageLayoutMiddle", Icon: AlignCenterHorizontalIcon },
   bottom: { label: "imageLayoutBottom", Icon: AlignEndHorizontalIcon },
+  left: { label: "imageLayoutLeft", Icon: AlignHorizontalJustifyStartIcon },
+  right: { label: "imageLayoutRight", Icon: AlignHorizontalJustifyEndIcon },
   center: {
     label: "imageLayoutCenter",
     Icon: AlignHorizontalJustifyCenterIcon,
@@ -61,7 +68,11 @@ const createImageToolbar = (view: EditorView): TooltipView => {
     if (image)
       root.render(
         <TooltipProvider delay={TOOLTIP_DELAY_MS}>
-          <ImageToolbar view={view} layout={image.layout} />
+          <ImageToolbar
+            view={view}
+            layout={image.layout}
+            isBoard={getBoardId(image.address) !== null}
+          />
         </TooltipProvider>,
       );
   };
@@ -113,9 +124,11 @@ export const imageToolbar: Extension = [
 function ImageToolbar({
   view,
   layout,
+  isBoard,
 }: {
   view: EditorView;
   layout: ImageLayout;
+  isBoard: boolean;
 }) {
   const { t } = useTranslation();
 
@@ -158,6 +171,16 @@ function ImageToolbar({
           );
         })}
       </ToggleGroup>
+      {isBoard && (
+        <IconActionButton
+          label={t("boardEdit")}
+          variant="ghost"
+          className="size-8"
+          onClick={() => openImageAtCursor(view)}
+        >
+          <ShapesIcon />
+        </IconActionButton>
+      )}
       <IconActionButton
         label={t("imageEditDescription")}
         variant="ghost"

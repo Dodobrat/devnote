@@ -1,9 +1,11 @@
 import { type EditorView, WidgetType } from "@uiw/react-codemirror";
 
+import { isBoard } from "~/lib/notes/boards";
 import { getImageId, type ImageLayout } from "~/lib/notes/note-images";
 
+import { rememberBoard } from "../boards/note-boards";
 import { findImage, type ImageInText } from "./find-image";
-import { editImage, noteImagesFacet } from "./note-images";
+import { noteImagesFacet, openImage } from "./note-images";
 
 const REMOTE_IMAGE = /^(?:https?:\/\/|data:image\/)/i;
 
@@ -60,6 +62,16 @@ export class ImageWidget extends WidgetType {
     return true;
   }
 
+  // The cursor beside an image at a side is where its line is written. CodeMirror would draw it at the edge of the image, as high as
+  // that is. It has such a buffer next to an image wherever no text is.
+  coordsAt(dom: HTMLElement) {
+    if (this.layout !== "left" && this.layout !== "right") return null;
+    const buffer = [dom.nextElementSibling, dom.previousElementSibling].find(
+      (sibling) => sibling?.classList.contains("cm-widgetBuffer"),
+    );
+    return buffer?.getBoundingClientRect() ?? null;
+  }
+
   toDOM(view: EditorView) {
     const wrapper = document.createElement("span");
     wrapper.className = "cm-image";
@@ -111,9 +123,16 @@ export class ImageWidget extends WidgetType {
       view.state
         .facet(noteImagesFacet)
         ?.loadImage(id)
-        .then((blob) => {
-          if (blob) image.src = URL.createObjectURL(blob);
-          else showMissing();
+        .then(async (blob) => {
+          if (!blob) {
+            showMissing();
+            return;
+          }
+          if (await isBoard(blob)) {
+            rememberBoard(id);
+            wrapper.dataset.board = "";
+          }
+          image.src = URL.createObjectURL(blob);
         })
         .catch(showMissing);
     else if (REMOTE_IMAGE.test(this.address)) image.src = this.address;
@@ -124,7 +143,7 @@ export class ImageWidget extends WidgetType {
       view.focus();
       const pos = view.posAtDOM(wrapper);
       if (event.detail > 1) {
-        editImage({ view, pos });
+        openImage({ view, pos });
         return;
       }
       const found = findImage({ state: view.state, pos });

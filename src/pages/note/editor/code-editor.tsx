@@ -9,6 +9,9 @@ import { useTheme } from "~/hooks/use-theme";
 import { isSaveKey } from "~/lib/keyboard";
 import { containedWidthAtom } from "~/store/atoms";
 
+import { BoardDialog } from "./boards/board-dialog";
+import { openBoardFacet, type OpenedBoard } from "./boards/note-boards";
+import { codeResults } from "./code-runner/code-results";
 import { EDITOR_THEMES } from "./editor-themes";
 import { footnotePreviews } from "./footnotes/footnote-previews";
 import { footnotes } from "./footnotes/footnotes";
@@ -65,6 +68,8 @@ type CodeEditorProps = {
   folderId: string;
   hasLineNumbers: boolean;
   onLineNumbersChange: (hasLineNumbers: boolean) => void;
+  // Can have several lines.
+  placeholder?: string;
   // The editor is focused by then, with its cursor at the start.
   onReady?: (view: EditorView) => void;
 };
@@ -76,6 +81,7 @@ export function CodeEditor({
   folderId,
   hasLineNumbers,
   onLineNumbersChange,
+  placeholder,
   onReady,
 }: CodeEditorProps) {
   const { t } = useTranslation();
@@ -83,6 +89,7 @@ export function CodeEditor({
   const isContainedWidth = useAtomValue(containedWidthAtom);
   const linkedNotes = useNoteLinks(folderId);
   const storedImages = useNoteImages();
+  const [openedBoard, setOpenedBoard] = useState<OpenedBoard | null>(null);
   const [view, setView] = useState<EditorView | null>(null);
   const editorText = useEditorText({ view, value, onChange });
   const reportReady = useEffectEvent((readyView: EditorView) =>
@@ -123,7 +130,7 @@ export function CodeEditor({
         }}
         theme={EDITOR_THEMES[resolvedTheme]}
         basicSetup={BASIC_SETUP}
-        placeholder={t("editorPlaceholder")}
+        placeholder={placeholder ?? t("editorPlaceholder")}
         extensions={[
           markdownLanguageSupport,
           markdownPreview,
@@ -134,8 +141,10 @@ export function CodeEditor({
           footnotes,
           footnotePreviews,
           startedTasks,
+          codeResults,
           noteImages,
           storedImages,
+          openBoardFacet.of(setOpenedBoard),
           imageToolbar,
           hasLineNumbers ? lineNumbers : [],
           searchPanel,
@@ -152,6 +161,9 @@ export function CodeEditor({
           view.focus();
         }}
       />
+      {openedBoard && (
+        <BoardDialog {...openedBoard} onClose={() => setOpenedBoard(null)} />
+      )}
     </div>
   );
 }

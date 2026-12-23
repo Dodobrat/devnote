@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 
 import { ButtonLink } from "~/components/buttons/button-link";
+import { AnimatedSuspense } from "~/components/feedback/animated-suspense";
+import { SectionErrorBoundary } from "~/components/feedback/section-error-boundary";
 import { PageContent } from "~/components/route/page-content";
 import { PageHeader } from "~/components/route/page-header";
 import { ShortcutsDialog } from "~/components/shortcuts/shortcuts-dialog";
@@ -20,7 +22,9 @@ import {
   FieldDescription,
   FieldTitle,
 } from "~/components/ui/field";
+import { Skeleton } from "~/components/ui/skeleton";
 import { useTheme } from "~/hooks/use-theme";
+import { canMirrorNotes } from "~/lib/notes/mirror-notes";
 import type { SidebarSide, Theme } from "~/schemas/preferences";
 import {
   autosaveAtom,
@@ -30,6 +34,7 @@ import {
 } from "~/store/atoms";
 
 import { type Choice, ChoiceSetting } from "./choice-setting";
+import { MirrorSetting, MirrorTitle } from "./mirror-setting";
 import { SettingsGroup } from "./settings-group";
 import { SwitchSetting } from "./switch-setting";
 
@@ -81,6 +86,22 @@ export function SettingsPage() {
               description={t("settingsAutosaveDescription")}
               atom={autosaveAtom}
             />
+          </SettingsGroup>
+          <SettingsGroup title={t("notesTitle")}>
+            {canMirrorNotes() ? (
+              <SectionErrorBoundary>
+                <AnimatedSuspense fallback={<Skeleton className="m-4 h-12" />}>
+                  <MirrorSetting />
+                </AnimatedSuspense>
+              </SectionErrorBoundary>
+            ) : (
+              <Field className="p-4">
+                <FieldContent>
+                  <MirrorTitle />
+                  <FieldDescription>{t("mirrorUnsupported")}</FieldDescription>
+                </FieldContent>
+              </Field>
+            )}
           </SettingsGroup>
           <SettingsGroup title={t("settingsApp")}>
             <ShortcutsSetting />

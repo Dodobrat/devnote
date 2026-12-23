@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import type { EditorView } from "@uiw/react-codemirror";
 import { useSetAtom } from "jotai";
@@ -8,13 +8,17 @@ import { useSetAtom } from "jotai";
 import { notesApi } from "~/api/notes/notes";
 import { toast } from "~/components/ui/toast";
 import { ROOT_FOLDER_ID } from "~/constants/folders";
-import { noteQueryKeys } from "~/queries/notes/notes";
+import { FORMATTING_KEYS } from "~/constants/keyboard";
+import { BUILT_IN_TEMPLATES } from "~/constants/note-templates";
+import { getShortcutLabel, SHORTCUT_LABELS } from "~/lib/keyboard";
+import { noteQueryKeys, noteQueryOptions } from "~/queries/notes/notes";
 import { setFolderOpenAtom, setNoteNumberedAtom } from "~/store/atoms";
 
 import { useDraft } from "../hooks/use-draft";
 import { leaveSavedNewNote } from "../lib/saved-new-note";
 import { NoteEditor } from "./note-editor";
 import { SaveNoteButton } from "./save-note-button";
+import { TemplateMenu } from "./template-menu";
 import { UnsavedChangesGuard } from "./unsaved-changes-guard";
 
 const routeApi = getRouteApi("/note/new");
@@ -22,6 +26,25 @@ const routeApi = getRouteApi("/note/new");
 const CREATE_MUTATION_KEY = [...noteQueryKeys.all(), "create"];
 
 export function NewNotePage() {
+  const { templateId = "" } = routeApi.useSearch();
+  const builtInTemplate = BUILT_IN_TEMPLATES.find(
+    ({ id }) => id === templateId,
+  );
+  // Not suspense: most new notes have no template. The loader has read the one there is.
+  const { data: ownTemplate } = useQuery({
+    ...noteQueryOptions(templateId),
+    enabled: Boolean(templateId) && !builtInTemplate,
+  });
+
+  return (
+    <NewNote
+      key={templateId}
+      templateText={builtInTemplate?.text ?? ownTemplate?.note ?? ""}
+    />
+  );
+}
+
+function NewNote({ templateText }: { templateText: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -30,7 +53,7 @@ export function NewNotePage() {
   const setNoteNumbered = useSetAtom(setNoteNumberedAtom);
   // The note keeps it when it is saved and gets an id.
   const [hasLineNumbers, setHasLineNumbers] = useState(false);
-  const { draft, setDraft, isDirty } = useDraft("");
+  const { draft, setDraft, isDirty } = useDraft(templateText);
   const viewRef = useRef<EditorView>(null);
 
   const createMutation = useMutation({
@@ -66,11 +89,14 @@ export function NewNotePage() {
         title={t("noteUntitled")}
         folderId={folderId}
         actions={
-          <SaveNoteButton
-            isDirty={isDirty}
-            disabled={createMutation.isPending}
-            onSave={create}
-          />
+          <>
+            <TemplateMenu folderId={folderId} />
+            <SaveNoteButton
+              isDirty={isDirty}
+              disabled={createMutation.isPending}
+              onSave={create}
+            />
+          </>
         }
         saveError={createMutation.error}
         value={draft}
@@ -78,6 +104,11 @@ export function NewNotePage() {
         onSave={create}
         hasLineNumbers={hasLineNumbers}
         onLineNumbersChange={setHasLineNumbers}
+        placeholder={t("editorPlaceholderNewNote", {
+          runnableCode: getShortcutLabel(FORMATTING_KEYS.runnableCode),
+          actions: SHORTCUT_LABELS.actionPalette,
+          save: SHORTCUT_LABELS.saveNote,
+        })}
         onReady={(view) => {
           viewRef.current = view;
         }}

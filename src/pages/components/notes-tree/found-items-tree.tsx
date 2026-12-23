@@ -1,13 +1,17 @@
 import { useTranslation } from "react-i18next";
-import { FolderIcon, PinIcon } from "lucide-react";
+import { FolderIcon } from "lucide-react";
 
+import {
+  BUILT_IN_FOLDERS,
+  findBuiltInFolder,
+} from "~/components/notes/built-in-folders";
 import { ItemIcon } from "~/components/notes/item-icon";
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
 } from "~/components/ui/sidebar";
-import { PINNED_FOLDER_ID, ROOT_FOLDER_ID } from "~/constants/folders";
+import { ROOT_FOLDER_ID } from "~/constants/folders";
 import type { NoteTree } from "~/lib/notes/note-tree";
 import type { Folder } from "~/schemas/notes/folders";
 
@@ -24,22 +28,21 @@ type FoundItemsProps = {
 // What a search found, in its folders. Nothing moves here: the order is of all the items in a folder, and some are not shown.
 export function FoundItemsTree(props: FoundItemsProps) {
   const { t } = useTranslation();
-  const { folders = [], notes = [] } = props.tree.get(PINNED_FOLDER_ID) ?? {};
+  const foundBuiltInFolders = BUILT_IN_FOLDERS.filter(({ id }) => {
+    const { folders = [], notes = [] } = props.tree.get(id) ?? {};
+    return folders.length + notes.length > 0;
+  });
 
   return (
     <SidebarMenu>
-      {folders.length + notes.length > 0 && (
+      {foundBuiltInFolders.map(({ id, label }) => (
         <FoundFolder
           {...props}
-          folder={{
-            id: PINNED_FOLDER_ID,
-            name: t("notesPinned"),
-            icon: null,
-            color: null,
-          }}
+          key={id}
+          folder={{ id, name: t(label), icon: null, color: null }}
           depth={0}
         />
-      )}
+      ))}
       <FoundContents {...props} folderId={ROOT_FOLDER_ID} depth={0} />
     </SidebarMenu>
   );
@@ -91,7 +94,7 @@ function FoundFolder({
       >
         <ItemIcon
           item={folder}
-          DefaultIcon={id === PINNED_FOLDER_ID ? PinIcon : FolderIcon}
+          DefaultIcon={findBuiltInFolder(id)?.Icon ?? FolderIcon}
         />
         <span>
           <HighlightedText text={name} search={props.search} />

@@ -7,8 +7,14 @@ export const pwaOptions: Partial<VitePWAOptions> = {
   injectManifest: {
     // The plugin builds "es" with `inlineDynamicImports`, which Rolldown deprecates. Both make one classic script.
     rollupFormat: "iife",
-    // Only the install dialog shows the screenshots, no need to have them offline
-    globIgnores: ["{desktop,mobile}-*.png"],
+    globIgnores: [
+      // Only the install dialog shows the screenshots, no need to have them offline
+      "{desktop,mobile}-*.png",
+      // The translations of Excalidraw, as the app is in English, and its font for Chinese and Japanese: 12 MB. Without a
+      // connection, such text in a drawing has a font of the system.
+      "assets/excalidraw-locales/*",
+      "excalidraw/fonts/Xiaolai/*",
+    ],
     globPatterns: ["**/*.{css,html,ico,png,svg,woff2}", "**/*.{wasm,js}"],
     maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
   },

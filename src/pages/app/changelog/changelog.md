@@ -1,3 +1,29 @@
+## 23 Dec 2026
+
+### Added
+
+- Drawings in notes, with Excalidraw: the shapes button of the toolbar opens an empty one in a large dialog. `Done` or `Cmd/Ctrl + S` puts it in the note, in the colors of your theme
+- Double-click a drawing to edit it, press `Alt + Enter` next to it, or select it and use the shapes button below it. Undo in the note brings the drawing back as it was. Drawings work offline, and are exported as `.svg` images that Excalidraw can open too
+- Trash: deleted notes stay in it for 30 days, with their images. Restore one and it goes back to its place in its folder. It is in the menu next to `Notes` and in the command palette
+- Undo, in the message that shows after notes are deleted
+- An empty new note shows what you can do in it, such as start from a template or link to another note
+- Clone a note, from its menu or the command palette: the copy goes right below it, with its icon and color, and opens
+- Templates: start a new note from a meeting, a bug report, a decision record or a to-do list, with the new button next to the save button, or from the command palette
+- Your own templates: every note in the new `Templates` folder of the sidebar is one. Write it there, move a note to it, or pick `Save as template` in the menu of a note, which leaves the note where it is
+- Copy to a folder (experimental, so try it with an empty folder first), in the settings: every note is kept as an `.md` file in a folder on your computer, such as one in a git repository, in the same folders and with its images. Links between notes work there too. It is a copy: a change to a file does not come back to the app. Only in browsers that can write to a folder, such as Chrome and Edge. Brave has it turned off at first
+- Run JavaScript blocks in a note: press `Shift + Enter` in one, or the play button on top of it. The value of each line and what it logs show after the line, with a button to see all of it when it does not fit, and are never saved in the note. The code cannot get to your notes, and is stopped after 10 seconds
+- Several lines of text beside an image: select it and use the new buttons below it to put it on the left or the right. The lines after it go around it, up to the next horizontal rule, quote, table or code block
+- Add a JavaScript block to run with `Cmd/Ctrl + Shift + Enter`, or its button in the toolbar. Selected text becomes the code
+- The app asks the browser to keep your notes when the disk is almost full. Some browsers ask you first
+
+### Changed
+
+- The text style button of the toolbar says `H1` instead of `Heading 1`, so the whole toolbar fits on a large screen
+
+[Go to settings](/app/settings)
+
+---
+
 ## 22 Dec 2026
 
 ### Added

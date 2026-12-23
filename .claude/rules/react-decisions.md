@@ -33,9 +33,34 @@ link) and when it can go. Never change the app's own layout to hide one.
 The app is in use. Notes, folders and settings that people already have must keep working: the database and the storage keys change
 only as `react-data.md` says. What is read from local storage may be old, hand-edited or missing: parse it and fall back.
 
+## Trash
+
+- `notesApi.delete` moves a note to the `trash` store, as it was, for `TRASH_DAYS`. It is a store of its own, not a flag on the note, so
+  nothing that reads notes has to leave out the deleted ones.
+- What reads the text of every note to change or keep something reads those in the trash too: the titles in links, and the images
+  in use. A restored note has to be as good as one never deleted.
+
+## The copy in a folder
+
+`lib/notes/mirror-notes.ts` keeps a copy of the notes in a folder the user picked, after every mutation. It goes one way: what is
+changed in the folder is never read back.
+
+- The folder can be a repository with files of the user. Only what is in the `files` of the `mirror` store was written by the app,
+  and only that is overwritten or deleted. A path is stored before its file is written.
+- That list is in the database and never in the folder: when the browser loses its data, an app without notes must not take
+  the files for its own and delete the last copy.
+- After an error nothing is deleted in that run.
+
+## Templates
+
+- A template of the user is a note in the templates folder, so all that works for notes (images, trash, export, search) works for
+  it. Those of the app are text in `constants/note-templates.ts`, and are never stored as notes.
+- A new note starts from one with `templateId` in its address. The text of the template counts as the saved one, so leaving
+  before a change asks nothing, and nothing is stored until the user saves.
+
 ## Drag and drop
 
-- A note or folder is in one folder (`folderId`, `parentId`). The top level and the pinned notes are folders too, but only their
+- A note or folder is in one folder (`folderId`, `parentId`). The top level, the pinned notes and the templates are folders too, but only their
   ids exist (`constants/folders.ts`): they are not in the `folders` store. Pinned means being in that folder, there is no flag.
 - In a folder, the folders come first, then the notes. Each kind keeps its own `order`, without gaps.
 - `buildNoteTree` shows what is in a folder that is gone at the top level: a note is never stored but not shown. Deleting a folder
@@ -46,7 +71,9 @@ only as `react-data.md` says. What is read from local storage may be old, hand-e
 ## PWA
 
 - `src/sw.ts` serves page loads network first, so a reload always gets the newest version; the precached shell is only the offline
-  fallback. Do not switch navigation to cache first. Everything a page needs is precached, fonts included.
+  fallback. Do not switch navigation to cache first. Everything a page needs is precached, fonts included, and so is Excalidraw: the first
+  visit is online anyway, and drawings have to work offline after it. Only its translations and its font for Chinese and
+  Japanese (12 MB) are left out (`pwa.config.ts`).
 - A new service worker waits until the user accepts the update toast (`useServiceWorkerPrompt`). Nothing else reloads the page: it
   could cost unsaved text.
 - Icons are generated: edit the SVGs in `public/`, then run `npm run codegen:pwa-assets`. Do not edit the PNGs.

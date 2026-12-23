@@ -156,7 +156,10 @@ export const foldersApi = {
 };
 
 // For the requests of notes, inside their own transaction.
-export async function hasFolder(transaction: FoldersTransaction, id: string) {
+export async function hasFolder(
+  transaction: WriteTransaction<["folders", "notes", "trash"]>,
+  id: string,
+) {
   return (
     isBuiltInFolder(id) ||
     (await transaction.objectStore("folders").count(id)) > 0

@@ -9,7 +9,7 @@ import { listImageIds, replaceImageAddresses } from "./note-images";
 // A file name has room for 255 bytes, and a letter can take four.
 const FILE_NAME_MAX_LETTERS = 60;
 
-const toFileName = (title: string) => {
+export const toFileName = (title: string) => {
   const name = title
     .trim()
     .toLowerCase()

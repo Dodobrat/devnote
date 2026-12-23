@@ -1,6 +1,6 @@
 import type { ParseKeysWithoutVariables } from "i18next";
 
-import { FORMATTING_KEYS, KEYS } from "~/constants/keyboard";
+import { FORMATTING_KEYS, KEYS, RUN_CODE_KEY } from "~/constants/keyboard";
 import { getShortcutLabel, SHORTCUT_LABELS } from "~/lib/keyboard";
 import { isApple } from "~/lib/utils";
 
@@ -84,6 +84,10 @@ export const SHORTCUT_GROUPS = [
         label: "formatFootnote",
         keys: [getShortcutLabel(FORMATTING_KEYS.footnote)],
       },
+      {
+        label: "formatRunnableCode",
+        keys: [getShortcutLabel(FORMATTING_KEYS.runnableCode)],
+      },
       { label: "formatText", keys: [getShortcutLabel(FORMATTING_KEYS.text)] },
       {
         label: "shortcutsHeadings",
@@ -131,6 +135,8 @@ export const SHORTCUT_GROUPS = [
         label: "shortcutsOpenAtCursor",
         keys: [getShortcutLabel("Alt-Enter")],
       },
+      { label: "shortcutsBoardDone", keys: [SHORTCUT_LABELS.saveNote] },
+      { label: "shortcutsRunCode", keys: [getShortcutLabel(RUN_CODE_KEY)] },
       {
         label: "shortcutsIndent",
         keys: [getShortcutLabel("Tab"), getShortcutLabel("Shift-Tab")],

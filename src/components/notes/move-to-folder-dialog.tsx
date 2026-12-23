@@ -15,7 +15,7 @@ import {
   DialogTitle,
 } from "~/components/ui/dialog";
 import { Skeleton } from "~/components/ui/skeleton";
-import { PINNED_FOLDER_ID, ROOT_FOLDER_ID } from "~/constants/folders";
+import { ROOT_FOLDER_ID } from "~/constants/folders";
 import { useMoveTreeItem } from "~/hooks/notes/use-move-tree-item";
 import {
   buildNoteTree,
@@ -27,6 +27,7 @@ import {
 import { foldersQueryOptions } from "~/queries/notes/folders";
 import { notesQueryOptions } from "~/queries/notes/notes";
 
+import { findBuiltInFolder } from "./built-in-folders";
 import { ItemIcon } from "./item-icon";
 
 type MoveToFolderDialogProps = {
@@ -80,7 +81,8 @@ function Destinations({
   const tree = buildNoteTree({ folders, notes });
   const currentFolderId = findSiblings({ tree, item })?.folderId;
   const getName = ({ id, name }: { id: string; name: string }) => {
-    if (id === PINNED_FOLDER_ID) return t("notesPinned");
+    const builtInFolder = findBuiltInFolder(id);
+    if (builtInFolder) return t(builtInFolder.label);
     return id === ROOT_FOLDER_ID ? t("foldersTopLevel") : name;
   };
 

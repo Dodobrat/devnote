@@ -45,6 +45,20 @@ export function renameNoteLinks({
   );
 }
 
+// `getAddress` gives the new address of a note; a link to one without stays as it is.
+export function replaceNoteLinkAddresses({
+  text,
+  getAddress,
+}: {
+  text: string;
+  getAddress: (id: Note["id"]) => string | undefined;
+}) {
+  return text.replace(NOTE_LINK, (link, title: string, id: string) => {
+    const address = getAddress(id);
+    return address ? `[${title}](${address})` : link;
+  });
+}
+
 // The notes with a link to one of these, without these themselves.
 export function listLinkingNotes({
   notes,
