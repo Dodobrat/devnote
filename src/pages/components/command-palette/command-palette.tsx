@@ -3,7 +3,12 @@ import { Trans, useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { useAtom } from "jotai";
-import { MilestoneIcon, StickyNoteIcon, TerminalIcon } from "lucide-react";
+import {
+  MilestoneIcon,
+  StickyNoteIcon,
+  TerminalIcon,
+  TextSearchIcon,
+} from "lucide-react";
 
 import { type NoteDialog, NoteDialogs } from "~/components/notes/note-dialogs";
 import { ShortcutKey } from "~/components/shortcuts/shortcut-key";
@@ -19,7 +24,11 @@ import {
 } from "~/components/ui/command";
 import { ROOT_FOLDER_ID } from "~/constants/folders";
 import { useDocumentKeyDown } from "~/hooks/use-document-keydown";
-import { isActionPaletteKey, isCommandPaletteKey } from "~/lib/keyboard";
+import {
+  isActionPaletteKey,
+  isCommandPaletteKey,
+  isFindInNotesKey,
+} from "~/lib/keyboard";
 import { noteQueryOptions } from "~/queries/notes/notes";
 import type { Note } from "~/schemas/notes/notes";
 import { commandPaletteOpenAtom } from "~/store/atoms";
@@ -30,6 +39,14 @@ import { ActionCommands } from "./action-commands";
 import { ACTIONS_PREFIX } from "./action-group";
 import { FoundCommands } from "./found-commands";
 import { PageCommands, PAGES_PREFIX } from "./page-commands";
+import { TextCommands, TEXTS_PREFIX } from "./text-commands";
+
+const getShortcutPrompt = (event: KeyboardEvent) => {
+  if (isCommandPaletteKey(event)) return "";
+  if (isActionPaletteKey(event)) return ACTIONS_PREFIX;
+  if (isFindInNotesKey(event)) return TEXTS_PREFIX;
+  return null;
+};
 
 export function CommandPalette() {
   const { t } = useTranslation();
@@ -52,18 +69,26 @@ export function CommandPalette() {
     enabled: Boolean(noteId),
   });
 
-  useDocumentKeyDown((event) => {
-    const isActionPalette = isActionPaletteKey(event);
-    if (!isActionPalette && !isCommandPaletteKey(event)) return;
-    event.preventDefault();
-    setPrompt(isActionPalette ? ACTIONS_PREFIX : "");
+  const openWith = (newPrompt: string) => {
+    setPrompt(newPrompt);
     setIsOpen(true);
+  };
+
+  useDocumentKeyDown((event) => {
+    const shortcutPrompt = getShortcutPrompt(event);
+    if (shortcutPrompt === null) return;
+    event.preventDefault();
+    openWith(shortcutPrompt);
   });
 
-  // What the prompt starts with decides what it looks for: pages, actions, or notes when it is neither.
+  // What the prompt starts with decides what it looks for: pages, actions, text in the notes, or notes when it is none of them.
   const isPages = prompt.startsWith(PAGES_PREFIX);
   const isActions = prompt.startsWith(ACTIONS_PREFIX);
-  const isNotes = Boolean(prompt) && !isPages && !isActions;
+  const isTexts = prompt.startsWith(TEXTS_PREFIX);
+  const isNotes = Boolean(prompt) && !isPages && !isActions && !isTexts;
+  const textSearch = isTexts
+    ? prompt.slice(TEXTS_PREFIX.length).trimStart()
+    : "";
   const close = () => setIsOpen(false);
 
   return (
@@ -78,9 +103,9 @@ export function CommandPalette() {
         }}
         className="max-w-2xl"
       >
-        {/* The notes and folders come filtered. */}
+        {/* The notes, the folders and the text in the notes come filtered. */}
         <Command
-          shouldFilter={!isNotes}
+          shouldFilter={!isNotes && !isTexts}
           className="**:data-[slot=command-input]:text-base **:data-[slot=command-item]:gap-3 **:data-[slot=command-item]:px-3 **:data-[slot=command-item]:py-2.5 **:data-[slot=command-item]:text-base **:data-[slot=input-group]:h-12!"
         >
           <CommandInput
@@ -89,7 +114,11 @@ export function CommandPalette() {
             placeholder={t("commandPlaceholder")}
           />
           <CommandList className="max-h-[min(28rem,50svh)]">
-            <CommandEmpty>{t("commandEmpty")}</CommandEmpty>
+            <CommandEmpty className="[&:has(~[role=alert])]:hidden">
+              {isTexts && !textSearch
+                ? t("commandTextHint")
+                : t("commandEmpty")}
+            </CommandEmpty>
             {!prompt && <Suggestions onPick={setPrompt} />}
             {isPages && <PageCommands prompt={prompt} onDone={close} />}
             {isActions && (
@@ -99,11 +128,13 @@ export function CommandPalette() {
                 onOpenNoteDialog={(dialog) =>
                   note && setNoteDialog({ noteId: note.id, dialog })
                 }
+                onFindInNotes={() => openWith(TEXTS_PREFIX)}
                 onNewFolder={() => setIsNewFolderOpen(true)}
                 onImport={() => setIsImportOpen(true)}
                 onShowShortcuts={() => setIsShortcutsOpen(true)}
               />
             )}
+            {isTexts && <TextCommands search={textSearch} onDone={close} />}
             {isNotes && <FoundCommands prompt={prompt} onDone={close} />}
           </CommandList>
         </Command>
@@ -149,6 +180,15 @@ function Suggestions({ onPick }: { onPick: (prompt: string) => void }) {
         <span>
           <Trans
             i18nKey="commandSuggestActions"
+            components={{ key: <ShortcutKey className="ml-0" /> }}
+          />
+        </span>
+      </CommandItem>
+      <CommandItem onSelect={() => onPick(TEXTS_PREFIX)}>
+        <TextSearchIcon />
+        <span>
+          <Trans
+            i18nKey="commandSuggestTexts"
             components={{ key: <ShortcutKey className="ml-0" /> }}
           />
         </span>

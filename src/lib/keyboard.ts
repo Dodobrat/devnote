@@ -1,6 +1,7 @@
 import {
   ACTION_PALETTE_SHORTCUT_KEY,
   COMMAND_PALETTE_SHORTCUT_KEY,
+  FIND_IN_NOTES_SHORTCUT_KEY,
   KEYS,
   SAVE_SHORTCUT_KEY,
   SIDEBAR_SHORTCUT_KEY,
@@ -43,6 +44,14 @@ export function isActionPaletteKey(event: ShortcutEvent) {
     hasModifierKey(event) &&
     event.shiftKey &&
     isLetterKey(event, ACTION_PALETTE_SHORTCUT_KEY)
+  );
+}
+
+export function isFindInNotesKey(event: ShortcutEvent) {
+  return (
+    hasModifierKey(event) &&
+    event.shiftKey &&
+    isLetterKey(event, FIND_IN_NOTES_SHORTCUT_KEY)
   );
 }
 
@@ -120,6 +129,7 @@ export function getRemainingShortcutLabel({
 export const SHORTCUT_LABELS = {
   commandPalette: `${MODIFIER_LABEL} + K`,
   actionPalette: `${MODIFIER_LABEL} + Shift + P`,
+  findInNotes: `${MODIFIER_LABEL} + Shift + F`,
   newNote: `${MODIFIER_LABEL} + Enter`,
   saveNote: `${MODIFIER_LABEL} + S`,
   toggleSidebar: `${MODIFIER_LABEL} + B`,

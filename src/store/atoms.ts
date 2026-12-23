@@ -123,6 +123,14 @@ export const setFolderOpenAtom = atom(
 
 export const commandPaletteOpenAtom = atom(false);
 
+// The match picked in the command palette, until the page of its note has selected it.
+export const foundTextAtom = atom<{
+  noteId: Note["id"];
+  line: number;
+  column: number;
+  length: number;
+} | null>(null);
+
 // What the sidebar searches for; it shows the tree when empty.
 export const notesSearchAtom = atom("");
 

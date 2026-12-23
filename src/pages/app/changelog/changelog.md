@@ -39,6 +39,7 @@
 - The search of the sidebar and the command palette also finds folders, and highlights the text it found in amber, as the search of the editor does
 - What the search of the sidebar finds is shown in its folders
 - The command palette is bigger, has every action of the app and of the open note, and shows the folders of the notes it finds
+- Find text in all notes with `Cmd/Ctrl + Shift + F`, or `%` in the command palette: every match with its line, below the note it is in. Pick one to open the note with the match selected
 - A list of the keyboard shortcuts, in the settings and in the command palette
 - Expand and collapse all folders, from the menu next to `Notes`
 - `/` goes to the search of the sidebar

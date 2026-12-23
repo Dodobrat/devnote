@@ -60,8 +60,14 @@ export const en = {
   commandSuggestions: "Suggestions",
   commandSuggestPages: "Start with a <key>/</key> to navigate to a page",
   commandSuggestActions: "Start with a <key>></key> to execute an action",
+  commandSuggestTexts: "Start with a <key>%</key> to find text in all notes",
   commandSuggestNotes:
     "Start with a word to search for notes and folders by name",
+  commandFindInNotes: "Find text in all notes",
+  commandTextHint: "Type to find text in all notes.",
+  commandTextLine: "Line",
+  commandTextLimit:
+    "Only the first {{count}} matches are shown. Type more to find fewer.",
   commandPages: "Pages",
   commandGoTo: "Go to {{path}}",
   commandNotes: "Notes",

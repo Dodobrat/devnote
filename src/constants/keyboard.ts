@@ -3,6 +3,8 @@
 export const COMMAND_PALETTE_SHORTCUT_KEY = "k";
 // With Shift: the command palette on its actions, as in VS Code.
 export const ACTION_PALETTE_SHORTCUT_KEY = "p";
+// With Shift: the command palette on the text of the notes. Without it the editor searches in the open one.
+export const FIND_IN_NOTES_SHORTCUT_KEY = "f";
 export const SAVE_SHORTCUT_KEY = "s";
 export const SIDEBAR_SHORTCUT_KEY = "b";
 

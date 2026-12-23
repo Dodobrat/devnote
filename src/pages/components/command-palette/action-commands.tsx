@@ -17,6 +17,7 @@ import {
   SearchIcon,
   StickyNotePlusIcon,
   SunIcon,
+  TextSearchIcon,
   Trash2Icon,
   UnfoldVerticalIcon,
   UploadIcon,
@@ -53,6 +54,7 @@ type ActionCommandsProps = {
   note: Note | null;
   onDone: () => void;
   onOpenNoteDialog: (dialog: NoteDialog) => void;
+  onFindInNotes: () => void;
   onNewFolder: () => void;
   onImport: () => void;
   onShowShortcuts: () => void;
@@ -62,6 +64,7 @@ export function ActionCommands({
   note,
   onDone,
   onOpenNoteDialog,
+  onFindInNotes,
   onNewFolder,
   onImport,
   onShowShortcuts,
@@ -135,6 +138,12 @@ export function ActionCommands({
             Icon: SearchIcon,
             run: focusNotesSearch,
             shortcut: SHORTCUT_LABELS.searchNotes,
+          },
+          {
+            label: t("commandFindInNotes"),
+            Icon: TextSearchIcon,
+            run: onFindInNotes,
+            shortcut: SHORTCUT_LABELS.findInNotes,
           },
           {
             label: t("foldersExpandAll"),

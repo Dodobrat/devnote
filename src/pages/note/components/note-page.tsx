@@ -7,6 +7,7 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
+import type { EditorView } from "@uiw/react-codemirror";
 import { useAtomValue, useSetAtom } from "jotai";
 
 import { notesApi } from "~/api/notes/notes";
@@ -29,6 +30,7 @@ import {
 
 import { useAutosave } from "../hooks/use-autosave";
 import { useDraft } from "../hooks/use-draft";
+import { useShowFoundText } from "../hooks/use-show-found-text";
 import { continueSavedNewNote } from "../lib/saved-new-note";
 import { NoteEditor } from "./note-editor";
 import { SaveNoteButton } from "./save-note-button";
@@ -74,6 +76,8 @@ function SavedNote({ note }: { note: Note }) {
   const setNoteNumbered = useSetAtom(setNoteNumberedAtom);
   const { draft, setDraft, isDirty, addSentText } = useDraft(note.note);
   const [isTitleDialogOpen, setIsTitleDialogOpen] = useState(false);
+  const [view, setView] = useState<EditorView | null>(null);
+  useShowFoundText({ noteId: note.id, view });
 
   const saveMutation = useMutation({
     mutationFn: (changes: Pick<Note, "id" | "note">) =>
@@ -111,7 +115,10 @@ function SavedNote({ note }: { note: Note }) {
         onLineNumbersChange={(isNumbered) =>
           setNoteNumbered({ id: note.id, isNumbered })
         }
-        onReady={(view) => continueSavedNewNote({ noteId: note.id, view })}
+        onReady={(readyView) => {
+          continueSavedNewNote({ noteId: note.id, view: readyView });
+          setView(readyView);
+        }}
       />
       <EditNoteTitleDialog
         note={note}

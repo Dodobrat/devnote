@@ -1,5 +1,4 @@
-const escapeRegExp = (text: string) =>
-  text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+import { escapeRegExp } from "~/lib/notes/note-search";
 
 /** Wraps every occurrence of `search` in <mark>, in any case, like a Cmd+F search. */
 export function HighlightedText({
