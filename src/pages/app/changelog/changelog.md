@@ -12,6 +12,9 @@
 - A selected image has buttons for its place in the line: text at its top, middle or bottom, centered, or the full width with no text beside it. `Tab` goes to them, and each has a tooltip
 - Images written as an `<img>` tag are drawn too, in the size of its `width` or `height`, with the same buttons as the others
 - An export has the images of the notes, and an import of that `.zip` brings them back
+- Highlighted text, written as `==text==`: `Cmd/Ctrl + Shift + H`
+- Footnotes: `Cmd/Ctrl + Alt + F` puts a number after the word and the cursor in its footnote, at the end of the note. Hover the number to read the footnote. Click it, or press `Alt + Enter` next to it, to go there, and the same in the footnote to come back
+- Comments, which other apps leave out: `Cmd/Ctrl + /` makes one of the selected text or of the line
 - Links between notes: type `@` and pick a note, or type its path, as in `@../Work/API/`. `../` goes one folder up
 - Links to notes show the icons and colors of the note and its folders
 - A link to a note follows it when it is moved or renamed, and is struck through when it is deleted

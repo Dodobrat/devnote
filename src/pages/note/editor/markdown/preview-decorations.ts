@@ -10,6 +10,12 @@ import {
 import { parseImageAddress } from "~/lib/notes/note-images";
 import { isNoteLink } from "~/lib/notes/note-links";
 
+import {
+  findDefinition,
+  footnoteDefinitions,
+} from "../footnotes/footnote-syntax";
+import { FOOTNOTE_CLASS, getFootnoteLabel } from "../footnotes/footnotes";
+import { getCommentMarks } from "../formatting/comments";
 import { type ImageInText, listImages } from "../images/find-image";
 import { ImageWidget } from "../images/image-widget";
 import { getLinkParts } from "../links/find-link";
@@ -18,8 +24,9 @@ import {
   createLinkIcon,
   PLAIN_LINK_TEXT,
 } from "../links/link-decorations";
-import type { SyntaxNode } from "../syntax-tree";
+import { findCodeBlock, type SyntaxNode } from "../syntax-tree";
 import { CodeLanguageWidget } from "./code-language-menu";
+import { COMMENT_START } from "./comment-widget";
 import { createTableDecorations } from "./table-decorations";
 import { TaskWidget } from "./task-widget";
 import { getTaskState } from "./tasks";
@@ -39,6 +46,7 @@ const LINES = {
   code: createLineDecoration("cm-code-line"),
   codeStart: createLineDecoration("cm-code-start"),
   codeEnd: createLineDecoration("cm-code-end"),
+  footnote: createLineDecoration("cm-footnote-line"),
 } as const;
 
 const MARKS = {
@@ -46,6 +54,9 @@ const MARKS = {
   bullet: createMark("cm-bullet"),
   quote: createMark("cm-quote-mark"),
   inlineCode: createMark("cm-inline-code"),
+  highlight: createMark("cm-highlight"),
+  comment: createMark("cm-comment"),
+  footnote: createMark(FOOTNOTE_CLASS),
   openTask: createMark("cm-open-task"),
   doneTask: createMark("cm-done-task"),
 } as const;
@@ -141,6 +152,36 @@ export function createPreview({
     decorations.push(...hiddenRanges);
     linkMarks.push(...hiddenRanges);
     atomicRanges.push(...hiddenRanges);
+  };
+
+  // The cursor goes over it as one character, which is also how it is deleted.
+  const addFootnoteLabel = (node: SyntaxNode) => {
+    const { from, to } = getFootnoteLabel(node);
+    addMark(MARKS.footnote, from, to);
+    addMark(HIDDEN, node.from, from);
+    addMark(HIDDEN, to, node.to);
+    atomicRanges.push(HIDDEN.range(node.from, node.to));
+  };
+
+  const addFootnoteReference = (node: SyntaxNode) => {
+    const { from, to } = getFootnoteLabel(node);
+    const definitions = state.field(footnoteDefinitions);
+    // Without a footnote it is only text, as on GitHub.
+    if (
+      findDefinition({ definitions, label: doc.sliceString(from, to) }) !==
+      undefined
+    )
+      addFootnoteLabel(node);
+  };
+
+  const addComment = (node: SyntaxNode) => {
+    // The languages of code blocks have comments of the same name.
+    if (findCodeBlock({ state, range: node })) return;
+    const { open, close } = getCommentMarks({ state, comment: node });
+    const isShown = hasCursorIn({ from: open.from, to: close.to });
+    addMark(MARKS.comment, open.from, close.to);
+    addMark(isShown ? MARKS.shown : COMMENT_START, open.from, open.to);
+    addMark(isShown ? MARKS.shown : HIDDEN, close.from, close.to);
   };
 
   // The text of an image shows only while the selection is in it, to edit the description. The image stays after its markdown, but
@@ -251,6 +292,15 @@ export function createPreview({
         addMark(MARKS.inlineCode, node.from, node.to);
         addInlineFormat(node);
       },
+      Highlight: (node) => {
+        addMark(MARKS.highlight, node.from, node.to);
+        addInlineFormat(node);
+      },
+      Comment: addComment,
+      CommentBlock: addComment,
+      FootnoteReference: addFootnoteReference,
+      FootnoteDefinition: (node) => addLines(LINES.footnote, node),
+      FootnoteLabel: addFootnoteLabel,
       Link: addLink,
       Task: addTask,
       ListMark: ({ from, to, parent: item }) => {

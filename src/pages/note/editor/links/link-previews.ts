@@ -23,7 +23,7 @@ import { hyperlinks } from "./hyperlinks";
 import { noteLinks, noteLinksFacet } from "./note-links";
 
 // As long as the tooltips of the app wait.
-const HOVER_TIME_MS = 500;
+export const HOVER_TIME_MS = 500;
 
 // CodeMirror takes the pointer to be on a preview from this far outside it. Any closer to its link, and the preview would stay open
 // over the bottom of the other links in the line.
@@ -46,8 +46,17 @@ const createAddressPreview = (address: string) => {
   return { dom };
 };
 
-// An editor of its own, so the note looks as it does when it is open.
-const createNotePreview = (note: Note, { state }: EditorView) => {
+// An editor of its own, so the text looks as it does in a note that is open.
+export function createTextPreview({
+  view: { state },
+  text,
+  folderId,
+}: {
+  view: EditorView;
+  text: string;
+  // Where the paths of its links start, when that is not the folder of the open note.
+  folderId?: string;
+}) {
   const dom = document.createElement("div");
   dom.className = "cm-note-preview";
   const content = document.createElement("div");
@@ -59,7 +68,7 @@ const createNotePreview = (note: Note, { state }: EditorView) => {
   const images = state.facet(noteImagesFacet);
   const preview = new EditorView({
     parent: content,
-    doc: note.note,
+    doc: text,
     extensions: [
       EditorView.editable.of(false),
       EDITOR_THEMES[state.facet(EditorView.darkTheme) ? "dark" : "light"],
@@ -67,8 +76,9 @@ const createNotePreview = (note: Note, { state }: EditorView) => {
       markdownPreview,
       hyperlinks,
       noteLinks,
-      // The paths of its links start from its own folder.
-      links ? noteLinksFacet.of({ ...links, folderId: note.folderId }) : [],
+      links
+        ? noteLinksFacet.of({ ...links, folderId: folderId ?? links.folderId })
+        : [],
       images ? noteImagesFacet.of(images) : [],
     ],
   });
@@ -77,7 +87,10 @@ const createNotePreview = (note: Note, { state }: EditorView) => {
     mount: () => preview.requestMeasure(),
     destroy: () => preview.destroy(),
   };
-};
+}
+
+const createNotePreview = ({ note: text, folderId }: Note, view: EditorView) =>
+  createTextPreview({ view, text, folderId });
 
 const createEditButton = (view: EditorView, from: number, to: number) => {
   const button = document.createElement("button");

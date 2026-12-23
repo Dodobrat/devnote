@@ -15,6 +15,7 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 - `formatting/`: the commands that change the text. `formatting.ts` is the table of them, the other files have one kind each.
 - `markdown/`: the language, its completions, and how it is drawn.
 - `links/` and `images/`: all there is about each, with the hook that gives them the stored notes and images.
+- `footnotes/`: their syntax, the commands and the preview.
 
 - The two note pages (a note, a new one) are each a `NoteEditor` with their own way to save. What differs
   between them is in the page, never a check of the route inside a shared component.
@@ -41,8 +42,9 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 ## Markdown drawn as rich text
 
 - The text in the editor is the markdown that is stored. `markdown/markdown-preview.ts` only decorates it, so no note is ever
-  rewritten by opening it. A format that markdown (GFM) does not have, such as underline, is not offered. The one exception is a task in
-  progress, `- [-]`: `markdown/tasks.ts` teaches it to the parser and to the Enter key, and other apps show its mark as text.
+  rewritten by opening it. A format that markdown (GFM) does not have, such as underline, is not offered. The exceptions are a task in
+  progress, `- [-]`, which `markdown/tasks.ts` teaches to the parser and to the Enter key, and a highlight, `==text==`
+  (`markdown/highlight.ts`). Other apps may show their marks as text.
 - Text moves as little as possible when the cursor goes through it. A mark is always drawn as something of the same width
   (bullets, quotes), or shows only while the cursor is in its own word (bold and the like) or line (headings, the marks of a code
   block). The address of a link and the markdown of an image show only when the selection is inside them. No mark is higher than
@@ -55,7 +57,18 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
   held in the text, the toolbar shows what is left to press below its buttons (`toolbar/use-held-modifiers.ts`).
   Code blocks are beside it (`formatting/code-blocks.ts`), as they take a language; the toolbar and the completions offer the same ones (`CODE_BLOCKS`), and so does the menu in each block (`markdown/code-language-menu.tsx`).
 - The toolbar is a panel over the top of the text. The padding of `.cm-scroller` makes room for it, and is also how far from the
-  top a line that is scrolled to stops. At the bottom that is its `scroll-padding-bottom`.
+  top a line that is scrolled to stops. At the bottom that is its `scroll-padding-bottom`, never
+  in percent: `code-editor.tsx` reads it, and would get no number.
+- A comment is an HTML one, `<!-- text -->`, which other apps leave out. It is drawn as `// text`. Its command is not CodeMirror's own, which
+  only takes whole lines (`formatting/comments.ts`).
+
+## Footnotes
+
+- `[^1]` in the text, and `[^1]: text` at the start of a line. The next paragraphs of one are indented by four spaces. A reference
+  without a footnote is drawn as text.
+- Its mark is one unit for the cursor and for Backspace, and never shows: a click on it goes to the footnote, and back.
+- Where the footnotes are is read from the text (`footnoteDefinitions`), as the syntax tree may not reach the end of a long note.
+  What needs the tree there asks for `parseWholeText`.
 
 ## Links and their previews
 

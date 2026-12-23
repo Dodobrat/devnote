@@ -1,13 +1,12 @@
-import {
-  insertNewlineContinueMarkup,
-  type markdown,
-} from "@codemirror/lang-markdown";
+import { insertNewlineContinueMarkup } from "@codemirror/lang-markdown";
 import {
   type Command,
   type Extension,
   keymap,
   Prec,
 } from "@uiw/react-codemirror";
+
+import type { MarkdownExtension } from "../syntax-tree";
 
 // What is in the brackets of a task. GFM has no started tasks: other apps show the `[-]` of one as plain text.
 export const TASK_MARKS = { open: " ", started: "-", done: "x" } as const;
@@ -19,10 +18,6 @@ export function getTaskState(mark: string): TaskState {
   if (mark === TASK_MARKS.open) return "open";
   return mark === TASK_MARKS.started ? "started" : "done";
 }
-
-type MarkdownExtension = NonNullable<
-  NonNullable<Parameters<typeof markdown>[0]>["extensions"]
->;
 
 // Takes the place of the parser of GFM tasks, by its name, to also read the started ones.
 export const taskParser: MarkdownExtension = {

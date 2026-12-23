@@ -30,7 +30,7 @@ const createText = ({
 
 ## Text
 
-**Bold**, *italic*, ~~strikethrough~~ and \`inline code\`. Together: ***bold and italic***, **bold with \`code\`**, ~~*struck italic*~~.
+**Bold**, *italic*, ~~strikethrough~~, ==highlighted== and \`inline code\`. Together: ***bold and italic***, **bold with \`code\`**, ~~*struck italic*~~, ==a highlight with **bold** and \`code\`==.
 
 A long paragraph, to see how lines wrap. The marks of a format show only while the cursor is in its words, so the text stays where it is when the cursor goes through it, and the note is still plain markdown.
 
@@ -43,6 +43,23 @@ A long paragraph, to see how lines wrap. The marks of a format show only while t
 - Only the address: https://developer.mozilla.org/en-US/docs/Web
 - To an email address: [Write to us](mailto:hello@example.com)
 - To a page of the app: [Settings](/app/settings), or /app/changelog
+
+## Footnotes
+
+A footnote[^1] is written at the end of the note. Hover its number to read it, or click it to go there: the number in front of the footnote comes back. A label can be a word[^label] too, and used twice[^1].
+
+Without a footnote it stays text: [^missing]
+
+## Comments
+
+Only the editor shows a comment <!-- like this one, in a line --> and other apps leave it out.
+
+<!-- A line of its own -->
+
+<!--
+Or several lines,
+with **no** format in them
+-->
 
 ## Tasks
 
@@ -116,6 +133,7 @@ npm run dev -- --port 3000 | grep "ready"
 | :--- | :---: | ---: |
 | One | **Two** | 3 |
 | Four | \`five\` | 6 |
+| ==Seven== | Eight[^1] | 9 <!-- comment --> |
 
 ## Image
 
@@ -138,6 +156,11 @@ Above it
 ---
 
 Below it
+
+[^1]: The text of a footnote, with *italic* and a [link](https://example.com).
+[^label]: One with two paragraphs.
+
+    The second one is indented.
 `;
 
 // A note with every format there is, to see them all in one place.

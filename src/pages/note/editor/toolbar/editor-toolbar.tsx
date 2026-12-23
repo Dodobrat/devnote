@@ -8,14 +8,17 @@ import {
   BoldIcon,
   CodeIcon,
   HashIcon,
+  HighlighterIcon,
   ImageIcon,
   ItalicIcon,
   LinkIcon,
   ListIcon,
   ListOrderedIcon,
   ListTodoIcon,
+  MessageSquareTextIcon,
   MinusIcon,
   StrikethroughIcon,
+  SuperscriptIcon,
   TableIcon,
   TextQuoteIcon,
 } from "lucide-react";
@@ -49,8 +52,10 @@ const TOGGLE_GROUPS = [
       label: "formatStrikethrough",
       Icon: StrikethroughIcon,
     },
+    { action: "highlight", label: "formatHighlight", Icon: HighlighterIcon },
     { action: "inlineCode", label: "formatInlineCode", Icon: CodeIcon },
     { action: "link", label: "formatLink", Icon: LinkIcon },
+    { action: "comment", label: "formatComment", Icon: MessageSquareTextIcon },
   ],
   [
     { action: "taskList", label: "formatTaskList", Icon: ListTodoIcon },
@@ -65,6 +70,7 @@ const TOGGLE_GROUPS = [
 ] as const satisfies readonly (readonly (ToolbarItem & { action: Format })[])[];
 
 const INSERTS = [
+  { action: "footnote", label: "formatFootnote", Icon: SuperscriptIcon },
   { action: "table", label: "formatTable", Icon: TableIcon },
   { action: "horizontalRule", label: "formatRule", Icon: MinusIcon },
 ] as const satisfies readonly ToolbarItem[];
@@ -146,6 +152,7 @@ export function EditorToolbar({
               <ToolbarButton
                 key={item.action}
                 {...item}
+                heldModifiers={heldModifiers}
                 onClick={() => run(item.action)}
               />
             ))}

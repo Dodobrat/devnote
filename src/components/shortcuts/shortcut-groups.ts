@@ -64,10 +64,22 @@ export const SHORTCUT_GROUPS = [
         keys: [getShortcutLabel(FORMATTING_KEYS.strikethrough)],
       },
       {
+        label: "formatHighlight",
+        keys: [getShortcutLabel(FORMATTING_KEYS.highlight)],
+      },
+      {
         label: "formatInlineCode",
         keys: [getShortcutLabel(FORMATTING_KEYS.inlineCode)],
       },
       { label: "formatLink", keys: [getShortcutLabel(FORMATTING_KEYS.link)] },
+      {
+        label: "formatComment",
+        keys: [getShortcutLabel(FORMATTING_KEYS.comment)],
+      },
+      {
+        label: "formatFootnote",
+        keys: [getShortcutLabel(FORMATTING_KEYS.footnote)],
+      },
       { label: "formatText", keys: [getShortcutLabel(FORMATTING_KEYS.text)] },
       {
         label: "shortcutsHeadings",

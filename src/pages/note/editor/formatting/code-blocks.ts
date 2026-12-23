@@ -1,8 +1,8 @@
-import { ensureSyntaxTree, syntaxTree } from "@codemirror/language";
 import type { Command, EditorState, EditorView } from "@uiw/react-codemirror";
 
 import {
   findNodeAround,
+  parseWholeText,
   type SyntaxNode,
   type TextRange,
 } from "../syntax-tree";
@@ -17,8 +17,6 @@ export const CODE_BLOCKS = [
   { tag: "sql", language: "SQL" },
   { tag: "bash", language: "Bash" },
 ] as const satisfies readonly { tag: string; language: string }[];
-
-const PARSE_TIMEOUT_MS = 1000;
 
 const findFencedCode = (
   state: EditorState,
@@ -46,11 +44,7 @@ export function setCodeLanguage({
 
 // The code in the block at a position, without the marks of a quote that the block is in.
 export function getBlockCode(state: EditorState, pos: number) {
-  // To the end of the text: the tree there is may stop in the middle of a long block.
-  const tree =
-    ensureSyntaxTree(state, state.doc.length, PARSE_TIMEOUT_MS) ??
-    syntaxTree(state);
-  let node: SyntaxNode | null = tree.resolveInner(pos, -1);
+  let node: SyntaxNode | null = parseWholeText(state).resolveInner(pos, -1);
   while (node && !node.type.is("FencedCode")) node = node.parent;
   if (!node) return null;
   return node

@@ -1,8 +1,22 @@
-import { syntaxTree } from "@codemirror/language";
+import type { markdown } from "@codemirror/lang-markdown";
+import { ensureSyntaxTree, syntaxTree } from "@codemirror/language";
 import type { EditorState } from "@uiw/react-codemirror";
 
 export type SyntaxNode = ReturnType<ReturnType<typeof syntaxTree>["resolve"]>;
 export type TextRange = { from: number; to: number };
+export type MarkdownExtension = NonNullable<
+  NonNullable<Parameters<typeof markdown>[0]>["extensions"]
+>;
+
+const PARSE_TIMEOUT_MS = 1000;
+
+// To the end of the text: the tree there is may stop in the middle of a long one.
+export function parseWholeText(state: EditorState) {
+  return (
+    ensureSyntaxTree(state, state.doc.length, PARSE_TIMEOUT_MS) ??
+    syntaxTree(state)
+  );
+}
 
 type NodeSearch = {
   state: EditorState;

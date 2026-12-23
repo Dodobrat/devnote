@@ -19,6 +19,7 @@ export const INLINE_FORMATS = {
   bold: { node: "StrongEmphasis", mark: "**" },
   italic: { node: "Emphasis", mark: "*" },
   strikethrough: { node: "Strikethrough", mark: "~~" },
+  highlight: { node: "Highlight", mark: "==" },
   inlineCode: { node: "InlineCode", mark: "`" },
 } as const;
 export type InlineFormat = keyof typeof INLINE_FORMATS;
@@ -53,7 +54,7 @@ export function toggleInlineFormat(format: InlineFormat): Command {
     ];
     const addMarks = ({ from, to }: TextRange) =>
       // Not around marks alone: those of another format that starts or ends at the same place.
-      /[^\s*_~`]/.test(state.sliceDoc(from, to))
+      /[^\s*_~=`]/.test(state.sliceDoc(from, to))
         ? [
             { from, insert: mark },
             { from: to, insert: mark },

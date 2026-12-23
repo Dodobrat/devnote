@@ -15,6 +15,7 @@ export const FORMATTING_KEYS = {
   bold: "Mod-b",
   italic: "Mod-i",
   strikethrough: "Mod-Shift-x",
+  highlight: "Mod-Shift-h",
   inlineCode: "Mod-Shift-e",
   link: "Mod-Shift-u",
   text: "Mod-Alt-0",
@@ -28,6 +29,9 @@ export const FORMATTING_KEYS = {
   bulletList: "Mod-Shift-8",
   taskList: "Mod-Shift-9",
   quote: "Mod-Shift-.",
+  footnote: "Mod-Alt-f",
+  // CodeMirror's own, which every code editor has.
+  comment: "Mod-/",
   taskDone: "Mod-Alt-Enter",
   taskStarted: "Mod-Alt-Shift-Enter",
 } as const;

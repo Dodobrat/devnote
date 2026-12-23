@@ -8,6 +8,7 @@ import {
 import type { Extension } from "@uiw/react-codemirror";
 import type { TFunction } from "i18next";
 
+import { insertFootnote } from "../footnotes/footnotes";
 import { CODE_BLOCKS } from "../formatting/code-blocks";
 import { completeNoteLink, FOLDER_COMPLETION } from "../links/note-links";
 
@@ -15,7 +16,26 @@ const HEADING_LEVELS = [1, 2, 3, 4, 5, 6];
 
 const TYPED_WORD = /\S*$/;
 
-type Snippet = { label: string; apply: string; detail: string };
+type ApplyCompletion = Exclude<Completion["apply"], string | undefined>;
+type Snippet = {
+  label: string;
+  // The template of a snippet, or what to do instead.
+  apply: string | ApplyCompletion;
+  detail: string;
+};
+
+// The editor closes a bracket when it is typed, and what is inserted brings its own.
+const replaceClosedBracket =
+  (apply: ApplyCompletion): ApplyCompletion =>
+  (view, completion, from, to) => {
+    const isInBrackets = /\[[^\]]*\]$/.test(view.state.sliceDoc(from, to + 1));
+    apply(view, completion, from, isInBrackets ? to + 1 : to);
+  };
+
+const applyFootnote: ApplyCompletion = (view, _completion, from, to) => {
+  view.dispatch({ changes: { from, to } });
+  insertFootnote(view);
+};
 
 const createSnippets = (t: TFunction) => {
   const table = (separator: string) =>
@@ -138,6 +158,16 @@ const createSnippets = (t: TFunction) => {
           apply: "---",
           detail: t("completionRule"),
         },
+        {
+          label: "[^1] Footnote",
+          apply: applyFootnote,
+          detail: t("completionFootnote"),
+        },
+        {
+          label: "<!-- Comment -->",
+          apply: "<!-- #{comment} -->",
+          detail: t("completionComment"),
+        },
         { label: "| Table", apply: table("-"), detail: t("completionTable") },
         {
           label: "|:- Left Aligned Table",
@@ -164,7 +194,9 @@ export function markdownCompletions(t: TFunction): Extension {
   const options = createSnippets(t).flatMap(({ name, snippets }, rank) =>
     snippets.map(({ apply, ...completion }): Completion => ({
       ...completion,
-      apply: snippet(apply),
+      apply: replaceClosedBracket(
+        typeof apply === "string" ? snippet(apply) : apply,
+      ),
       section: { name, rank },
     })),
   );

@@ -14,6 +14,7 @@ import {
   type ViewUpdate,
 } from "@uiw/react-codemirror";
 
+import { footnoteDefinitions } from "../footnotes/footnote-syntax";
 import { createPreview, type Preview } from "./preview-decorations";
 
 // A text that is only shown has no cursor.
@@ -140,6 +141,7 @@ const deleteTaskMark: Command = (view) => {
 };
 
 export const markdownPreview: Extension = [
+  footnoteDefinitions,
   previewPlugin,
   Prec.highest(
     keymap.of([

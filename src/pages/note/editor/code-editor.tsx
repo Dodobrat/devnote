@@ -10,6 +10,8 @@ import { isSaveKey } from "~/lib/keyboard";
 import { containedWidthAtom } from "~/store/atoms";
 
 import { EDITOR_THEMES } from "./editor-themes";
+import { footnotePreviews } from "./footnotes/footnote-previews";
+import { footnotes } from "./footnotes/footnotes";
 import {
   type Format,
   formattingKeyBindings,
@@ -123,6 +125,8 @@ export function CodeEditor({
           noteLinks,
           linkedNotes,
           linkPreviews,
+          footnotes,
+          footnotePreviews,
           startedTasks,
           noteImages,
           storedImages,

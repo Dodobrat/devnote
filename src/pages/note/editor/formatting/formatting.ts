@@ -8,7 +8,9 @@ import {
 
 import { FORMATTING_KEYS } from "~/constants/keyboard";
 
+import { insertFootnote } from "../footnotes/footnotes";
 import { findCodeBlock, findNodeAround } from "../syntax-tree";
+import { findCommentAround, toggleTextComment } from "./comments";
 import { editLink, findLinkAround } from "./edit-link";
 import {
   INLINE_FORMATS,
@@ -25,7 +27,8 @@ import {
 } from "./line-formats";
 import { insertBlock } from "./text-edits";
 
-export type Format = InlineFormat | LineFormat | "quote" | "codeBlock" | "link";
+export type Format =
+  InlineFormat | LineFormat | "quote" | "codeBlock" | "link" | "comment";
 
 type FormattingCommand = { key?: string; run: Command };
 
@@ -35,6 +38,10 @@ export const FORMATTING = {
   strikethrough: {
     key: FORMATTING_KEYS.strikethrough,
     run: toggleInlineFormat("strikethrough"),
+  },
+  highlight: {
+    key: FORMATTING_KEYS.highlight,
+    run: toggleInlineFormat("highlight"),
   },
   inlineCode: {
     key: FORMATTING_KEYS.inlineCode,
@@ -63,6 +70,8 @@ export const FORMATTING = {
   },
   link: { key: FORMATTING_KEYS.link, run: editLink },
   quote: { key: FORMATTING_KEYS.quote, run: toggleQuote },
+  comment: { key: FORMATTING_KEYS.comment, run: toggleTextComment },
+  footnote: { key: FORMATTING_KEYS.footnote, run: insertFootnote },
   horizontalRule: { run: insertBlock("---\n#{}") },
   table: {
     run: insertBlock(
@@ -101,5 +110,8 @@ export function getActiveFormats(state: EditorState): Format[] {
     ...(format ? [format] : []),
     ...(QUOTE_START.test(line.text) ? (["quote"] as const) : []),
     ...(findLinkAround({ state, range: main }) ? (["link"] as const) : []),
+    ...(findCommentAround({ state, range: main })
+      ? (["comment"] as const)
+      : []),
   ];
 }

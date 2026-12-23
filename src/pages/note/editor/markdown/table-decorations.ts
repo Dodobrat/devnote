@@ -27,8 +27,8 @@ const PREFIX = Decoration.mark({ class: "cm-table-prefix" });
 // Cells that the header has no column for.
 const EXTRA_CELLS = Decoration.mark({ class: "cm-table-extra" });
 
-// What does not show in a cell: the address of a link, and the marks of formats.
-const HIDDEN_MARKDOWN = /(?<=\])\([^)]*\)|[*~`[\]]/g;
+// What does not show in a cell: the address of a link, and the marks of formats, footnotes and comments.
+const HIDDEN_MARKDOWN = /(?<=\])\([^)]*\)|==|\[\^|<!--|-->|[*~`[\]]/g;
 
 const parseRow = ({
   state: { doc },

@@ -4,11 +4,13 @@ import { replaceImagesWithDescriptions } from "./note-images";
 import { replaceLinksWithTitles } from "./note-links";
 
 const HTML_TAG = /<\/?[^>]+(>|$)/g;
+const FOOTNOTE_REFERENCE = /\[\^[^\s[\]]+\]/g;
 const NOT_WORD_OR_SPACE = /[^\w\s]/g;
 
 const toPlainText = (line: string) =>
   replaceLinksWithTitles(replaceImagesWithDescriptions(line))
     .replace(HTML_TAG, "")
+    .replace(FOOTNOTE_REFERENCE, "")
     .replace(NOT_WORD_OR_SPACE, "")
     .trim();
 
