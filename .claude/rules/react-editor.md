@@ -16,6 +16,7 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 - `formatting/`: the commands that change the text. `formatting.ts` is the table of them, the other files have one kind each.
 - `markdown/`: the language, its completions, and how it is drawn.
 - `links/` and `images/`: all there is about each, with the hook that gives them the stored notes and images.
+- `boards/`: the drawings, made with Excalidraw.
 - `footnotes/`: their syntax, the commands and the preview.
 - `code-runner/`: runs the JavaScript blocks and shows their results.
 
@@ -97,6 +98,19 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 - Deleting an image from a text, or a note, does not delete it from the store: it can come back with an undo.
   `imagesApi.deleteUnused` does that when the app starts, days after it first found the image unused (`unusedSince`).
 - An export has the images as files beside the notes, and an import reads them back under new ids.
+
+## Drawings
+
+- A drawing is an image of the `images` store: an SVG with the scene of Excalidraw in it (`lib/notes/boards.ts`). Nothing else marks it, so
+  what works for images works for drawings, and an SVG that Excalidraw exported with its scene is one too.
+- An edited drawing is stored as a new image, and the text gets its id. Never write over the old one: an undo needs it, and a
+  cloned note shows it. `imagesApi.deleteUnused` removes it later.
+- Every way to close a drawing saves it. Only a save that failed can be discarded.
+- It is stored in the colors of the light theme, without a background. `code-editor.css` turns them dark with the filter Excalidraw uses,
+  which would turn a photo into its negative: that is why the image tool is off.
+- Excalidraw is loaded when a drawing is opened, and only by `loadBoard` and `board-canvas.tsx`. Its fonts come from the app
+  (`excalidraw-fonts.ts`), never from its CDN. Mermaid, which it can convert, is replaced by a stub (`lib/notes/no-mermaid.ts`).
+- While a drawing is open, no key reaches the shortcuts of the app (`board-dialog.tsx`).
 
 ## Running code
 

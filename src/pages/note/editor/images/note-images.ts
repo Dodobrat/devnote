@@ -14,6 +14,7 @@ import {
 } from "~/lib/notes/note-images";
 import type { NoteImage } from "~/schemas/notes/images";
 
+import { getBoardId, openBoardFacet } from "../boards/note-boards";
 import { findImage } from "./find-image";
 
 type NoteImages = {
@@ -69,6 +70,16 @@ export function editImage({ view, pos }: { view: EditorView; pos: number }) {
   return true;
 }
 
+// Opens a drawing, and selects the description of any other image.
+export function openImage({ view, pos }: { view: EditorView; pos: number }) {
+  const image = findImage({ state: view.state, pos });
+  const imageId = image && getBoardId(parseImageAddress(image.address).address);
+  const openBoard = view.state.facet(openBoardFacet);
+  if (!imageId || !openBoard) return editImage({ view, pos });
+  openBoard({ view, imageId });
+  return true;
+}
+
 const isImage = ({ type }: File) => type.startsWith("image/");
 
 const addImages = (view: EditorView, data: DataTransfer | null) => {
@@ -98,7 +109,10 @@ const imageFiles = EditorView.domEventHandlers({
 export const editImageAtCursor: Command = (view) =>
   editImage({ view, pos: view.state.selection.main.from });
 
+export const openImageAtCursor: Command = (view) =>
+  openImage({ view, pos: view.state.selection.main.from });
+
 export const noteImages: Extension = [
   imageFiles,
-  keymap.of([{ key: "Alt-Enter", run: editImageAtCursor }]),
+  keymap.of([{ key: "Alt-Enter", run: openImageAtCursor }]),
 ];

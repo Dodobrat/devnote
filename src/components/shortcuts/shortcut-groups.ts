@@ -135,6 +135,7 @@ export const SHORTCUT_GROUPS = [
         label: "shortcutsOpenAtCursor",
         keys: [getShortcutLabel("Alt-Enter")],
       },
+      { label: "shortcutsBoardDone", keys: [SHORTCUT_LABELS.saveNote] },
       { label: "shortcutsRunCode", keys: [getShortcutLabel(RUN_CODE_KEY)] },
       {
         label: "shortcutsIndent",

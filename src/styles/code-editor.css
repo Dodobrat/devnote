@@ -444,6 +444,11 @@
     }
   }
 
+  /* A drawing is stored in the colors of the light theme. This is how Excalidraw itself makes the dark ones. */
+  .dark & .cm-editor .cm-image[data-board] img {
+    filter: invert(93%) hue-rotate(180deg);
+  }
+
   & .cm-editor .cm-image-selected img {
     outline: 2px solid var(--primary);
     outline-offset: 2px;

@@ -100,7 +100,8 @@ export const en = {
   shortcutsUndo: "Undo",
   shortcutsRedo: "Redo",
   shortcutsCompletions: "Show suggestions",
-  shortcutsOpenAtCursor: "Open a link or footnote, or edit an image",
+  shortcutsOpenAtCursor: "Open a link, footnote or drawing, or edit an image",
+  shortcutsBoardDone: "Finish a drawing and put it in the note",
   shortcutsRunCode: "Run the JavaScript block",
   shortcutsIndent: "Indent more or less",
   shortcutsSelectLine: "Select line",
@@ -335,6 +336,7 @@ Paste or drop an image to add it
   formatTable: "Table",
   formatRule: "Horizontal rule",
   formatImage: "Image",
+  formatBoard: "Drawing",
   editorImageFailed: "Failed to add the image",
   editorLineNumbers: "Line numbers",
 
@@ -357,6 +359,14 @@ Paste or drop an image to add it
   imageLayoutCenter: "Centered, no text beside it",
   imageLayoutFull: "Full width, no text beside it",
   imageEditDescription: "Edit description",
+
+  // Drawings
+  boardTitle: "Drawing",
+  boardDescription: "Drawing",
+  boardEdit: "Edit drawing",
+  boardDone: "Done",
+  boardLoading: "Loading the drawing",
+  boardSaveFailed: "Failed to save the drawing",
 
   // Editor search
   editorSearch: "Search text",

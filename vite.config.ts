@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 import { devtools } from "@tanstack/devtools-vite";
@@ -6,11 +7,34 @@ import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
+import { excalidrawFonts } from "./excalidraw-fonts.ts";
 import { pwaOptions } from "./pwa.config.ts";
 
 // https://vite.dev/config/
 export default defineConfig({
-  resolve: { tsconfigPaths: true },
+  resolve: {
+    tsconfigPaths: true,
+    alias: {
+      "@excalidraw/mermaid-to-excalidraw": fileURLToPath(
+        new URL("./src/lib/notes/no-mermaid.ts", import.meta.url),
+      ),
+    },
+  },
+  build: {
+    rolldownOptions: {
+      output: {
+        // The translations of Excalidraw, in a folder of their own for `pwa.config.ts` to leave them out. The other two files
+        // there are not translations to the app: it needs them.
+        chunkFileNames: ({ facadeModuleId }) =>
+          facadeModuleId &&
+          /\/excalidraw\/dist\/prod\/locales\/(?!en-|percentages-)/.test(
+            facadeModuleId,
+          )
+            ? "assets/excalidraw-locales/[name]-[hash].js"
+            : "assets/[name]-[hash].js",
+      },
+    },
+  },
   plugins: [
     // First, as it asks. It also takes the devtools out of the production build.
     devtools(),
@@ -30,6 +54,7 @@ export default defineConfig({
     react(),
     babel({ presets: [reactCompilerPreset()] }),
     tailwindcss(),
+    excalidrawFonts(),
     VitePWA(pwaOptions),
   ],
   server: { open: true, host: "0.0.0.0" },

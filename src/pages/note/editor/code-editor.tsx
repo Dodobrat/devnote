@@ -9,6 +9,8 @@ import { useTheme } from "~/hooks/use-theme";
 import { isSaveKey } from "~/lib/keyboard";
 import { containedWidthAtom } from "~/store/atoms";
 
+import { BoardDialog } from "./boards/board-dialog";
+import { openBoardFacet, type OpenedBoard } from "./boards/note-boards";
 import { codeResults } from "./code-runner/code-results";
 import { EDITOR_THEMES } from "./editor-themes";
 import { footnotePreviews } from "./footnotes/footnote-previews";
@@ -87,6 +89,7 @@ export function CodeEditor({
   const isContainedWidth = useAtomValue(containedWidthAtom);
   const linkedNotes = useNoteLinks(folderId);
   const storedImages = useNoteImages();
+  const [openedBoard, setOpenedBoard] = useState<OpenedBoard | null>(null);
   const [view, setView] = useState<EditorView | null>(null);
   const editorText = useEditorText({ view, value, onChange });
   const reportReady = useEffectEvent((readyView: EditorView) =>
@@ -141,6 +144,7 @@ export function CodeEditor({
           codeResults,
           noteImages,
           storedImages,
+          openBoardFacet.of(setOpenedBoard),
           imageToolbar,
           hasLineNumbers ? lineNumbers : [],
           searchPanel,
@@ -157,6 +161,9 @@ export function CodeEditor({
           view.focus();
         }}
       />
+      {openedBoard && (
+        <BoardDialog {...openedBoard} onClose={() => setOpenedBoard(null)} />
+      )}
     </div>
   );
 }

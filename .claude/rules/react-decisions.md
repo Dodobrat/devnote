@@ -71,7 +71,9 @@ changed in the folder is never read back.
 ## PWA
 
 - `src/sw.ts` serves page loads network first, so a reload always gets the newest version; the precached shell is only the offline
-  fallback. Do not switch navigation to cache first. Everything a page needs is precached, fonts included.
+  fallback. Do not switch navigation to cache first. Everything a page needs is precached, fonts included, and so is Excalidraw: the first
+  visit is online anyway, and drawings have to work offline after it. Only its translations and its font for Chinese and
+  Japanese (12 MB) are left out (`pwa.config.ts`).
 - A new service worker waits until the user accepts the update toast (`useServiceWorkerPrompt`). Nothing else reloads the page: it
   could cost unsaved text.
 - Icons are generated: edit the SVGs in `public/`, then run `npm run codegen:pwa-assets`. Do not edit the PNGs.

@@ -17,6 +17,7 @@ import {
   ListTodoIcon,
   MessageSquareTextIcon,
   MinusIcon,
+  ShapesIcon,
   SquarePlayIcon,
   StrikethroughIcon,
   SuperscriptIcon,
@@ -27,6 +28,7 @@ import {
 import { imageTypeSchema } from "~/schemas/notes/images";
 import { containedWidthAtom } from "~/store/atoms";
 
+import { openBoardFacet } from "../boards/note-boards";
 import type { CodeEditor } from "../code-editor";
 import {
   type Format,
@@ -156,6 +158,13 @@ export function EditorToolbar({
               onClick={() => run("runnableCode")}
             />
             <ImageButton view={view} />
+            <ToolbarButton
+              label="formatBoard"
+              Icon={ShapesIcon}
+              onClick={() =>
+                view?.state.facet(openBoardFacet)?.({ view, imageId: null })
+              }
+            />
             {INSERTS.map((item) => (
               <ToolbarButton
                 key={item.action}
