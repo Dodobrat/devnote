@@ -524,7 +524,7 @@
     color: var(--popover-foreground);
   }
 
-  /* Completions. */
+  /* Completions, as the toolbar and its menus look. */
 
   & .cm-editor .cm-tooltip-autocomplete {
     overflow: hidden;
@@ -534,34 +534,55 @@
     color: var(--popover-foreground);
 
     & > ul {
-      font-family: var(--font-mono);
+      max-width: min(40rem, 100vw - 2rem);
+      max-height: min(18rem, 40svh);
+      padding: 0.25rem;
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
     }
 
     & > ul > completion-section {
-      padding: 0.5rem;
-      border-bottom: 1px solid var(--border);
-      background: var(--muted);
+      display: block;
+      padding: 0.375rem 0.5rem;
+      border-bottom: none;
       color: var(--muted-foreground);
-      font-weight: 700;
+      font-size: 0.75rem;
+      font-weight: 500;
       opacity: 1;
     }
 
     & > ul > li {
-      padding: 0.25rem 0.5rem;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1.5rem;
+      padding: 0.375rem 0.5rem;
+      border-radius: var(--radius-sm);
     }
 
     & > ul > li[aria-selected] {
-      background: color-mix(in oklab, var(--primary) 12%, transparent);
-      color: inherit;
+      background: var(--muted);
+      color: var(--foreground);
+    }
+
+    & :is(.cm-completionLabel, .cm-completionDetail) {
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     & .cm-completionLabel {
-      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    & .cm-completionMatchedText {
+      text-decoration: none;
     }
 
     & .cm-completionDetail {
+      margin-inline-start: 0;
       color: var(--muted-foreground);
-      font-size: 0.875em;
+      font-size: 0.75rem;
+      font-style: normal;
     }
   }
 }

@@ -119,6 +119,10 @@ export const SHORTCUT_GROUPS = [
       },
       { label: "editorSearch", keys: [getShortcutLabel("Mod-f")] },
       {
+        label: "shortcutsCompletions",
+        keys: [getShortcutLabel("Ctrl-Space")],
+      },
+      {
         label: "shortcutsOpenAtCursor",
         keys: [getShortcutLabel("Alt-Enter")],
       },

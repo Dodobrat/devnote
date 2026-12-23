@@ -23,6 +23,7 @@
 - An arrow after a link shows where it goes: up and out of the app, or to another page in it
 - Tables are as wide as the text, with columns that line up and fit what is in them. Long text wraps in its cell, and the note keeps its pipes and dashes
 - Code blocks are boxes with their language on top. Click it to pick another one, or the button next to it to copy the code
+- `Ctrl + Space` shows the suggestions of the editor
 - Line numbers, with the last button of the toolbar. Each note remembers if it shows them
 - The edges of the toolbar fade where there is more of it to scroll to
 - Inline code stands out more from the text around it
@@ -60,6 +61,7 @@
 - Contained width fits 80 characters in a line instead of 65
 - Dialogs on mobile instead of drawers
 - Tooltips wait half a second before they show
+- The suggestions of the editor look like its toolbar, and open by themselves only after a character that starts one, such as `#` or `-`
 - New design of the settings page
 - The link to GitHub is on this page instead of in the sidebar
 - Import takes `.md` and `.zip` files at once
@@ -68,6 +70,7 @@
 ### Fixes
 
 - Selected text in the editor was hard to read
+- The arrow of a tooltip covered the border of the shortcut in it
 - A letter deleted at the moment of an autosave came back, and the cursor jumped to the start of the note
 - Typing after `>` in the command palette found no actions
 - The loading screen follows the chosen theme

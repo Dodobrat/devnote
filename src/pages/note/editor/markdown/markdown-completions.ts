@@ -16,6 +16,9 @@ const HEADING_LEVELS = [1, 2, 3, 4, 5, 6];
 
 const TYPED_WORD = /\S*$/;
 
+// Not a number: most of them are not the start of a list.
+const STARTS_WITH_MARK = /^[^\s\w]/;
+
 type ApplyCompletion = Exclude<Completion["apply"], string | undefined>;
 type Snippet = {
   label: string;
@@ -189,7 +192,8 @@ const createSnippets = (t: TFunction) => {
   ] satisfies { name: string; snippets: Snippet[] }[];
 };
 
-// Links to other notes, and snippets for the elements of markdown. All of them are offered each time: CodeMirror filters by the typed word.
+// Links to other notes, and snippets for the elements of markdown. They open by themselves only after a typed mark, and with
+// the shortcut anywhere. All of them are offered each time: CodeMirror filters by the typed word.
 export function markdownCompletions(t: TFunction): Extension {
   const options = createSnippets(t).flatMap(({ name, snippets }, rank) =>
     snippets.map(({ apply, ...completion }): Completion => ({
@@ -201,10 +205,15 @@ export function markdownCompletions(t: TFunction): Extension {
     })),
   );
 
-  const complete = ({ state, pos }: CompletionContext): CompletionResult => {
+  const complete = ({
+    state,
+    pos,
+    explicit,
+  }: CompletionContext): CompletionResult | null => {
     const line = state.doc.lineAt(pos);
     const word =
       TYPED_WORD.exec(line.text.slice(0, pos - line.from))?.[0] ?? "";
+    if (!explicit && !STARTS_WITH_MARK.test(word)) return null;
     return { from: pos - word.length, options };
   };
 
@@ -214,5 +223,6 @@ export function markdownCompletions(t: TFunction): Extension {
     activateOnCompletion: ({ type }) => type === FOLDER_COMPLETION,
     filterStrict: true,
     icons: false,
+    tooltipClass: () => "shadow-md",
   });
 }

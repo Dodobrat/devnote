@@ -92,6 +92,7 @@ export const en = {
   shortcutsEditing: "Editing",
   shortcutsUndo: "Undo",
   shortcutsRedo: "Redo",
+  shortcutsCompletions: "Show suggestions",
   shortcutsOpenAtCursor: "Open a link or footnote, or edit an image",
   shortcutsIndent: "Indent more or less",
   shortcutsSelectLine: "Select line",

@@ -9,7 +9,8 @@ export function TooltipShortcut({
     <kbd
       data-slot="kbd"
       className={cn(
-        "border border-background/40 bg-background/15 px-1 font-sans",
+        // Over the arrow of the tooltip, which reaches into it.
+        "z-51! border border-background/40 bg-background/15 px-1 font-sans",
         className,
       )}
       {...props}
