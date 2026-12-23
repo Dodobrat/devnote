@@ -20,6 +20,7 @@ import {
 } from "../links/link-decorations";
 import type { SyntaxNode } from "../syntax-tree";
 import { CodeLanguageWidget } from "./code-language-menu";
+import { createTableDecorations } from "./table-decorations";
 import { TaskWidget } from "./task-widget";
 import { getTaskState } from "./tasks";
 
@@ -59,6 +60,8 @@ export type Preview = {
   atomicRanges: DecorationSet;
   // The marks of links, which stay hidden with the cursor beside them.
   linkMarks: DecorationSet;
+  // Around all the others.
+  tableCells: DecorationSet;
 };
 
 export function createPreview({
@@ -72,6 +75,7 @@ export function createPreview({
   const decorations: Range<Decoration>[] = [];
   const atomicRanges: Range<Decoration>[] = [];
   const linkMarks: Range<Decoration>[] = [];
+  const tableCells: Range<Decoration>[] = [];
 
   // Only a cursor shows marks. Selected text stays as it is, so making it bold moves nothing.
   const hasCursorIn = ({ from, to }: { from: number; to: number }) =>
@@ -227,6 +231,18 @@ export function createPreview({
       );
     };
 
+    const addTable = (table: SyntaxNode) => {
+      const { lines, hiddenSpaces, cells } = createTableDecorations({
+        state,
+        table,
+        visibleRange,
+        cursors: selection.filter(({ empty }) => empty).map(({ head }) => head),
+      });
+      decorations.push(...lines, ...hiddenSpaces);
+      atomicRanges.push(...hiddenSpaces);
+      tableCells.push(...cells);
+    };
+
     const drawNode: Record<string, (node: SyntaxNode) => void> = {
       StrongEmphasis: addInlineFormat,
       Emphasis: addInlineFormat,
@@ -248,6 +264,7 @@ export function createPreview({
         if (!hasCursorIn(line)) decorations.push(LINES.rule.range(line.from));
       },
       FencedCode: addCodeBlock,
+      Table: addTable,
     };
 
     syntaxTree(state).iterate({
@@ -265,5 +282,6 @@ export function createPreview({
     decorations: Decoration.set(decorations, true),
     atomicRanges: Decoration.set(atomicRanges, true),
     linkMarks: Decoration.set(linkMarks, true),
+    tableCells: Decoration.set(tableCells, true),
   };
 }

@@ -128,7 +128,9 @@
   }
 
   /* Drawn over the mark itself, which keeps its place. */
-  & .cm-editor :is(.cm-bullet, .cm-quote-mark, .cm-rule) {
+  &
+    .cm-editor
+    :is(.cm-bullet, .cm-quote-mark, .cm-rule, .cm-table-pipe, .cm-table-line) {
     &,
     & * {
       color: transparent;
@@ -154,6 +156,64 @@
   & .cm-editor .cm-rule {
     background: linear-gradient(var(--border), var(--border)) center / 100% 1px
       no-repeat;
+  }
+
+  /* The columns are in the line itself (markdown/table-decorations.ts). */
+  & .cm-editor .cm-table-row {
+    --table-row-padding: 0.25rem;
+
+    display: grid;
+    padding-block: var(--table-row-padding);
+
+    /* In a grid, the number of the line starts above the padding. */
+    &::before {
+      margin-block-start: var(--table-row-padding);
+    }
+
+    /* Each has its column, also when the cell before it is empty and has no element. */
+    & > * {
+      grid-row: 1;
+      min-width: 0;
+    }
+  }
+
+  & .cm-editor .cm-table-prefix {
+    grid-column: 1;
+    white-space: pre;
+  }
+
+  /* As high as its row, also when a cell wraps. */
+  & .cm-editor .cm-table-pipe {
+    margin-block: calc(-1 * var(--table-row-padding));
+    padding-block: var(--table-row-padding);
+    background: linear-gradient(var(--border), var(--border)) center / 1px 100%
+      no-repeat;
+    white-space: pre;
+  }
+
+  & .cm-editor .cm-table-extra {
+    grid-row: 2;
+    grid-column: 2 / -1;
+    color: var(--muted-foreground);
+  }
+
+  /* A cell that wraps has its other lines below its first word, not below the space before it. */
+  & .cm-editor .cm-table-cell-spaced {
+    padding-inline-start: 1ch;
+    text-indent: -1ch;
+  }
+
+  & .cm-editor .cm-table-separator {
+    --table-row-padding: 0;
+  }
+
+  /* The dashes, as one line from the first pipe to the last. */
+  & .cm-editor .cm-table-line .cm-table-cell {
+    overflow: hidden;
+    margin-inline: -0.5ch;
+    background: linear-gradient(var(--border), var(--border)) center / 100% 1px
+      no-repeat;
+    white-space: pre;
   }
 
   /* A box, drawn by the lines themselves. See-through, as the selection is drawn under the text. */

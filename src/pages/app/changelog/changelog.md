@@ -18,6 +18,7 @@
 - Click a link to open it, or press `Alt + Enter` with the cursor next to it. A web page opens in a new tab
 - Hover a link to a note to see the note, and any other link to see its address. Both have a button to edit the link, also when the address is all there is in the text
 - An arrow after a link shows where it goes: up and out of the app, or to another page in it
+- Tables are as wide as the text, with columns that line up and fit what is in them. Long text wraps in its cell, and the note keeps its pipes and dashes
 - Code blocks are boxes with their language on top. Click it to pick another one, or the button next to it to copy the code
 - Line numbers, with the last button of the toolbar. Each note remembers if it shows them
 - The edges of the toolbar fade where there is more of it to scroll to

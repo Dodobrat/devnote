@@ -10,6 +10,8 @@ const styles: TagStyle[] = [
     tag: [tags.heading1, tags.heading2, tags.heading3, tags.heading4],
     fontWeight: "bold",
   },
+  // The header of a table.
+  { tag: tags.heading, fontWeight: "bold" },
   { tag: [tags.heading5, tags.heading6], fontWeight: "normal" },
   { tag: tags.strikethrough, textDecoration: "line-through" },
   { tag: tags.link, textDecoration: "underline" },

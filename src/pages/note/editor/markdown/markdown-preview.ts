@@ -73,10 +73,14 @@ const previewPlugin = ViewPlugin.fromClass(
         this.isMouseDown = true;
       },
     },
-    provide: (plugin) =>
+    provide: (plugin) => [
       EditorView.atomicRanges.of(
         (view) => view.plugin(plugin)?.preview.atomicRanges ?? Decoration.none,
       ),
+      EditorView.outerDecorations.of(
+        (view) => view.plugin(plugin)?.preview.tableCells ?? Decoration.none,
+      ),
+    ],
   },
 );
 
