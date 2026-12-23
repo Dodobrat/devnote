@@ -2,7 +2,7 @@ import { foldersApi } from "~/api/notes/folders";
 import { imagesApi } from "~/api/notes/images";
 import { hasFolderAccess, mirrorApi } from "~/api/notes/mirror";
 import { notesApi } from "~/api/notes/notes";
-import { PINNED_FOLDER_ID, TEMPLATES_FOLDER_ID } from "~/constants/folders";
+import { ROOT_FOLDER_ID } from "~/constants/folders";
 import type { Folder } from "~/schemas/notes/folders";
 import { IMAGE_EXTENSIONS, imageTypeSchema } from "~/schemas/notes/images";
 import type { Mirror, MirroredFiles } from "~/schemas/notes/mirror";
@@ -150,11 +150,14 @@ const IMAGE_HASH = "image";
 const toDiskName = (name: string) => toFileName(name).normalize("NFC");
 
 const getNoteFolder = (folders: readonly Folder[], { folderId }: Note) => {
-  if (folderId === PINNED_FOLDER_ID || folderId === TEMPLATES_FOLDER_ID)
-    return `${folderId}/`;
-  return (getFolderPath({ folders, id: folderId }) ?? [])
-    .map(({ name }) => `${toDiskName(name) || "folder"}/`)
-    .join("");
+  const path = getFolderPath({ folders, id: folderId });
+  // In a folder that is gone: at the top level, as in the sidebar.
+  if (!path) return "";
+  const outermostId = path[0]?.parentId ?? folderId;
+  const names = path.map(({ name }) => toDiskName(name) || "folder");
+  // The pinned notes and the templates are folders too, and can have others in them.
+  if (outermostId !== ROOT_FOLDER_ID) names.unshift(outermostId);
+  return names.map((name) => `${name}/`).join("");
 };
 
 // Gives every note a path. One keeps the path it has while that still fits its title and folder, so notes that share a title
