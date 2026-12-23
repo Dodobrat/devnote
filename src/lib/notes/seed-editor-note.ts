@@ -129,6 +129,8 @@ Text at the top ![At the top](/image/${imageId}#top)
 
 ![Full width](/image/${imageId}#full)
 
+As a tag <img src="/image/${imageId}" alt="In HTML" width="160">
+
 ## Line
 
 Above it

@@ -1,4 +1,3 @@
-import { syntaxTree } from "@codemirror/language";
 import {
   type Command,
   type EditorState,
@@ -15,6 +14,8 @@ import {
 } from "~/lib/notes/note-images";
 import type { NoteImage } from "~/schemas/notes/images";
 
+import { findImage } from "./find-image";
+
 type NoteImages = {
   loadImage: (id: NoteImage["id"]) => Promise<Blob | null>;
   // Puts them in the text once they are stored, over what is selected.
@@ -25,24 +26,15 @@ export const noteImagesFacet = Facet.define<NoteImages, NoteImages | null>({
   combine: ([noteImages]) => noteImages ?? null,
 });
 
-export function findImage({ state, pos }: { state: EditorState; pos: number }) {
-  for (const side of [1, -1] as const) {
-    let node = syntaxTree(state).resolveInner(pos, side);
-    while (!node.type.is("Image") && node.parent) node = node.parent;
-    if (node.type.is("Image")) return node;
-  }
-  return null;
-}
-
 // The image that is all of the selection, and nothing else is.
 export function findSelectedImage(state: EditorState) {
   const { from, to } = state.selection.main;
   const image = findImage({ state, pos: from });
-  const url = image?.getChild("URL");
-  if (!url || image?.from !== from || image.to !== to) return null;
+  if (image?.from !== from || image.to !== to) return null;
+  const { url } = image;
   return {
     from,
-    url: { from: url.from, to: url.to },
+    url,
     ...parseImageAddress(state.sliceDoc(url.from, url.to)),
   };
 }
@@ -63,12 +55,17 @@ export function setImageLayout({
   });
 }
 
-// Selects the description, which shows the markdown of the image.
+// Selects the description, which shows the text of the image.
 export function editImage({ view, pos }: { view: EditorView; pos: number }) {
-  const [open, close] =
-    findImage({ state: view.state, pos })?.getChildren("LinkMark") ?? [];
-  if (!open || !close) return false;
-  view.dispatch({ selection: { anchor: open.to, head: close.from } });
+  const image = findImage({ state: view.state, pos });
+  if (!image) return false;
+  const { from, to, before, after } = image.description;
+  const insert = before + view.state.sliceDoc(from, to) + after;
+  view.dispatch({
+    changes: before ? { from, to, insert } : undefined,
+    selection: { anchor: from + before.length, head: to + before.length },
+    userEvent: before ? "input" : "select",
+  });
   return true;
 }
 

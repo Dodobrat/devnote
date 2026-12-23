@@ -10,6 +10,7 @@
 - Tasks in progress, written as `- [-]`: `Shift` and a click on the checkbox, or `Cmd/Ctrl + Alt + Shift + Enter`
 - Images in notes: paste, drop or pick them. Click one to select it, double-click it or press `Alt + Enter` to edit its description
 - A selected image has buttons for its place in the line: text at its top, middle or bottom, centered, or the full width with no text beside it. `Tab` goes to them, and each has a tooltip
+- Images written as an `<img>` tag are drawn too, in the size of its `width` or `height`, with the same buttons as the others
 - An export has the images of the notes, and an import of that `.zip` brings them back
 - Links between notes: type `@` and pick a note, or type its path, as in `@../Work/API/`. `../` goes one folder up
 - Links to notes show the icons and colors of the note and its folders

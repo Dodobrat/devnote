@@ -70,6 +70,8 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
   image itself in the text: every autosave writes all of it, and the list reads the text of every note.
 - How an image is in its line (`IMAGE_LAYOUTS`) is the fragment of its address, `/image/<id>#full`: the text stays valid markdown, and
   other apps ignore it. Read and write addresses with `parseImageAddress` and `createImageAddress`.
+- An `<img>` tag is drawn the same, with the same buttons: `images/find-image.ts` finds both kinds, and no other code reads the
+  parts of one. Of its attributes only `src`, `alt`, `width` and `height` count. No other tag is drawn.
 - Deleting an image from a text, or a note, does not delete it from the store: it can come back with an undo.
   `imagesApi.deleteUnused` does that when the app starts, days later.
 - An export has the images as files beside the notes, and an import reads them back under new ids.

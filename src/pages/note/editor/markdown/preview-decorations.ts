@@ -10,6 +10,7 @@ import {
 import { parseImageAddress } from "~/lib/notes/note-images";
 import { isNoteLink } from "~/lib/notes/note-links";
 
+import { type ImageInText, listImages } from "../images/find-image";
 import { ImageWidget } from "../images/image-widget";
 import { getLinkParts } from "../links/find-link";
 import {
@@ -138,28 +139,27 @@ export function createPreview({
     atomicRanges.push(...hiddenRanges);
   };
 
-  // The image is always drawn. Its markdown shows before it only while the selection is in it, to edit the description.
-  const addImage = (node: SyntaxNode) => {
-    const [open, close] = node.getChildren("LinkMark");
-    const url = node.getChild("URL");
-    if (!open || !close || !url || !isOnOneLine(node.from, node.to)) return;
+  // The image is always drawn. Its text shows before it only while the selection is in it, to edit the description.
+  const addImage = (image: ImageInText) => {
+    if (!isOnOneLine(image.from, image.to)) return;
     const widget = new ImageWidget({
-      ...parseImageAddress(doc.sliceString(url.from, url.to)),
-      description: doc.sliceString(open.to, close.from).replace(/\\(.)/g, "$1"),
+      ...parseImageAddress(image.address),
+      description: image.description.text,
       isSelected: selection.some(
-        ({ from, to }) => from <= node.from && node.to <= to,
+        ({ from, to }) => from <= image.from && image.to <= to,
       ),
+      size: image,
     });
-    const isMarkdownShown = selection.some(
-      ({ from, to }) => node.from < from && to < node.to,
+    const isTextShown = selection.some(
+      ({ from, to }) => image.from < from && to < image.to,
     );
-    if (isMarkdownShown) {
-      decorations.push(Decoration.widget({ widget, side: 1 }).range(node.to));
+    if (isTextShown) {
+      decorations.push(Decoration.widget({ widget, side: 1 }).range(image.to));
       return;
     }
-    const image = Decoration.replace({ widget }).range(node.from, node.to);
-    decorations.push(image);
-    atomicRanges.push(image);
+    const drawn = Decoration.replace({ widget }).range(image.from, image.to);
+    decorations.push(drawn);
+    atomicRanges.push(drawn);
   };
 
   const addTask = (task: SyntaxNode) => {
@@ -232,7 +232,6 @@ export function createPreview({
         addInlineFormat(node);
       },
       Link: addLink,
-      Image: addImage,
       Task: addTask,
       ListMark: ({ from, to, parent: item }) => {
         if (item?.parent?.type.is("BulletList") && !item.getChild("Task"))
@@ -255,6 +254,7 @@ export function createPreview({
         else drawNode[name]?.(node);
       },
     });
+    listImages({ state, range: visibleRange }).forEach(addImage);
   }
 
   return {

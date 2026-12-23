@@ -19,7 +19,9 @@ const isZipFile = (name: string) => name.toLowerCase().endsWith(".zip");
 const isHiddenFile = (path: string) =>
   path.split("/").some((part) => part.startsWith("."));
 
-const IMAGE_START = /(!\[(?:\\.|[^\\\]\n])*\]\()([^)\s]+)/g;
+// What is before the address of an image, in markdown or in an `<img>` tag, and the address.
+const IMAGE_START =
+  /(!\[(?:\\.|[^\\\]\n])*\]\(|<img\s(?:[^>]*?\s)?src\s*=\s*["']?)((?<=\()[^)\s]+|(?<=")[^"]+|(?<=')[^']+|(?<==\s*)[^\s"'>]+)/gi;
 
 // The file in the zip that an address in a note leads to. The host only makes a relative address one that can be parsed.
 const getPathInZip = ({

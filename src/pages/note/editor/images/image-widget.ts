@@ -2,7 +2,8 @@ import { type EditorView, WidgetType } from "@uiw/react-codemirror";
 
 import { getImageId, type ImageLayout } from "~/lib/notes/note-images";
 
-import { editImage, findImage, noteImagesFacet } from "./note-images";
+import { findImage, type ImageInText } from "./find-image";
+import { editImage, noteImagesFacet } from "./note-images";
 
 const REMOTE_IMAGE = /^(?:https?:\/\/|data:image\/)/i;
 
@@ -14,18 +15,28 @@ export class ImageWidget extends WidgetType {
   readonly layout: ImageLayout;
   readonly description: string;
   readonly isSelected: boolean;
+  readonly size: Pick<ImageInText, "width" | "height">;
 
   constructor({
     address,
     layout,
     description,
     isSelected,
-  }: Pick<ImageWidget, "address" | "layout" | "description" | "isSelected">) {
+    size,
+  }: Pick<
+    ImageWidget,
+    "address" | "layout" | "description" | "isSelected" | "size"
+  >) {
     super();
     this.address = address;
     this.layout = layout;
     this.description = description;
     this.isSelected = isSelected;
+    this.size = size;
+  }
+
+  hasSizeOf({ size }: ImageWidget) {
+    return this.size.width === size.width && this.size.height === size.height;
   }
 
   eq(other: ImageWidget) {
@@ -33,14 +44,16 @@ export class ImageWidget extends WidgetType {
       this.address === other.address &&
       this.layout === other.layout &&
       this.description === other.description &&
-      this.isSelected === other.isSelected
+      this.isSelected === other.isSelected &&
+      this.hasSizeOf(other)
     );
   }
 
   // Selecting the image, or changing its layout or description, does not load it again.
   updateDOM(dom: HTMLElement, _view: EditorView, from: ImageWidget) {
     const image = dom.querySelector("img");
-    if (!image || from.address !== this.address) return false;
+    if (!image || from.address !== this.address || !this.hasSizeOf(from))
+      return false;
     image.alt = this.description;
     dom.dataset.layout = this.layout;
     dom.classList.toggle("cm-image-selected", this.isSelected);
@@ -62,10 +75,12 @@ export class ImageWidget extends WidgetType {
       const size = imageSizes.get(this.address);
       if (!size) return;
       const ratio = size.width / size.height;
+      const { height, width = height ? height * ratio : size.width } =
+        this.size;
       image.style.aspectRatio = String(ratio);
-      image.style.setProperty(
+      wrapper.style.setProperty(
         "--image-width",
-        `min(100%, ${size.width}px, ${ratio} * 70svh)`,
+        `min(100%, ${width}px, ${ratio} * 70svh)`,
       );
     };
     const showMissing = () => {
@@ -112,9 +127,9 @@ export class ImageWidget extends WidgetType {
         editImage({ view, pos });
         return;
       }
-      const node = findImage({ state: view.state, pos });
-      if (node)
-        view.dispatch({ selection: { anchor: node.from, head: node.to } });
+      const found = findImage({ state: view.state, pos });
+      if (found)
+        view.dispatch({ selection: { anchor: found.from, head: found.to } });
     };
     return wrapper;
   }

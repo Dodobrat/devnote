@@ -221,6 +221,7 @@
   & .cm-editor .cm-image {
     /* As wide as the line, for the image to be at most that wide. */
     display: inline-block;
+    width: var(--image-width, auto);
     max-width: 100%;
     vertical-align: bottom;
 
