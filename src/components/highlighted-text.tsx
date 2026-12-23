@@ -16,10 +16,7 @@ export function HighlightedText({
     .split(new RegExp(`(${escapeRegExp(search)})`, "gi"))
     .map((part, index) =>
       index % 2 === 1 ? (
-        <mark
-          key={index}
-          className="rounded-xs bg-search-match/50 text-inherit"
-        >
+        <mark key={index} className="rounded-xs bg-search-match text-black">
           {part}
         </mark>
       ) : (

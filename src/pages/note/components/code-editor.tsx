@@ -28,6 +28,7 @@ import { noteImages } from "../lib/note-images";
 import { noteLinks } from "../lib/note-links";
 import { startedTasks } from "../lib/tasks";
 import { EditorToolbar } from "./editor-toolbar";
+import { imageToolbar } from "./image-toolbar";
 import { searchPanel } from "./search-panel";
 
 import "~/styles/code-editor.css";
@@ -110,6 +111,7 @@ export function CodeEditor({
           startedTasks,
           noteImages,
           storedImages,
+          imageToolbar,
           searchPanel,
           toolbarScrollMargin,
           editorKeyBindings,

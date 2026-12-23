@@ -1,3 +1,5 @@
+import { createElement } from "react";
+import { createRoot } from "react-dom/client";
 import { syntaxTree } from "@codemirror/language";
 import {
   type Command,
@@ -10,7 +12,9 @@ import {
   MatchDecorator,
   ViewPlugin,
   type ViewUpdate,
+  WidgetType,
 } from "@uiw/react-codemirror";
+import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
 
 import { getNoteId } from "~/lib/notes/note-links";
 
@@ -27,7 +31,7 @@ const BARE_LINK =
 const OPENABLE_ADDRESS = /^(?:https?:\/\/|mailto:|\/(?:note|app)\/)/i;
 
 const LINK_CLASS = "cm-link-text";
-const PLAIN_LINK_TEXT = Decoration.mark({ class: LINK_CLASS });
+export const PLAIN_LINK_TEXT = Decoration.mark({ class: LINK_CLASS });
 
 export function createLinkDecoration(address: string) {
   if (!OPENABLE_ADDRESS.test(address)) return PLAIN_LINK_TEXT;
@@ -37,6 +41,53 @@ export function createLinkDecoration(address: string) {
     // Not draggable: a drag that starts on a link selects text.
     attributes: { href: address, draggable: "false" },
   });
+}
+
+// The path of an address that is in the app, also of a copied link, which has the host too.
+const getAppPath = (address: string) => {
+  const { origin } = window.location;
+  if (address.startsWith("/")) return address;
+  return address.startsWith(`${origin}/`) ? address.slice(origin.length) : null;
+};
+
+class LinkIconWidget extends WidgetType {
+  readonly isExternal: boolean;
+
+  constructor(isExternal: boolean) {
+    super();
+    this.isExternal = isExternal;
+  }
+
+  eq(other: LinkIconWidget) {
+    return this.isExternal === other.isExternal;
+  }
+
+  toDOM() {
+    const icon = document.createElement("span");
+    icon.className = "cm-link-icon";
+    const svg = document.createElement("span");
+    // Never unmounted, as the icons in the links to notes.
+    createRoot(svg).render(
+      createElement(this.isExternal ? ArrowUpRightIcon : ArrowRightIcon),
+    );
+    // A word joiner, so the icon is never alone on the next line.
+    icon.append("\u{2060}", svg);
+    return icon;
+  }
+}
+
+const createIconDecoration = (isExternal: boolean) =>
+  Decoration.widget({ widget: new LinkIconWidget(isExternal), side: 1 });
+
+const LINK_ICONS = {
+  external: createIconDecoration(true),
+  internal: createIconDecoration(false),
+} as const;
+
+// What is after a link that can be opened: whether it goes to a page of the app or leaves it.
+export function createLinkIcon(address: string) {
+  if (!OPENABLE_ADDRESS.test(address)) return null;
+  return getAppPath(address) ? LINK_ICONS.internal : LINK_ICONS.external;
 }
 
 // The parts of a markdown link. `null` for one without an address.
@@ -113,8 +164,9 @@ const openLink = ({
   isNewTab?: boolean;
 }) => {
   const noteLinks = state.facet(noteLinksFacet);
-  if (address.startsWith("/") && noteLinks && !isNewTab) {
-    noteLinks.openPath(address);
+  const path = getAppPath(address);
+  if (path && noteLinks && !isNewTab) {
+    noteLinks.openPath(path);
     return;
   }
   const link = document.createElement("a");
@@ -157,7 +209,13 @@ const linkClicks = EditorView.domEventHandlers({
 
 const bareLinkDecorator = new MatchDecorator({
   regexp: BARE_LINK,
-  decoration: ([address]) => createLinkDecoration(address),
+  decorate: (add, from, to, [address], { state }) => {
+    add(from, to, createLinkDecoration(address));
+    // The text of a markdown link has an icon of its own, and inline code stays as it is written.
+    if (/^(?:\]\(|`)/.test(state.sliceDoc(to, to + 2))) return;
+    const icon = createLinkIcon(address);
+    if (icon) add(to, to, icon);
+  },
 });
 
 const bareLinks = ViewPlugin.fromClass(

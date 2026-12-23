@@ -30,12 +30,13 @@ paths:
   by opening it. A format that markdown (GFM) does not have, such as underline, is not offered. The one exception is a task in
   progress, `- [-]`: `lib/tasks.ts` teaches it to the parser and to the Enter key, and other apps show its mark as text.
 - Text must not move when the cursor goes through it. A mark is always drawn as something of the same width (bullets, quotes),
-  hangs in the margin (headings), or shows only while the cursor is in its own word (bold and the like). The address of a link and
-  the markdown of an image show only when the selection is inside them. Nothing changes the height of a line.
+  hangs in the margin (headings), or shows only while the cursor is in its own word (bold and the like) or line (the marks of a
+  code block). The address of a link and the markdown of an image show only when the selection is inside them. Nothing changes the
+  height of a line.
 - What the toolbar and the keys do is one table, `FORMATTING` (`lib/formatting.ts`), with its keys in `FORMATTING_KEYS`
   (`constants/keyboard.ts`). They stop the event: in the text Mod-b is bold and Mod-k a link, everywhere else they are the
   sidebar and the command palette. Code blocks are beside it (`setCodeBlock`), as they take a language; the toolbar and the
-  completions offer the same ones (`CODE_BLOCKS`).
+  completions offer the same ones (`CODE_BLOCKS`), and so does the menu in each block (`components/code-language-menu.tsx`).
 - The toolbar is a panel over the top of the text. The padding of `.cm-scroller` makes room for it, and is also how far from the
   top a line that is scrolled to stops.
 
@@ -43,6 +44,8 @@ paths:
 
 - `findLink` (`lib/hyperlinks.ts`) says what link is at a position and whether it can be opened. The click, `Alt-Enter` and the
   preview all ask it, so an address that is not safe is never opened by one of them.
+- An icon after a link says if it stays in the app or leaves it (`createLinkIcon`). An address with the app's own host stays.
+- A link is edited in the text: `editLinkAddress` selects its address, which shows it. The button in the preview and Mod-k do that.
 - The preview of a note (`lib/link-previews.ts`) is an editor that cannot be edited, with the same extensions, and `inert`: a
   task checked in it would not be saved. A web page has none, only its address: that would need a server.
 
@@ -50,6 +53,8 @@ paths:
 
 - An image is a `Blob` in the `images` store, and the text has `![description](/image/<id>)` (`lib/notes/note-images.ts`). Never put the
   image itself in the text: every autosave writes all of it, and the list reads the text of every note.
+- How an image is in its line (`IMAGE_LAYOUTS`) is the fragment of its address, `/image/<id>#full`: the text stays valid markdown, and
+  other apps ignore it. Read and write addresses with `parseImageAddress` and `createImageAddress`.
 - Deleting an image from a text, or a note, does not delete it from the store: it can come back with an undo.
   `imagesApi.deleteUnused` does that when the app starts, days later.
 - An export has the images as files beside the notes, and an import reads them back under new ids.
@@ -61,6 +66,6 @@ paths:
 - Look in CodeMirror's own keymaps before adding a key binding: `basicSetup` has most of them. A shortcut of the editor is a
   `keymap` entry; one of the app is handled on the document (`lib/keyboard.ts`). When both have the same keys, the editor's is
   turned off in `lib/key-bindings.ts`.
-- The search panel is a React root of its own inside the editor. CodeMirror owns its state: the panel reads the query from the
-  view, dispatches changes to it, and renders on its updates. App providers do not reach it.
+- The search panel, the menu of a code block and the toolbar of an image are React roots of their own inside the editor. CodeMirror
+  owns their state: they read it from the view, dispatch changes to it, and render on its updates. App providers do not reach them.
 - The look is in `styles/code-editor.css`, with the theme's tokens. `lib/editor-themes.ts` only has the styles of the syntax.

@@ -268,6 +268,17 @@ export const en = {
   formatImage: "Image",
   editorImageFailed: "Failed to add the image",
 
+  // In the text of the editor
+  codeLanguage: "Language: {{language}}",
+  linkEdit: "Edit link",
+  imageLayout: "Image layout",
+  imageLayoutTop: "Text at the top",
+  imageLayoutMiddle: "Text in the middle",
+  imageLayoutBottom: "Text at the bottom",
+  imageLayoutCenter: "Centered, no text beside it",
+  imageLayoutFull: "Full width, no text beside it",
+  imageEditDescription: "Edit description",
+
   // Editor search
   editorSearch: "Search text",
   editorSearchPlaceholder: "Search...",

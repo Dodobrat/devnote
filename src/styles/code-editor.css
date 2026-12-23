@@ -135,9 +135,37 @@
       no-repeat;
   }
 
-  /* See-through, as the selection is drawn under the text. */
+  /* A box with a bar on top, drawn by the lines themselves. See-through, as the selection is drawn under the text. */
   & .cm-editor .cm-code-line {
-    background: color-mix(in oklab, var(--foreground) 5%, transparent);
+    padding-inline: 0.75rem;
+    border: 0 solid var(--border);
+    border-inline-width: 1px;
+    background: color-mix(in oklab, var(--foreground) 4%, transparent);
+  }
+
+  & .cm-editor .cm-code-start {
+    border-block-width: 1px;
+    border-start-start-radius: var(--radius-md);
+    border-start-end-radius: var(--radius-md);
+    background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  }
+
+  & .cm-editor .cm-code-start + .cm-code-line:not(.cm-code-end) {
+    padding-block-start: 0.375rem;
+  }
+
+  & .cm-editor .cm-code-end {
+    border-block-end-width: 1px;
+    border-end-start-radius: var(--radius-md);
+    border-end-end-radius: var(--radius-md);
+  }
+
+  & .cm-editor .cm-code-language {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0.25rem;
+    display: flex;
+    align-items: center;
   }
 
   & .cm-editor .cm-task {
@@ -153,15 +181,11 @@
     }
   }
 
-  /* What a click on the checkbox would do. */
-  & .cm-editor .cm-open-task {
-    text-decoration: line-through transparent;
-    transition: text-decoration-color 150ms;
-  }
-
+  /* What a click on the checkbox would do. No transparent line the rest of the time: selected text would show it. */
   @media (hover: hover) {
     & .cm-editor .cm-line:has(.cm-task input:hover) .cm-open-task {
-      text-decoration-color: color-mix(in oklab, currentColor 50%, transparent);
+      text-decoration: line-through
+        color-mix(in oklab, currentColor 50%, transparent);
     }
   }
 
@@ -172,13 +196,36 @@
     vertical-align: bottom;
 
     & img {
+      width: var(--image-width, auto);
       max-width: 100%;
       border-radius: var(--radius-md);
+    }
+
+    /* Where the text beside it is. */
+    &[data-layout="top"] {
+      vertical-align: top;
+    }
+
+    &[data-layout="middle"] {
+      vertical-align: middle;
+    }
+
+    /* As wide as the text, so no text fits beside it. */
+    &:is([data-layout="center"], [data-layout="full"]) {
+      width: 100%;
+    }
+
+    &[data-layout="center"] img {
+      margin-inline: auto;
+    }
+
+    &[data-layout="full"] img {
+      width: 100%;
     }
   }
 
   & .cm-editor .cm-image-selected img {
-    outline: 2px solid var(--selection);
+    outline: 2px solid var(--primary);
     outline-offset: 2px;
   }
 
@@ -189,6 +236,26 @@
   & .cm-editor .cm-done-task {
     color: var(--muted-foreground);
     text-decoration: line-through;
+  }
+
+  /* After a link: whether it leaves the app. It is in the padding of a character that no line breaks before. */
+  & .cm-editor .cm-link-icon {
+    position: relative;
+    padding-inline-end: 1em;
+    color: var(--muted-foreground);
+
+    & svg {
+      position: absolute;
+      top: 0.15em;
+      left: 0.1em;
+      width: 0.85em;
+      height: 0.85em;
+    }
+  }
+
+  /* Code stays as it is written. */
+  & .cm-editor :is(.cm-code-line, .cm-inline-code) .cm-link-icon {
+    display: none;
   }
 
   /* Links to other notes. */
@@ -227,25 +294,25 @@
 
   /* The same without the focus, which a menu of the toolbar takes. */
   & .cm-editor .cm-scroller .cm-selectionLayer .cm-selectionBackground {
-    background: color-mix(in oklab, var(--selection) 40%, transparent);
-  }
-
-  /* CodeMirror hides the browser's own selection but not its text color, which is for the background of index.css. */
-  & .cm-editor .cm-content ::selection {
-    color: currentColor;
+    background: color-mix(in oklab, var(--primary) 25%, transparent);
   }
 
   & .cm-editor .cm-selectionMatch {
-    background: color-mix(in oklab, var(--selection) 20%, transparent);
+    background: color-mix(in oklab, var(--primary) 12%, transparent);
   }
 
   & .cm-editor .cm-searchMatch {
     outline: none;
-    background: color-mix(in oklab, var(--search-match) 50%, transparent);
+    background: var(--search-match);
+
+    &,
+    & * {
+      color: black;
+    }
   }
 
   & .cm-editor .cm-searchMatch-selected {
-    background: color-mix(in oklab, var(--search-match) 80%, transparent);
+    outline: 2px solid var(--primary);
   }
 
   /* Below the toolbar, and then the text is not under it. */
@@ -273,6 +340,27 @@
     color: var(--popover-foreground);
   }
 
+  & .cm-editor .cm-link-preview {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    max-width: min(30rem, 100vw - 2rem);
+  }
+
+  & .cm-editor .cm-link-edit {
+    margin: 0.25rem;
+    margin-inline-start: auto;
+    padding: 0.125rem 0.5rem;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+
+    &:is(:hover, :focus-visible) {
+      background: var(--muted);
+    }
+  }
+
   & .cm-editor .cm-address-preview {
     max-width: min(30rem, 100vw - 2rem);
     padding: 0.375rem 0.625rem;
@@ -291,6 +379,15 @@
       padding: 0.75rem 1rem;
       scrollbar-gutter: auto;
     }
+  }
+
+  /* The layouts of the selected image (components/image-toolbar.tsx). */
+
+  & .cm-editor .cm-image-toolbar {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--popover);
+    color: var(--popover-foreground);
   }
 
   /* Completions. */
@@ -320,7 +417,7 @@
     }
 
     & > ul > li[aria-selected] {
-      background: color-mix(in oklab, var(--selection) 30%, transparent);
+      background: color-mix(in oklab, var(--primary) 12%, transparent);
       color: inherit;
     }
 

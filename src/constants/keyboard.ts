@@ -32,6 +32,7 @@ export const FORMATTING_KEYS = {
 // `KeyboardEvent.key` values the app reads; the DOM types `key` as a plain string.
 export const KEYS = {
   enter: "Enter",
+  escape: "Escape",
   slash: "/",
   arrowDown: "ArrowDown",
   arrowUp: "ArrowUp",

@@ -4,7 +4,9 @@ import { imagesApi } from "~/api/notes/images";
 import { notesApi } from "~/api/notes/notes";
 import { IMAGE_EXTENSIONS } from "~/schemas/notes/images";
 
-// `images` are those of the zip the note came in, by their address in the text.
+import { createImageAddress, parseImageAddress } from "./note-images";
+
+// `images` are those of the zip the note came in, by their address in the text without its layout.
 export type ImportedNote = {
   fileName: string;
   text: string;
@@ -62,7 +64,8 @@ async function readZip(file: File): Promise<ImportedNote[]> {
     entries.map(async (entry) => {
       const text = await entry.async("string");
       const images = new Map<string, Blob>();
-      for (const [, , address] of text.matchAll(IMAGE_START)) {
+      for (const [, , addressInText] of text.matchAll(IMAGE_START)) {
+        const { address } = parseImageAddress(addressInText);
         const path = getPathInZip({ address, notePath: entry.name });
         const file = path && zip.file(path);
         const image = file && (await readImage(file));
@@ -117,8 +120,16 @@ const importImages = async ({ text, images }: ImportedNote) => {
   );
   return text.replace(
     IMAGE_START,
-    (_match, start: string, address: string) =>
-      start + (newAddresses.get(address) ?? address),
+    (_match, start: string, addressInText: string) => {
+      const { address, layout } = parseImageAddress(addressInText);
+      const newAddress = newAddresses.get(address);
+      return (
+        start +
+        (newAddress
+          ? createImageAddress({ address: newAddress, layout })
+          : addressInText)
+      );
+    },
   );
 };
 

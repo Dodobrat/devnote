@@ -8,18 +8,21 @@
 - Tasks have a checkbox to click, or press `Cmd/Ctrl + Alt + Enter` on their line. Hovering the checkbox shows the task as done
 - Tasks in progress, written as `- [-]`: `Shift` and a click on the checkbox, or `Cmd/Ctrl + Alt + Shift + Enter`
 - Images in notes: paste, drop or pick them. Click one to select it, double-click it or press `Alt + Enter` to edit its description
+- A selected image has buttons for its place in the line: text at its top, middle or bottom, centered, or the full width with no text beside it. `Tab` goes to them
 - An export has the images of the notes, and an import of that `.zip` brings them back
 - Links between notes: type `@` and pick a note, or type its path, as in `@../Work/API/`. `../` goes one folder up
 - Links to notes show the icons and colors of the note and its folders
 - A link to a note follows it when it is moved or renamed, and is struck through when it is deleted
 - Click a link to open it, or press `Alt + Enter` with the cursor next to it. A web page opens in a new tab
-- Hover a link to a note to see the note, and a link with a text to see its address
+- Hover a link to a note to see the note, and a link with a text to see its address and a button to edit it
+- An arrow after a link shows where it goes: up and out of the app, or to another page in it
+- Code blocks are boxes with their language on top. Click it to pick another one
 - Deleting notes lists the notes that link to them
 - Folders in the sidebar: create, nest, rename and delete them, and drag notes and folders where you want them
 - Icons and colors for notes and folders, from `Icon and color` in their menu. Those of the open note are also next to its title
 - Pinned notes are in a folder of their own, always the first one
 - The sidebar works with the arrow keys, and `Alt + Up` / `Alt + Down` moves a note or a folder
-- The search of the sidebar and the command palette also finds folders, and highlights the text it found
+- The search of the sidebar and the command palette also finds folders, and highlights the text it found in amber, as the search of the editor does
 - What the search of the sidebar finds is shown in its folders
 - The command palette has every action of the app and of the open note, and shows the folders of the notes it finds
 - A list of the keyboard shortcuts, in the settings and in the command palette

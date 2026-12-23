@@ -17,9 +17,16 @@ import {
   WidgetType,
 } from "@uiw/react-codemirror";
 
+import { parseImageAddress } from "~/lib/notes/note-images";
 import { isNoteLink } from "~/lib/notes/note-links";
 
-import { createLinkDecoration, getLinkParts } from "./hyperlinks";
+import { CodeLanguageWidget } from "../components/code-language-menu";
+import {
+  createLinkDecoration,
+  createLinkIcon,
+  getLinkParts,
+  PLAIN_LINK_TEXT,
+} from "./hyperlinks";
 import { ImageWidget } from "./note-images";
 import { getTaskState, TASK_MARKS, type TaskState } from "./tasks";
 
@@ -27,7 +34,8 @@ type SyntaxNode = ReturnType<ReturnType<typeof syntaxTree>["resolve"]>;
 
 // Draws the markdown as what it stands for. The text itself never changes, and as little as possible moves when the cursor
 // goes through it: a mark is either always drawn as something of the same width (bullets, quotes, tasks), or it hangs in the
-// margin (headings), or it shows only around the word the cursor is in (bold and the like).
+// margin (headings), or it shows only around the word the cursor is in (bold and the like). The marks of a code block are alone
+// in their lines, so they show while the cursor is in that line.
 
 const HIDDEN = Decoration.replace({});
 const createLineDecoration = (className: string) =>
@@ -38,6 +46,8 @@ const LINES = {
   quote: createLineDecoration("cm-quote"),
   rule: createLineDecoration("cm-rule"),
   code: createLineDecoration("cm-code-line"),
+  codeStart: createLineDecoration("cm-code-start"),
+  codeEnd: createLineDecoration("cm-code-end"),
 } as const;
 
 const MARKS = {
@@ -162,12 +172,18 @@ const createPreview = (
     if (isNoteLink(doc.sliceString(node.from, node.to))) return;
 
     const address = doc.sliceString(url.from, url.to);
-    addMark(createLinkDecoration(address), open.to, close.from);
     // The address is long, so it does not show for a cursor that passes by: only when the cursor or the selection is in it.
     const isAddressShown = selection.some(
       ({ from, to }) => close.from < from && to < node.to,
     );
-    if (isAddressShown) return;
+    if (isAddressShown) {
+      // The link is being edited: a click on its text puts the cursor there.
+      addMark(PLAIN_LINK_TEXT, open.to, close.from);
+      return;
+    }
+    addMark(createLinkDecoration(address), open.to, close.from);
+    const icon = createLinkIcon(address);
+    if (icon) decorations.push(icon.range(close.from));
     const hiddenRanges = [
       HIDDEN.range(open.from, open.to),
       HIDDEN.range(close.from, node.to),
@@ -183,7 +199,7 @@ const createPreview = (
     const url = node.getChild("URL");
     if (!open || !close || !url || !isOnOneLine(node.from, node.to)) return;
     const widget = new ImageWidget({
-      address: doc.sliceString(url.from, url.to),
+      ...parseImageAddress(doc.sliceString(url.from, url.to)),
       description: doc.sliceString(open.to, close.from).replace(/\\(.)/g, "$1"),
       isSelected: selection.some(
         ({ from, to }) => from <= node.from && node.to <= to,
@@ -236,6 +252,32 @@ const createPreview = (
       }
     };
 
+    const addCodeBlock = (node: SyntaxNode) => {
+      addLines(LINES.code, node);
+      const marks = node.getChildren("CodeMark");
+      const firstLine = doc.lineAt(node.from);
+      decorations.push(LINES.codeStart.range(firstLine.from));
+      // One without an end goes on to the end of the text.
+      if (marks.length > 1)
+        decorations.push(LINES.codeEnd.range(doc.lineAt(node.to).from));
+      for (const { from } of marks) {
+        const line = doc.lineAt(from);
+        if (!hasCursorIn(line)) addMark(HIDDEN, from, line.to);
+      }
+
+      if (firstLine.to < visibleRange.from) return;
+      const info = node.getChild("CodeInfo");
+      const [tag] = info
+        ? doc.sliceString(info.from, info.to).split(/\s/, 1)
+        : [""];
+      decorations.push(
+        Decoration.widget({
+          widget: new CodeLanguageWidget(tag),
+          side: 1,
+        }).range(firstLine.to),
+      );
+    };
+
     const drawNode: Record<string, (node: SyntaxNode) => void> = {
       StrongEmphasis: addInlineFormat,
       Emphasis: addInlineFormat,
@@ -257,7 +299,7 @@ const createPreview = (
         const line = doc.lineAt(from);
         if (!hasCursorIn(line)) decorations.push(LINES.rule.range(line.from));
       },
-      FencedCode: (node) => addLines(LINES.code, node),
+      FencedCode: addCodeBlock,
     };
 
     syntaxTree(state).iterate({

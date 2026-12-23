@@ -119,7 +119,15 @@ npm run dev -- --port 3000 | grep "ready"
 
 ## Image
 
-${createImageMarkdown({ id: imageId, fileName: "Stored in the note.svg" })}
+Text at the bottom ${createImageMarkdown({ id: imageId, fileName: "Stored in the note.svg" })}
+
+Text in the middle ![In the middle](/image/${imageId}#middle)
+
+Text at the top ![At the top](/image/${imageId}#top)
+
+![Centered](/image/${imageId}#center)
+
+![Full width](/image/${imageId}#full)
 
 ## Line
 

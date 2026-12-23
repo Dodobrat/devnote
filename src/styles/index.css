@@ -54,7 +54,6 @@
   /* App tokens, not part of the shadcn theme. */
   --color-field: var(--field);
   --color-search-match: var(--search-match);
-  --color-selection: var(--selection);
 }
 
 /* The stock shadcn theme (neutral), in the shape the shadcn CLI writes it: every variable in both `:root` and `.dark`, so
@@ -96,9 +95,8 @@
   /* App tokens, not part of the shadcn theme. */
   /* Control fill: inputs, outline buttons (stock's `dark:bg-input/30`, see scripts/shadcn-theme.mjs). */
   --field: var(--background);
-  /* What a search found, and in the editor the selected text with the other places it is in. */
+  /* The background of what a search found. The text on it is black. */
   --search-match: oklch(0.828 0.189 84.429);
-  --selection: oklch(0.7 0.118 184.704);
 }
 
 .dark {
@@ -136,8 +134,7 @@
 
   /* App tokens, not part of the shadcn theme. */
   --field: oklch(1 0 0 / 4.5%);
-  --search-match: oklch(0.627 0.265 303.9);
-  --selection: oklch(0.55 0.12 162.48);
+  --search-match: oklch(0.828 0.189 84.429);
 }
 
 @layer base {
@@ -145,7 +142,7 @@
     @apply border-border outline-ring/50;
   }
   html {
-    @apply font-sans selection:bg-primary selection:text-primary-foreground;
+    @apply font-sans selection:bg-primary/25;
   }
   body {
     @apply bg-background wrap-anywhere text-foreground;

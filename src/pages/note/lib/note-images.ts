@@ -1,6 +1,7 @@
 import { syntaxTree } from "@codemirror/language";
 import {
   type Command,
+  type EditorState,
   EditorView,
   type Extension,
   Facet,
@@ -8,7 +9,12 @@ import {
   WidgetType,
 } from "@uiw/react-codemirror";
 
-import { getImageId } from "~/lib/notes/note-images";
+import {
+  createImageAddress,
+  getImageId,
+  type ImageLayout,
+  parseImageAddress,
+} from "~/lib/notes/note-images";
 import type { NoteImage } from "~/schemas/notes/images";
 
 type NoteImages = {
@@ -21,18 +27,48 @@ export const noteImagesFacet = Facet.define<NoteImages, NoteImages | null>({
   combine: ([noteImages]) => noteImages ?? null,
 });
 
-const findImage = (view: EditorView, pos: number) => {
+const findImage = (state: EditorState, pos: number) => {
   for (const side of [1, -1] as const) {
-    let node = syntaxTree(view.state).resolveInner(pos, side);
+    let node = syntaxTree(state).resolveInner(pos, side);
     while (!node.type.is("Image") && node.parent) node = node.parent;
     if (node.type.is("Image")) return node;
   }
   return null;
 };
 
+// The image that is all of the selection, and nothing else is.
+export function findSelectedImage(state: EditorState) {
+  const { from, to } = state.selection.main;
+  const image = findImage(state, from);
+  const url = image?.getChild("URL");
+  if (!url || image?.from !== from || image.to !== to) return null;
+  return {
+    from,
+    url: { from: url.from, to: url.to },
+    ...parseImageAddress(state.sliceDoc(url.from, url.to)),
+  };
+}
+
+export function setImageLayout({
+  view,
+  layout,
+}: {
+  view: EditorView;
+  layout: ImageLayout;
+}) {
+  const image = findSelectedImage(view.state);
+  if (!image) return;
+  const { url, address } = image;
+  view.dispatch({
+    changes: { ...url, insert: createImageAddress({ address, layout }) },
+    userEvent: "input",
+  });
+}
+
 // Selects the description, which shows the markdown of the image.
 const editImage = (view: EditorView, pos: number) => {
-  const [open, close] = findImage(view, pos)?.getChildren("LinkMark") ?? [];
+  const [open, close] =
+    findImage(view.state, pos)?.getChildren("LinkMark") ?? [];
   if (!open || !close) return false;
   view.dispatch({ selection: { anchor: open.to, head: close.from } });
   return true;
@@ -45,16 +81,19 @@ const imageSizes = new Map<string, { width: number; height: number }>();
 
 export class ImageWidget extends WidgetType {
   readonly address: string;
+  readonly layout: ImageLayout;
   readonly description: string;
   readonly isSelected: boolean;
 
   constructor({
     address,
+    layout,
     description,
     isSelected,
-  }: Pick<ImageWidget, "address" | "description" | "isSelected">) {
+  }: Pick<ImageWidget, "address" | "layout" | "description" | "isSelected">) {
     super();
     this.address = address;
+    this.layout = layout;
     this.description = description;
     this.isSelected = isSelected;
   }
@@ -62,16 +101,18 @@ export class ImageWidget extends WidgetType {
   eq(other: ImageWidget) {
     return (
       this.address === other.address &&
+      this.layout === other.layout &&
       this.description === other.description &&
       this.isSelected === other.isSelected
     );
   }
 
-  // Selecting the image, or typing its description, does not load it again.
+  // Selecting the image, or changing its layout or description, does not load it again.
   updateDOM(dom: HTMLElement, _view: EditorView, from: ImageWidget) {
     const image = dom.querySelector("img");
     if (!image || from.address !== this.address) return false;
     image.alt = this.description;
+    dom.dataset.layout = this.layout;
     dom.classList.toggle("cm-image-selected", this.isSelected);
     return true;
   }
@@ -79,6 +120,7 @@ export class ImageWidget extends WidgetType {
   toDOM(view: EditorView) {
     const wrapper = document.createElement("span");
     wrapper.className = "cm-image";
+    wrapper.dataset.layout = this.layout;
     wrapper.classList.toggle("cm-image-selected", this.isSelected);
     const image = document.createElement("img");
     image.alt = this.description;
@@ -91,7 +133,10 @@ export class ImageWidget extends WidgetType {
       if (!size) return;
       const ratio = size.width / size.height;
       image.style.aspectRatio = String(ratio);
-      image.style.width = `min(100%, ${size.width}px, ${ratio} * 70svh)`;
+      image.style.setProperty(
+        "--image-width",
+        `min(100%, ${size.width}px, ${ratio} * 70svh)`,
+      );
     };
     const showMissing = () => {
       const missing = document.createElement("del");
@@ -137,7 +182,7 @@ export class ImageWidget extends WidgetType {
         editImage(view, pos);
         return;
       }
-      const node = findImage(view, pos);
+      const node = findImage(view.state, pos);
       if (node)
         view.dispatch({ selection: { anchor: node.from, head: node.to } });
     };
@@ -171,7 +216,7 @@ const imageFiles = EditorView.domEventHandlers({
   },
 });
 
-const editImageAtCursor: Command = (view) =>
+export const editImageAtCursor: Command = (view) =>
   editImage(view, view.state.selection.main.from);
 
 export const noteImages: Extension = [

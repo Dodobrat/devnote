@@ -24,6 +24,36 @@ export function getImageId(address: string) {
   return match?.[0] === address ? match[1] : undefined;
 }
 
+// How an image is in its line: with the text beside it at its top, middle or bottom, or alone in it.
+export const IMAGE_LAYOUTS = [
+  "top",
+  "middle",
+  "bottom",
+  "center",
+  "full",
+] as const;
+export type ImageLayout = (typeof IMAGE_LAYOUTS)[number];
+
+const DEFAULT_LAYOUT = "bottom" satisfies ImageLayout;
+
+// The layout is the fragment of the address, `/image/<id>#full`: markdown has no place for it, and other apps ignore it there.
+export function parseImageAddress(text: string): {
+  address: string;
+  layout: ImageLayout;
+} {
+  const layout = IMAGE_LAYOUTS.find((layout) => text.endsWith(`#${layout}`));
+  return layout
+    ? { address: text.slice(0, -`#${layout}`.length), layout }
+    : { address: text, layout: DEFAULT_LAYOUT };
+}
+
+export function createImageAddress({
+  address,
+  layout,
+}: ReturnType<typeof parseImageAddress>) {
+  return layout === DEFAULT_LAYOUT ? address : `${address}#${layout}`;
+}
+
 export function replaceImagesWithDescriptions(text: string) {
   return text.replace(IMAGE, "$1");
 }

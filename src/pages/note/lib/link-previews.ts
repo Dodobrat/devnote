@@ -1,15 +1,20 @@
 import {
+  closeHoverTooltips,
   EditorView,
   type Extension,
   hoverTooltip,
   type Tooltip,
   type TooltipView,
 } from "@uiw/react-codemirror";
+import { t } from "i18next";
 
-import { getNoteId } from "~/lib/notes/note-links";
+import { FORMATTING_KEYS } from "~/constants/keyboard";
+import { getShortcutLabel } from "~/lib/keyboard";
+import { getNoteId, isNoteLink } from "~/lib/notes/note-links";
 import type { Note } from "~/schemas/notes/notes";
 
 import { EDITOR_THEMES } from "./editor-themes";
+import { editLinkAddress } from "./formatting";
 import { findLink, hyperlinks } from "./hyperlinks";
 import { markdownLanguageSupport } from "./markdown-language";
 import { markdownPreview } from "./markdown-preview";
@@ -69,6 +74,20 @@ const createNotePreview = (note: Note, { state }: EditorView) => {
   };
 };
 
+const createEditButton = (view: EditorView, from: number, to: number) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "cm-link-edit";
+  button.textContent = t("linkEdit");
+  button.title = getShortcutLabel(FORMATTING_KEYS.link);
+  button.onclick = () => {
+    editLinkAddress({ view, range: { from, to } });
+    view.dispatch({ effects: closeHoverTooltips });
+    view.focus();
+  };
+  return button;
+};
+
 // A linked note is shown as it is. Of a web page only the address is: a browser does not let an app read another site, and
 // most sites do not allow to be shown in a frame.
 export const linkPreviews: Extension = hoverTooltip(
@@ -77,36 +96,47 @@ export const linkPreviews: Extension = hoverTooltip(
     const link = findLink({ state, pos, side });
     if (!link) return null;
     const { from, to, address } = link;
+    const text = state.sliceDoc(from, to);
+    // The address of these is not in sight. A link to a note by its title is not edited, only deleted.
+    const canEdit = text !== address && !isNoteLink(text);
     const createTooltip = (
       createPreview: (view: EditorView) => TooltipView,
     ): Tooltip => ({
       pos: from,
       end: to,
-      create: (view) => ({
-        ...createPreview(view),
-        getCoords: () => getLinkCoords(view, from, to),
-      }),
+      create: (view) => {
+        const preview = createPreview(view);
+        const dom = document.createElement("div");
+        dom.className = "cm-link-preview";
+        dom.append(preview.dom);
+        if (canEdit) dom.append(createEditButton(view, from, to));
+        return {
+          ...preview,
+          dom,
+          getCoords: () => getLinkCoords(view, from, to),
+        };
+      },
     });
+    const addressPreview = canEdit
+      ? createTooltip(() => createAddressPreview(address))
+      : null;
 
     const noteId = getNoteId(address);
     if (noteId) {
       const noteLinks = state.facet(noteLinksFacet);
       if (!noteLinks) return null;
-      // A note that cannot be read has no preview. Opening it shows the error.
+      // A note that is empty or cannot be read has no preview. Opening it shows the error.
       return noteLinks
         .loadNote(noteId)
         .catch(() => null)
         .then((note) =>
           note?.note.trim()
             ? createTooltip((view) => createNotePreview(note, view))
-            : null,
+            : addressPreview,
         );
     }
 
-    const isAddressInText = state.sliceDoc(from, to) === address;
-    return isAddressInText
-      ? null
-      : createTooltip(() => createAddressPreview(address));
+    return addressPreview;
   },
   { hoverTime: HOVER_TIME_MS, hideOnChange: true },
 );

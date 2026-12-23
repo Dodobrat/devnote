@@ -13,6 +13,7 @@ import {
 
 import { FORMATTING_KEYS } from "~/constants/keyboard";
 
+import { getLinkParts } from "./hyperlinks";
 import { getTaskState, TASK_MARKS } from "./tasks";
 
 type SyntaxNode = ReturnType<ReturnType<typeof syntaxTree>["resolve"]>;
@@ -281,20 +282,36 @@ export const CODE_BLOCKS = [
   { tag: "bash", language: "Bash" },
 ] as const satisfies readonly { tag: string; language: string }[];
 
-const findFencedCode = (state: EditorState) =>
-  findNodeAround(state, state.selection.main, ["FencedCode"]);
+const findFencedCode = (
+  state: EditorState,
+  range: TextRange = state.selection.main,
+) => findNodeAround(state, range, ["FencedCode"]);
+
+// Gives the code block around a range another language. Only the tag changes: what else is on its line stays.
+export function setCodeLanguage({
+  view,
+  range,
+  tag,
+}: {
+  view: EditorView;
+  range?: TextRange;
+  tag: string;
+}) {
+  const { state } = view;
+  const from = findFencedCode(state, range)?.getChild("CodeMark")?.to;
+  if (from === undefined) return false;
+  const info = state.sliceDoc(from, state.doc.lineAt(from).to);
+  const to = from + (/^\s*\S*/.exec(info)?.[0].length ?? 0);
+  view.dispatch({ changes: { from, to, insert: tag }, userEvent: "input" });
+  return true;
+}
 
 // Makes the selected lines a code block, or gives the block at the cursor another language. No tag is a plain block.
 export function setCodeBlock(tag: string): Command {
   return (view) => {
     const { state } = view;
     const { doc, selection } = state;
-    const openMark = findFencedCode(state)?.getChild("CodeMark");
-    if (openMark) {
-      const { to } = doc.lineAt(openMark.to);
-      dispatchChanges(view, { from: openMark.to, to, insert: tag });
-      return true;
-    }
+    if (setCodeLanguage({ view, tag })) return true;
     const from = doc.lineAt(selection.main.from).from;
     const to = doc.lineAt(selection.main.to).to;
     const firstLine = `\`\`\`${tag}\n`;
@@ -341,19 +358,30 @@ export const removeCodeBlock: Command = (view) => {
 
 const LINK_ADDRESS = "url";
 
-// The address of the link at the cursor, or a new link. Selecting an address also shows it, as it is hidden otherwise.
+// Selects the address of the link around a range, which also shows it.
+export function editLinkAddress({
+  view,
+  range,
+}: {
+  view: EditorView;
+  range: TextRange;
+}) {
+  const link = findLink(view.state, range);
+  const url = link && getLinkParts(link)?.url;
+  if (!url) return false;
+  view.dispatch({
+    selection: { anchor: url.from, head: url.to },
+    scrollIntoView: true,
+  });
+  return true;
+}
+
+// The address of the link at the cursor, or a new link.
 const editLink: Command = (view) => {
   const { state } = view;
   const { main } = state.selection;
   if (findCodeBlock(state, main)) return true;
-  const url = findLink(state, main)?.getChild("URL");
-  if (url) {
-    view.dispatch({
-      selection: { anchor: url.from, head: url.to },
-      scrollIntoView: true,
-    });
-    return true;
-  }
+  if (editLinkAddress({ view, range: main })) return true;
   const { from, to } = trimRange(
     state,
     main.empty ? (state.wordAt(main.head) ?? main) : main,
