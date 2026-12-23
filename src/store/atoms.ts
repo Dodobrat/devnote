@@ -10,6 +10,7 @@ import {
   lastOpenedNoteSchema,
   numberedNotesSchema,
   openFoldersSchema,
+  passkeyIdSchema,
   sidebarOpenSchema,
   sidebarSideSchema,
   sidebarWidthSchema,
@@ -32,6 +33,7 @@ const storeKeys = {
   lastOpenedNote: "devnote.editor.lastOpenedNote",
   containedWidth: "devnote.editor.containedWidth",
   numberedNotes: "devnote.editor.numberedNotes",
+  passkeyId: "devnote.notes.passkeyId",
 } as const;
 
 // Persisted atoms
@@ -99,6 +101,13 @@ export const numberedNotesAtom = atomWithValidatedStorage(
   storeKeys.numberedNotes,
   numberedNotesSchema,
   [],
+);
+
+// The passkey that opens locked notes. Empty until the first note is locked.
+export const passkeyIdAtom = atomWithValidatedStorage(
+  storeKeys.passkeyId,
+  passkeyIdSchema,
+  "",
 );
 
 // Setters

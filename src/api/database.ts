@@ -1,3 +1,4 @@
+import { isValid } from "date-fns";
 import {
   type DBSchema,
   type IDBPDatabase,
@@ -9,10 +10,11 @@ import {
 
 import { PINNED_FOLDER_ID, ROOT_FOLDER_ID } from "~/constants/folders";
 import { StorageError } from "~/lib/errors";
+import { createActivityDay, toActivityDate } from "~/lib/notes/activity-day";
 import { uuid } from "~/lib/utils";
+import type { ActivityDay } from "~/schemas/notes/activity";
 import { type Folder, FOLDER_NAME_MAX_LENGTH } from "~/schemas/notes/folders";
 import type { NoteImage } from "~/schemas/notes/images";
-import type { Mirror } from "~/schemas/notes/mirror";
 import type { Note } from "~/schemas/notes/notes";
 import type { TrashedNote } from "~/schemas/notes/trash";
 
@@ -40,9 +42,9 @@ interface NotesDatabase extends DBSchema {
     key: string;
     value: TrashedNote;
   };
-  mirror: {
+  activity: {
     key: string;
-    value: Mirror;
+    value: ActivityDay;
   };
 }
 
@@ -51,7 +53,7 @@ type StoreNameList = [StoreName, ...StoreName[]];
 
 // Users have their notes under this name and version: a change to the stores needs a new version and an upgrade step.
 const DATABASE_NAME = "devnotes-db";
-const DATABASE_VERSION = 10;
+const DATABASE_VERSION = 12;
 
 type UpgradeTransaction = IDBPTransaction<
   NotesDatabase,
@@ -155,6 +157,37 @@ const addUnusedSince = async (transaction: UpgradeTransaction) => {
   }
 };
 
+// Version 11 can lock a note.
+const addLock = async (transaction: UpgradeTransaction) => {
+  const notesStore = transaction.objectStore("notes");
+  for (const note of await notesStore.getAll())
+    await notesStore.put({ ...note, isLocked: false });
+  const trashStore = transaction.objectStore("trash");
+  for (const note of await trashStore.getAll())
+    await trashStore.put({ ...note, isLocked: false });
+};
+
+// Version 12 records what is done each day. Of the days before it, only the dates in the notes are left.
+const addActivity = async (transaction: UpgradeTransaction) => {
+  const notes: Note[] = [
+    ...(await transaction.objectStore("notes").getAll()),
+    ...(await transaction.objectStore("trash").getAll()),
+  ];
+  const days = new Map<ActivityDay["date"], ActivityDay>();
+  for (const { id, createdAt, updatedAt } of notes)
+    for (const storedDate of [createdAt, updatedAt]) {
+      // The notes are not checked here, and a date that is not one would stop the upgrade.
+      const time = new Date(storedDate ?? NaN);
+      if (!isValid(time)) continue;
+      const date = toActivityDate(time);
+      const day = days.get(date) ?? createActivityDay(date);
+      days.set(date, day);
+      if (!day.noteIds.includes(id)) day.noteIds.push(id);
+    }
+  for (const day of days.values())
+    await transaction.objectStore("activity").put(day);
+};
+
 const upgradeStoredItems = async (
   transaction: UpgradeTransaction,
   oldVersion: number,
@@ -164,6 +197,8 @@ const upgradeStoredItems = async (
   if (oldVersion < 5) await replaceTagsWithFolders(transaction);
   if (oldVersion < 6) await removeProtectedFlag(transaction);
   if (oldVersion < 8) await addUnusedSince(transaction);
+  if (oldVersion < 11) await addLock(transaction);
+  if (oldVersion < 12) await addActivity(transaction);
 };
 
 const openDatabase = () =>
@@ -181,8 +216,10 @@ const openDatabase = () =>
         }
         if (oldVersion < 7) db.createObjectStore("images", { keyPath: "id" });
         if (oldVersion < 9) db.createObjectStore("trash", { keyPath: "id" });
-        if (oldVersion < 10) db.createObjectStore("mirror");
-        // Users from before version 5 still have a `tags` store: nothing reads it, but a store is never deleted.
+        if (oldVersion < 12)
+          db.createObjectStore("activity", { keyPath: "date" });
+        // Some users still have a `tags` store, from before version 5, or a `mirror` one, from version 10: nothing reads them,
+        // but a store is never deleted.
         // `unwrap`, as the types of idb only know the indexes there are now.
         const storedNotes = unwrap(transaction.objectStore("notes"));
         for (const oldIndex of ["isPinned", "tags"])

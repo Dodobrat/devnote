@@ -10,7 +10,6 @@ import { SidebarInset, SidebarProvider } from "~/components/ui/sidebar";
 import { Toaster } from "~/components/ui/toast";
 import { TooltipProvider } from "~/components/ui/tooltip";
 import { TOOLTIP_DELAY_MS } from "~/constants/tooltip";
-import { useMirrorNotes } from "~/hooks/notes/use-mirror-notes";
 import { useConnectivityToasts } from "~/hooks/use-connectivity-toasts";
 import { useDocumentKeyDown } from "~/hooks/use-document-keydown";
 import { useServiceWorkerPrompt } from "~/hooks/use-service-worker-prompt";
@@ -29,7 +28,6 @@ export function RootLayout() {
   useApplyTheme();
   useConnectivityToasts();
   useServiceWorkerPrompt();
-  useMirrorNotes();
   useDocumentKeyDown((event) => {
     if (!isNewNoteKey(event)) return;
     event.preventDefault();

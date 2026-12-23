@@ -24,6 +24,7 @@ import { CHEVRON_WIDTH, FolderMenu, getIndent } from "./folder-menu";
 import { LoadMoreNotes } from "./load-more-notes";
 import { NoteItem } from "./note-item";
 import { useNotesTree } from "./notes-tree-context";
+import { openItemMenu } from "./open-item-menu";
 import { SelectableFolder } from "./selectable-folder";
 import { TreeRow } from "./tree-row";
 import { getFolderElementId } from "./use-show-folder";
@@ -124,6 +125,7 @@ function TreeFolder({ folder, depth }: TreeFolderProps) {
             style={getIndent(depth)}
             title={name}
             onClick={toggleOpen}
+            onContextMenu={openItemMenu}
           >
             {/* With the weight of the name, it tells a folder from a note, as both can have the same icon. */}
             <ChevronRightIcon

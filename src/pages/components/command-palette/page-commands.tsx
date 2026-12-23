@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { type LinkProps, useNavigate } from "@tanstack/react-router";
 import type { ParseKeysWithoutVariables } from "i18next";
 import {
+  ActivityIcon,
   GitMergeIcon,
   type LucideIcon,
   MilestoneIcon,
@@ -21,6 +22,7 @@ export const PAGES_PREFIX = "/";
 
 // The app's own pages, beside the notes.
 const APP_PAGES = [
+  { to: "/app/activity", label: "navActivity", Icon: ActivityIcon },
   { to: "/app/changelog", label: "navChangelog", Icon: GitMergeIcon },
   { to: "/app/settings", label: "navSettings", Icon: SettingsIcon },
   { to: "/app/trash", label: "navTrash", Icon: RecycleIcon },

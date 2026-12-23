@@ -4,6 +4,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import {
+  ActivityIcon,
   DownloadIcon,
   EllipsisVerticalIcon,
   FoldVerticalIcon,
@@ -95,6 +96,10 @@ export function NotesBulkMenu() {
             {t("notesBulkDelete")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
+          <DropdownMenuItem render={<Link to="/app/activity" />}>
+            <ActivityIcon />
+            {t("navActivity")}
+          </DropdownMenuItem>
           <DropdownMenuItem render={<Link to="/app/trash" />}>
             <RecycleIcon />
             {t("navTrash")}

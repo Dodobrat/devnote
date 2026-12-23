@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import {
   ArrowUpRightIcon,
@@ -8,6 +8,8 @@ import {
   FolderInputIcon,
   LayoutTemplateIcon,
   LinkIcon,
+  LockIcon,
+  LockOpenIcon,
   type LucideIcon,
   PaletteIcon,
   PencilIcon,
@@ -22,8 +24,10 @@ import { toast } from "~/components/ui/toast";
 import { PINNED_FOLDER_ID, TEMPLATES_FOLDER_ID } from "~/constants/folders";
 import { downloadFile } from "~/lib/download-file";
 import { normalizeError } from "~/lib/errors";
-import { exportNotes, getExportFileNames } from "~/lib/notes/export-notes";
+import { exportNote, getExportFileNames } from "~/lib/notes/export-notes";
 import { listImageIds } from "~/lib/notes/note-images";
+import { removeNoteLock } from "~/lib/notes/note-lock";
+import { deviceUnlockQueryOptions } from "~/queries/notes/note-lock";
 import { noteQueryKeys } from "~/queries/notes/notes";
 import type { Note } from "~/schemas/notes/notes";
 
@@ -49,6 +53,8 @@ export function useNoteActions({
 
   const isPinned = note.folderId === PINNED_FOLDER_ID;
   const isTemplate = note.folderId === TEMPLATES_FOLDER_ID;
+  // Not suspense: the other actions do not need it.
+  const { data: canLock = false } = useQuery(deviceUnlockQueryOptions());
 
   const pinMutation = useMutation({
     mutationFn: isPinned ? notesApi.unpin : notesApi.pin,
@@ -97,6 +103,18 @@ export function useNoteActions({
       }),
   });
 
+  const removeLockMutation = useMutation({
+    mutationFn: removeNoteLock,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: noteQueryKeys.all() }),
+    onError: (error) =>
+      toast.add({
+        type: "error",
+        title: t("noteLockRemoveFailed"),
+        description: normalizeError(error, t),
+      }),
+  });
+
   const getUrl = () => {
     const { href } = router.buildLocation({
       to: "/note/$noteId",
@@ -115,12 +133,14 @@ export function useNoteActions({
   };
 
   const [fileName] = getExportFileNames([note]);
-  // With its images when it has some, which takes a zip.
   const hasImages = listImageIds(note.note).length > 0;
-  const zipMutation = useMutation({
-    mutationFn: exportNotes,
+  const downloadMutation = useMutation({
+    mutationFn: exportNote,
     onSuccess: (blob) =>
-      downloadFile({ blob, name: fileName.replace(/md$/, "zip") }),
+      downloadFile({
+        blob,
+        name: hasImages ? fileName.replace(/md$/, "zip") : fileName,
+      }),
     onError: (error) =>
       toast.add({
         type: "error",
@@ -128,13 +148,6 @@ export function useNoteActions({
         description: normalizeError(error, t),
       }),
   });
-  const download = () => {
-    if (hasImages) return zipMutation.mutate([note.id]);
-    downloadFile({
-      blob: new Blob([note.note], { type: "text/markdown" }),
-      name: fileName,
-    });
-  };
 
   return [
     [
@@ -158,6 +171,17 @@ export function useNoteActions({
         Icon: FolderInputIcon,
         run: () => onOpenDialog("move"),
       },
+      ...(note.isLocked || canLock
+        ? [
+            {
+              label: t(note.isLocked ? "noteLockRemove" : "noteLock"),
+              Icon: note.isLocked ? LockOpenIcon : LockIcon,
+              run: note.isLocked
+                ? () => removeLockMutation.mutate(note.id)
+                : () => onOpenDialog("lock"),
+            },
+          ]
+        : []),
     ],
     [
       {
@@ -165,21 +189,26 @@ export function useNoteActions({
         Icon: CopyPlusIcon,
         run: () => cloneMutation.mutate(note.id),
       },
-      isTemplate
-        ? {
-            label: t("templateNewNote"),
-            Icon: LayoutTemplateIcon,
-            run: () =>
-              void router.navigate({
-                to: "/note/new",
-                search: { templateId: note.id },
-              }),
-          }
-        : {
-            label: t("templateSave"),
-            Icon: LayoutTemplateIcon,
-            run: () => templateMutation.mutate(note.id),
-          },
+      // A new note from a locked one would show its text.
+      ...(note.isLocked
+        ? []
+        : [
+            isTemplate
+              ? {
+                  label: t("templateNewNote"),
+                  Icon: LayoutTemplateIcon,
+                  run: () =>
+                    void router.navigate({
+                      to: "/note/new",
+                      search: { templateId: note.id },
+                    }),
+                }
+              : {
+                  label: t("templateSave"),
+                  Icon: LayoutTemplateIcon,
+                  run: () => templateMutation.mutate(note.id),
+                },
+          ]),
     ],
     [
       {
@@ -195,7 +224,7 @@ export function useNoteActions({
       {
         label: t(hasImages ? "noteDownloadZip" : "noteDownload"),
         Icon: DownloadIcon,
-        run: download,
+        run: () => downloadMutation.mutate(note),
       },
     ],
     [

@@ -23,6 +23,8 @@ export const noteSchema = z.object({
   order: z.coerce.number().int(),
   folderId: folderIdSchema,
   note: z.string(),
+  // Its text is only shown after the unlock of the device (`lib/notes/note-lock.ts`).
+  isLocked: z.boolean(),
   ...appearanceSchema.shape,
 });
 export type Note = z.infer<typeof noteSchema>;
@@ -33,6 +35,7 @@ export const noteUpdateSchema = noteSchema
     title: true,
     icon: true,
     color: true,
+    isLocked: true,
   })
   .partial()
   .extend({ id: noteSchema.shape.id });

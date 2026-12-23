@@ -8,9 +8,10 @@ import type { Note } from "~/schemas/notes/notes";
 import { AppearanceDialog } from "./appearance-dialog";
 import { EditNoteTitleDialog } from "./edit-note-title-dialog";
 import { LinkingNotes } from "./linking-notes";
+import { LockNoteDialog } from "./lock-note-dialog";
 import { MoveToFolderDialog } from "./move-to-folder-dialog";
 
-export type NoteDialog = "title" | "appearance" | "move" | "delete";
+export type NoteDialog = "title" | "appearance" | "move" | "lock" | "delete";
 
 // The dialogs that the actions of a note open (`useNoteActions`).
 export function NoteDialogs({
@@ -42,6 +43,11 @@ export function NoteDialogs({
         item={{ type: "note", id: note.id }}
         name={note.title}
         open={openDialog === "move"}
+        onClose={onClose}
+      />
+      <LockNoteDialog
+        noteId={note.id}
+        open={openDialog === "lock"}
         onClose={onClose}
       />
       <ConfirmDialog
