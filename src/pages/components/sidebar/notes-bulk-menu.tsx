@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { IconMenuTrigger } from "~/components/buttons/icon-menu-trigger";
+import { BUILT_IN_FOLDERS } from "~/components/notes/built-in-folders";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,7 +22,6 @@ import {
   DropdownMenuSeparator,
 } from "~/components/ui/dropdown-menu";
 import { useSidebar } from "~/components/ui/sidebar";
-import { PINNED_FOLDER_ID } from "~/constants/folders";
 import { foldersQueryOptions } from "~/queries/notes/folders";
 import {
   notesSearchAtom,
@@ -59,7 +59,9 @@ export function NotesBulkMenu() {
           <DropdownMenuItem
             disabled={isTreeHidden}
             onClick={() =>
-              setOpenFolders([PINNED_FOLDER_ID, ...folders.map(({ id }) => id)])
+              setOpenFolders(
+                [...BUILT_IN_FOLDERS, ...folders].map(({ id }) => id),
+              )
             }
           >
             <UnfoldVerticalIcon />

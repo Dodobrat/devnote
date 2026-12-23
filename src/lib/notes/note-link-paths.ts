@@ -1,4 +1,8 @@
-import { PINNED_FOLDER_ID, ROOT_FOLDER_ID } from "~/constants/folders";
+import {
+  type PINNED_FOLDER_ID,
+  ROOT_FOLDER_ID,
+  type TEMPLATES_FOLDER_ID,
+} from "~/constants/folders";
 import type { Appearance } from "~/schemas/notes/appearance";
 import type { Folder } from "~/schemas/notes/folders";
 import type { Note } from "~/schemas/notes/notes";
@@ -11,41 +15,32 @@ export type LinkTarget = Pick<
   "id" | "title" | "folderId" | "icon" | "color"
 >;
 
+type PathFolder = Pick<Folder, "id" | "name" | "icon" | "color">;
+type BuiltInFolderId = typeof PINNED_FOLDER_ID | typeof TEMPLATES_FOLDER_ID;
+
 export type LinkContext = {
   folders: readonly Folder[];
   notes: readonly LinkTarget[];
   // The folder of the note the links are in: paths start from it.
   folderId: string;
-  pinnedName: string;
+  builtInFolders: readonly (PathFolder & { id: BuiltInFolderId })[];
 };
 
-type PathFolder = Pick<Folder, "id" | "name" | "icon" | "color">;
-
-const createPinnedFolder = ({
-  pinnedName,
-}: Pick<LinkContext, "pinnedName">): PathFolder => ({
-  id: PINNED_FOLDER_ID,
-  name: pinnedName,
-  icon: null,
-  color: null,
-});
-
-// The folders to this one, from the outermost. In a path the pinned notes are a folder of the top level, as in the sidebar.
+// The folders to this one, from the outermost. In a path the built-in folders are in the top level, as in the sidebar.
 const listPathFolders = (
-  { folders, pinnedName }: Pick<LinkContext, "folders" | "pinnedName">,
+  { folders, builtInFolders }: Pick<LinkContext, "folders" | "builtInFolders">,
   folderId: string,
 ): PathFolder[] => {
   const path = getFolderPath({ folders, id: folderId }) ?? [];
   const outermostId = path[0]?.parentId ?? folderId;
-  return outermostId === PINNED_FOLDER_ID
-    ? [createPinnedFolder({ pinnedName }), ...path]
-    : path;
+  const builtInFolder = builtInFolders.find(({ id }) => id === outermostId);
+  return builtInFolder ? [builtInFolder, ...path] : path;
 };
 
 // A name in a path, with the note or folder it is of. The `..` is of none.
 export type LinkPart = {
   name: string;
-  item?: Appearance & { type: "note" | "folder" | "pinnedFolder" };
+  item?: Appearance & { type: "note" | "folder" | BuiltInFolderId };
 };
 
 // The path of a note from the folder of the links: `../API/Status codes`.
@@ -65,7 +60,9 @@ export function listLinkParts({
     ...to.slice(sharedCount).map(({ id, name, icon, color }): LinkPart => ({
       name,
       item: {
-        type: id === PINNED_FOLDER_ID ? "pinnedFolder" : "folder",
+        type:
+          context.builtInFolders.find((folder) => folder.id === id)?.id ??
+          "folder",
         icon,
         color,
       },
@@ -85,13 +82,11 @@ export function listLinkOptions({
   context: LinkContext;
   typed: string;
 }): LinkOption[] {
-  const { folders, notes, pinnedName } = context;
+  const { folders, notes, builtInFolders } = context;
   const getShownFolderId = (id: string) =>
     listPathFolders(context, id).at(-1)?.id ?? ROOT_FOLDER_ID;
   const listFoldersIn = (folderId: string): PathFolder[] => [
-    ...(folderId === ROOT_FOLDER_ID
-      ? [createPinnedFolder({ pinnedName })]
-      : []),
+    ...(folderId === ROOT_FOLDER_ID ? builtInFolders : []),
     ...folders.filter(
       ({ parentId }) => getShownFolderId(parentId) === folderId,
     ),

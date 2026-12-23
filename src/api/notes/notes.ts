@@ -3,11 +3,15 @@ import {
   writeInTransaction,
   type WriteTransaction,
 } from "~/api/database";
-import { PINNED_FOLDER_ID, ROOT_FOLDER_ID } from "~/constants/folders";
+import {
+  PINNED_FOLDER_ID,
+  ROOT_FOLDER_ID,
+  TEMPLATES_FOLDER_ID,
+} from "~/constants/folders";
 import { StorageError } from "~/lib/errors";
 import { renameNoteLinks } from "~/lib/notes/note-links";
 import { matchesSearch } from "~/lib/notes/note-search";
-import { getNoteTitle } from "~/lib/notes/note-title";
+import { getCopyTitle, getNoteTitle } from "~/lib/notes/note-title";
 import { LAST_INDEX } from "~/lib/notes/note-tree";
 import { uuid } from "~/lib/utils";
 import {
@@ -144,6 +148,42 @@ export const notesApi = {
       await transaction.objectStore("notes").add(newNote);
       await putNotesInOrder(transaction, [newNote, ...otherNotes]);
       return newNote;
+    }),
+
+  // The copy goes right after the note.
+  clone: (id: Note["id"]): Promise<Note> =>
+    writeNotes(async (transaction) => {
+      const note = await getOrThrow(transaction, id);
+      const copy = noteSchema.parse({
+        ...note,
+        id: uuid(),
+        createdAt: new Date(),
+        updatedAt: null,
+        title: getCopyTitle(note.title),
+        order: UNORDERED,
+      } satisfies Note);
+      const notes = await listInFolder(transaction, note.folderId);
+      const index = notes.findIndex((other) => other.id === id) + 1;
+      await putNotesInOrder(transaction, notes.toSpliced(index, 0, copy));
+      return copy;
+    }),
+
+  // A template is a note in the templates folder. This is a copy with the same title, so the note stays where it is.
+  saveAsTemplate: (id: Note["id"]) =>
+    writeNotes(async (transaction) => {
+      const note = await getOrThrow(transaction, id);
+      const template: Note = {
+        ...note,
+        id: uuid(),
+        createdAt: new Date(),
+        updatedAt: null,
+        order: UNORDERED,
+        folderId: TEMPLATES_FOLDER_ID,
+      };
+      await putNotesInOrder(transaction, [
+        ...(await listInFolder(transaction, TEMPLATES_FOLDER_ID)),
+        template,
+      ]);
     }),
 
   update: (update: NoteUpdate): Promise<Note> =>

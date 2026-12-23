@@ -49,6 +49,11 @@
     background: color-mix(in oklab, var(--foreground) 8%, transparent);
   }
 
+  /* All the lines of a placeholder are in the first line of the text, which would be highlighted as one block. */
+  & .cm-editor .cm-activeLine:has(.cm-placeholder) {
+    background: none;
+  }
+
   & .cm-editor .cm-cursor {
     margin-left: -1px;
     border-left: 2px solid var(--foreground);

@@ -9,6 +9,8 @@ import {
 export const ACTIONS_PREFIX = ">";
 
 export type Action = {
+  // For one whose label another one can have too.
+  id?: string;
   label: string;
   Icon: LucideIcon;
   run: () => void;
@@ -30,10 +32,18 @@ export function ActionGroup({
   return (
     <CommandGroup heading={heading}>
       {actions.map(
-        ({ label, Icon, run, isChecked, isDisabled = false, shortcut }) => (
+        ({
+          label,
+          id = label,
+          Icon,
+          run,
+          isChecked,
+          isDisabled = false,
+          shortcut,
+        }) => (
           <CommandItem
-            key={label}
-            value={label}
+            key={id}
+            value={id}
             // The whole prompt has to be found in one text, in order: the prefix, then what comes after it.
             keywords={[`${ACTIONS_PREFIX} ${label}`]}
             disabled={isDisabled}

@@ -51,9 +51,16 @@ changed in the folder is never read back.
   the files for its own and delete the last copy.
 - After an error nothing is deleted in that run.
 
+## Templates
+
+- A template of the user is a note in the templates folder, so all that works for notes (images, trash, export, search) works for
+  it. Those of the app are text in `constants/note-templates.ts`, and are never stored as notes.
+- A new note starts from one with `templateId` in its address. The text of the template counts as the saved one, so leaving
+  before a change asks nothing, and nothing is stored until the user saves.
+
 ## Drag and drop
 
-- A note or folder is in one folder (`folderId`, `parentId`). The top level and the pinned notes are folders too, but only their
+- A note or folder is in one folder (`folderId`, `parentId`). The top level, the pinned notes and the templates are folders too, but only their
   ids exist (`constants/folders.ts`): they are not in the `folders` store. Pinned means being in that folder, there is no flag.
 - In a folder, the folders come first, then the notes. Each kind keeps its own `order`, without gaps.
 - `buildNoteTree` shows what is in a folder that is gone at the top level: a note is never stored but not shown. Deleting a folder

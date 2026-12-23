@@ -1,4 +1,8 @@
-import { PINNED_FOLDER_ID, ROOT_FOLDER_ID } from "~/constants/folders";
+import {
+  PINNED_FOLDER_ID,
+  ROOT_FOLDER_ID,
+  TEMPLATES_FOLDER_ID,
+} from "~/constants/folders";
 import type { Folder } from "~/schemas/notes/folders";
 import type { Note } from "~/schemas/notes/notes";
 
@@ -15,7 +19,11 @@ export type NoteTree = ReadonlyMap<string, FolderContents>;
 export const LAST_INDEX = Number.POSITIVE_INFINITY;
 
 export function isBuiltInFolder(id: string) {
-  return id === ROOT_FOLDER_ID || id === PINNED_FOLDER_ID;
+  return (
+    id === ROOT_FOLDER_ID ||
+    id === PINNED_FOLDER_ID ||
+    id === TEMPLATES_FOLDER_ID
+  );
 }
 
 // The folders from the outermost one to the one with this id. `null` when one of them is gone, or they go in a circle.
@@ -50,6 +58,7 @@ export function buildNoteTree({
   const tree = new Map([
     [ROOT_FOLDER_ID, root],
     [PINNED_FOLDER_ID, { folders: [], notes: [] }],
+    [TEMPLATES_FOLDER_ID, { folders: [], notes: [] }],
   ]);
   for (const { id } of folders)
     if (getFolderPath({ folders, id }))
@@ -157,6 +166,7 @@ export function listDestinations({
   };
   const builtIn = { name: "", icon: null, color: null, depth: 0 };
   add({ id: PINNED_FOLDER_ID, ...builtIn });
+  add({ id: TEMPLATES_FOLDER_ID, ...builtIn });
   add({ id: ROOT_FOLDER_ID, ...builtIn });
   return destinations;
 }

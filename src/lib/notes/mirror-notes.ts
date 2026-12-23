@@ -2,7 +2,7 @@ import { foldersApi } from "~/api/notes/folders";
 import { imagesApi } from "~/api/notes/images";
 import { hasFolderAccess, mirrorApi } from "~/api/notes/mirror";
 import { notesApi } from "~/api/notes/notes";
-import { PINNED_FOLDER_ID } from "~/constants/folders";
+import { PINNED_FOLDER_ID, TEMPLATES_FOLDER_ID } from "~/constants/folders";
 import type { Folder } from "~/schemas/notes/folders";
 import { IMAGE_EXTENSIONS, imageTypeSchema } from "~/schemas/notes/images";
 import type { Mirror, MirroredFiles } from "~/schemas/notes/mirror";
@@ -150,7 +150,8 @@ const IMAGE_HASH = "image";
 const toDiskName = (name: string) => toFileName(name).normalize("NFC");
 
 const getNoteFolder = (folders: readonly Folder[], { folderId }: Note) => {
-  if (folderId === PINNED_FOLDER_ID) return "pinned/";
+  if (folderId === PINNED_FOLDER_ID || folderId === TEMPLATES_FOLDER_ID)
+    return `${folderId}/`;
   return (getFolderPath({ folders, id: folderId }) ?? [])
     .map(({ name }) => `${toDiskName(name) || "folder"}/`)
     .join("");

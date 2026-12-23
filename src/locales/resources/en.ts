@@ -267,6 +267,24 @@ export const en = {
   noteDeleteDescription:
     "It goes to the trash, where you can restore it for {{days}} days.",
 
+  noteClone: "Clone",
+  noteCloneFailed: "Failed to clone the note",
+
+  // Templates
+  templatesTitle: "Templates",
+  templatesStartFrom: "Start from a template",
+  templatesOwn: "Your templates",
+  templatesCreate: "New template",
+  templateUse: "New note from {{name}}",
+  templateNewNote: "New note from this template",
+  templateSave: "Save as template",
+  templateSaved: "Saved in Templates",
+  templateSaveFailed: "Failed to save the template",
+  templateMeeting: "Meeting",
+  templateBug: "Bug report",
+  templateDecision: "Decision record",
+  templateTodo: "To-do list",
+
   // Note title dialog
   noteTitleTitle: "Update note title",
   noteTitleDescription:
@@ -279,6 +297,13 @@ export const en = {
   // Editor
   editorLabel: "Note text",
   editorPlaceholder: "Start typing...",
+  editorPlaceholderNewNote: `Start typing, or pick a template with the button next to Save.
+
+@ links to another note
+Paste or drop an image to add it
+{{runnableCode}} adds JavaScript you can run
+{{actions}} finds every action
+{{save}} saves the note`,
   editorSave: "Save note",
   editorSaveFailed: "Failed to save the note",
   editorUnsavedTitle: "Discard unsaved changes?",

@@ -3,8 +3,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import {
   ArrowUpRightIcon,
+  CopyPlusIcon,
   DownloadIcon,
   FolderInputIcon,
+  LayoutTemplateIcon,
   LinkIcon,
   type LucideIcon,
   PaletteIcon,
@@ -17,7 +19,7 @@ import {
 import { notesApi } from "~/api/notes/notes";
 import type { NoteDialog } from "~/components/notes/note-dialogs";
 import { toast } from "~/components/ui/toast";
-import { PINNED_FOLDER_ID } from "~/constants/folders";
+import { PINNED_FOLDER_ID, TEMPLATES_FOLDER_ID } from "~/constants/folders";
 import { downloadFile } from "~/lib/download-file";
 import { normalizeError } from "~/lib/errors";
 import { exportNotes, getExportFileNames } from "~/lib/notes/export-notes";
@@ -46,6 +48,7 @@ export function useNoteActions({
   const queryClient = useQueryClient();
 
   const isPinned = note.folderId === PINNED_FOLDER_ID;
+  const isTemplate = note.folderId === TEMPLATES_FOLDER_ID;
 
   const pinMutation = useMutation({
     mutationFn: isPinned ? notesApi.unpin : notesApi.pin,
@@ -56,6 +59,40 @@ export function useNoteActions({
       toast.add({
         type: "error",
         title: t("notePinFailed"),
+        description: normalizeError(error, t),
+      }),
+  });
+
+  const cloneMutation = useMutation({
+    mutationFn: notesApi.clone,
+    onSuccess: async (copy) => {
+      void queryClient.invalidateQueries({ queryKey: noteQueryKeys.all() });
+      toast.add({
+        type: "success",
+        title: t("noteCreated", { title: copy.title }),
+      });
+      await router.navigate({
+        to: "/note/$noteId",
+        params: { noteId: copy.id },
+      });
+    },
+    onError: (error) =>
+      toast.add({
+        type: "error",
+        title: t("noteCloneFailed"),
+        description: normalizeError(error, t),
+      }),
+  });
+  const templateMutation = useMutation({
+    mutationFn: notesApi.saveAsTemplate,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: noteQueryKeys.all() });
+      toast.add({ type: "success", title: t("templateSaved") });
+    },
+    onError: (error) =>
+      toast.add({
+        type: "error",
+        title: t("templateSaveFailed"),
         description: normalizeError(error, t),
       }),
   });
@@ -121,6 +158,28 @@ export function useNoteActions({
         Icon: FolderInputIcon,
         run: () => onOpenDialog("move"),
       },
+    ],
+    [
+      {
+        label: t("noteClone"),
+        Icon: CopyPlusIcon,
+        run: () => cloneMutation.mutate(note.id),
+      },
+      isTemplate
+        ? {
+            label: t("templateNewNote"),
+            Icon: LayoutTemplateIcon,
+            run: () =>
+              void router.navigate({
+                to: "/note/new",
+                search: { templateId: note.id },
+              }),
+          }
+        : {
+            label: t("templateSave"),
+            Icon: LayoutTemplateIcon,
+            run: () => templateMutation.mutate(note.id),
+          },
     ],
     [
       {

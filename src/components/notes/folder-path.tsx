@@ -1,13 +1,13 @@
 import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { FolderIcon, PinIcon } from "lucide-react";
+import { FolderIcon } from "lucide-react";
 
-import { PINNED_FOLDER_ID } from "~/constants/folders";
 import { getFolderPath } from "~/lib/notes/note-tree";
 import { foldersQueryOptions } from "~/queries/notes/folders";
 import type { Note } from "~/schemas/notes/notes";
 
+import { findBuiltInFolder } from "./built-in-folders";
 import { ItemIcon } from "./item-icon";
 
 // The folders a note is in, from the outermost one. Nothing for a note at the top level.
@@ -16,9 +16,9 @@ export function FolderPath({ folderId }: Pick<Note, "folderId">) {
   // Not suspense: a note can be read and written without the names of its folders.
   const { data: folders = [] } = useQuery(foldersQueryOptions());
 
-  const isPinned = folderId === PINNED_FOLDER_ID;
-  const path = isPinned
-    ? [{ id: folderId, name: t("notesPinned"), icon: null, color: null }]
+  const builtInFolder = findBuiltInFolder(folderId);
+  const path = builtInFolder
+    ? [{ id: folderId, name: t(builtInFolder.label), icon: null, color: null }]
     : getFolderPath({ folders, id: folderId });
 
   if (!path?.length) return null;
@@ -34,7 +34,7 @@ export function FolderPath({ folderId }: Pick<Note, "folderId">) {
           {index > 0 && " / "}
           <ItemIcon
             item={folder}
-            DefaultIcon={isPinned ? PinIcon : FolderIcon}
+            DefaultIcon={builtInFolder?.Icon ?? FolderIcon}
           />
           {folder.name}
         </Fragment>

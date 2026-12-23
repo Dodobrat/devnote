@@ -9,6 +9,10 @@ type UnsavedChangesGuardProps = {
   saveBeforeLeaving?: () => Promise<unknown>;
 };
 
+// Another template replaces the text of a new note, on the same page.
+const getTemplateId = ({ search }: { search: object }) =>
+  "templateId" in search ? search.templateId : undefined;
+
 export function UnsavedChangesGuard({
   isDirty,
   saveBeforeLeaving,
@@ -17,7 +21,11 @@ export function UnsavedChangesGuard({
 
   const blocker = useBlocker({
     shouldBlockFn: async ({ current, next }) => {
-      if (current.pathname === next.pathname) return false;
+      if (
+        current.pathname === next.pathname &&
+        getTemplateId(current) === getTemplateId(next)
+      )
+        return false;
       if (!saveBeforeLeaving) return true;
       try {
         await saveBeforeLeaving();

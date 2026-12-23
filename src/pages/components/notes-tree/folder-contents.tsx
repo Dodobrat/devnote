@@ -2,16 +2,15 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "cn";
 import { useAtomValue, useSetAtom } from "jotai";
-import {
-  ChevronRightIcon,
-  FolderIcon,
-  FolderOpenIcon,
-  PinIcon,
-} from "lucide-react";
+import { ChevronRightIcon, FolderIcon, FolderOpenIcon } from "lucide-react";
 
+import {
+  BUILT_IN_FOLDERS,
+  findBuiltInFolder,
+} from "~/components/notes/built-in-folders";
 import { ItemIcon } from "~/components/notes/item-icon";
 import { SidebarMenuButton } from "~/components/ui/sidebar";
-import { PINNED_FOLDER_ID, ROOT_FOLDER_ID } from "~/constants/folders";
+import { ROOT_FOLDER_ID } from "~/constants/folders";
 import { NOTES_PAGE_SIZE } from "~/constants/query";
 import type { Folder } from "~/schemas/notes/folders";
 import {
@@ -43,17 +42,14 @@ export function FolderContents({ folderId, depth }: FolderContentsProps) {
 
   return (
     <>
-      {isRoot && (
-        <TreeFolder
-          folder={{
-            id: PINNED_FOLDER_ID,
-            name: t("notesPinned"),
-            icon: null,
-            color: null,
-          }}
-          depth={depth}
-        />
-      )}
+      {isRoot &&
+        BUILT_IN_FOLDERS.map(({ id, label }) => (
+          <TreeFolder
+            key={id}
+            folder={{ id, name: t(label), icon: null, color: null }}
+            depth={depth}
+          />
+        ))}
       {folders.map((folder) => (
         <TreeFolder key={folder.id} folder={folder} depth={depth} />
       ))}
@@ -138,7 +134,7 @@ function TreeFolder({ folder, depth }: TreeFolderProps) {
             />
             <ItemIcon
               item={folder}
-              DefaultIcon={id === PINNED_FOLDER_ID ? PinIcon : OpenableIcon}
+              DefaultIcon={findBuiltInFolder(id)?.Icon ?? OpenableIcon}
             />
             <span>{name}</span>
           </SidebarMenuButton>

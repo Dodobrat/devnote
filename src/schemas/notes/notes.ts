@@ -40,7 +40,9 @@ export type NoteUpdate = z.infer<typeof noteUpdateSchema>;
 
 export const noteTitleFormSchema = z.object({ title: noteTitleSchema });
 
-// The search params of a new note: the folder it is created in, the top level without one.
+// The search params of a new note: the folder it is created in, the top level without one, and the template it starts from:
+// one of `constants/note-templates.ts`, or a note.
 export const newNoteSearchSchema = z.object({
   folderId: folderIdSchema.optional().catch(undefined),
+  templateId: z.string().min(1).optional().catch(undefined),
 });

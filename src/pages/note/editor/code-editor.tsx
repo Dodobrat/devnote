@@ -66,6 +66,8 @@ type CodeEditorProps = {
   folderId: string;
   hasLineNumbers: boolean;
   onLineNumbersChange: (hasLineNumbers: boolean) => void;
+  // Can have several lines.
+  placeholder?: string;
   // The editor is focused by then, with its cursor at the start.
   onReady?: (view: EditorView) => void;
 };
@@ -77,6 +79,7 @@ export function CodeEditor({
   folderId,
   hasLineNumbers,
   onLineNumbersChange,
+  placeholder,
   onReady,
 }: CodeEditorProps) {
   const { t } = useTranslation();
@@ -124,7 +127,7 @@ export function CodeEditor({
         }}
         theme={EDITOR_THEMES[resolvedTheme]}
         basicSetup={BASIC_SETUP}
-        placeholder={t("editorPlaceholder")}
+        placeholder={placeholder ?? t("editorPlaceholder")}
         extensions={[
           markdownLanguageSupport,
           markdownPreview,
