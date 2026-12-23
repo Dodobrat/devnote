@@ -1,23 +1,20 @@
-import { createFileRoute, Navigate } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { LAST_VISITED_ROUTE_STATE_KEY } from "~/constants";
-import { useLastOpenedNoteAtom } from "~/hooks/store";
+import { noteQueryOptions } from "~/queries/notes/notes";
+import { jotaiStore, lastOpenedNoteAtom } from "~/store/atoms";
 
 export const Route = createFileRoute("/")({
-  component: RouteComponent,
+  // The app opens where the user left off, unless that note is gone.
+  beforeLoad: async ({ context: { queryClient } }) => {
+    const noteId = jotaiStore.get(lastOpenedNoteAtom);
+    const note = noteId
+      ? await queryClient.query(noteQueryOptions(noteId)).catch(() => null)
+      : null;
+    if (!note) throw redirect({ to: "/note/new", replace: true });
+    throw redirect({
+      to: "/note/$noteId",
+      params: { noteId: note.id },
+      replace: true,
+    });
+  },
 });
-
-function RouteComponent() {
-  const [lastOpenedNote] = useLastOpenedNoteAtom();
-
-  if (!lastOpenedNote) return <Navigate to="/note/new" />;
-
-  return (
-    <Navigate
-      replace
-      state={{ redirectedToLastSavedNote: LAST_VISITED_ROUTE_STATE_KEY }}
-      to="/note/$noteId"
-      params={{ noteId: lastOpenedNote }}
-    />
-  );
-}

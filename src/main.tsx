@@ -1,62 +1,87 @@
 import { StrictMode } from "react";
-import ReactDOM from "react-dom/client";
+import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { SpeedInsights } from "@vercel/speed-insights/react";
+import { Provider as JotaiProvider } from "jotai";
 
-import { NotFound } from "./components/NotFound";
-import { PageErrorBoundary } from "./components/PageErrorBoundary";
-import reportWebVitals from "./reportWebVitals.ts";
-// Import the generated route tree
-import { routeTree } from "./routeTree.gen.ts";
+import { imagesApi } from "~/api/notes/images";
+import { RouteError } from "~/components/route/error";
+import { RouteNotFound } from "~/components/route/not-found";
+import { DEFAULT_STALE_TIME } from "~/constants/query";
+import { leaveSplashAfterFirstRoute } from "~/lib/splash";
+import { installPromptAtom, jotaiStore } from "~/store/atoms";
 
-import "./styles.css";
+import { routeTree } from "./routeTree.gen";
 
+import "~/locales/i18n";
+import "~/lib/zod-error-map";
+
+import "~/styles/index.css";
+
+// The browser offers to install while the page loads, before the button that uses the offer is on the screen.
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  jotaiStore.set(installPromptAtom, event);
+});
+window.addEventListener("appinstalled", () => {
+  jotaiStore.set(installPromptAtom, null);
+});
+
+// `networkMode`: the data is in this browser. By default a query or mutation started offline waits for the network.
 const queryClient = new QueryClient({
   defaultOptions: {
-    queries: { retry: 0 },
+    queries: {
+      retry: 0,
+      staleTime: DEFAULT_STALE_TIME,
+      networkMode: "always",
+    },
+    mutations: { networkMode: "always" },
   },
 });
 
-// Create a new router instance
 const router = createRouter({
   routeTree,
   context: { queryClient },
   defaultPreload: "intent",
-  scrollRestoration: true,
-  defaultStructuralSharing: true,
+  // TanStack Query decides what is fresh, also for a preload.
   defaultPreloadStaleTime: 0,
-  defaultErrorComponent: PageErrorBoundary,
-  defaultNotFoundComponent: NotFound,
+  // How long a route waits before it shows its pending component, and how long that component then stays up at least.
+  defaultPendingMs: 200,
+  defaultPendingMinMs: 200,
+  defaultStructuralSharing: true,
+  defaultErrorComponent: RouteError,
+  defaultNotFoundComponent: RouteNotFound,
+  scrollRestoration: true,
 });
 
-// Register the router instance for type safety
 declare module "@tanstack/react-router" {
   interface Register {
     router: typeof router;
   }
-
-  interface HistoryState {
-    cursorPosition?: number;
-    redirectedToLastSavedNote?: string;
-  }
 }
 
-// Render the app
 const rootElement = document.getElementById("app");
-if (rootElement && !rootElement.innerHTML) {
-  const root = ReactDOM.createRoot(rootElement);
-  root.render(
-    <StrictMode>
-      <SpeedInsights />
+if (!rootElement) throw new Error("index.html has no #app element");
+
+if (import.meta.env.DEV) {
+  const { seedNotes } = await import("~/lib/notes/seed-notes");
+  // The app reports by itself when the database does not open.
+  await seedNotes().catch(console.error);
+}
+
+// Not awaited: nothing on the screen depends on it, and it runs again the next time.
+void imagesApi.deleteUnused().catch(console.error);
+
+leaveSplashAfterFirstRoute(router);
+
+createRoot(rootElement).render(
+  <StrictMode>
+    {import.meta.env.PROD && <SpeedInsights />}
+    <JotaiProvider store={jotaiStore}>
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
       </QueryClientProvider>
-    </StrictMode>,
-  );
-}
-
-// If you want to start measuring performance in your app, pass a function
-// to log results (for example: reportWebVitals(console.log))
-// or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
-reportWebVitals();
+    </JotaiProvider>
+  </StrictMode>,
+);

@@ -1,0 +1,612 @@
+/* The look of CodeMirror in the app's tokens. Unlayered, and one class more than CodeMirror's own rules, to win over them. */
+
+.code-editor {
+  isolation: isolate;
+  height: 100%;
+  font-size: 1rem;
+
+  & .cm-editor {
+    height: 100%;
+    background: transparent;
+
+    &.cm-focused {
+      outline: none;
+    }
+  }
+
+  & .cm-editor .cm-scroller {
+    /* Room for the toolbar, which is over the text and has the same on its sides. */
+    padding: 3.75rem 1rem 1rem;
+    /* How far from the bottom the line being written stays. No percentage: code-editor.tsx reads it, and a browser gives that as it
+       is written, not in pixels. */
+    scroll-padding-bottom: min(8rem, 25svh);
+    /* The toolbar has it too, so both are as wide with a scrollbar as without. */
+    scrollbar-gutter: stable;
+    font-family: var(--font-mono);
+  }
+
+  & .cm-editor .cm-content {
+    max-width: 100%;
+    /* The end of a long note can be scrolled up from the edge of the screen. */
+    padding-block: 0 50svh;
+    transition: max-width 150ms;
+  }
+
+  /* A margin and not padding, which the selection would be drawn over. */
+  & .cm-editor .cm-numbered {
+    margin-inline-start: 1.5rem;
+  }
+
+  & .cm-editor .cm-line {
+    padding-inline: 0;
+  }
+
+  & .cm-editor .cm-placeholder {
+    color: var(--muted-foreground);
+  }
+
+  & .cm-editor .cm-activeLine {
+    background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  }
+
+  & .cm-editor .cm-cursor {
+    margin-left: -1px;
+    border-left: 2px solid var(--foreground);
+  }
+
+  /* Markdown drawn as what it stands for (markdown/preview-decorations.ts). */
+
+  & .cm-editor .cm-line {
+    position: relative;
+  }
+
+  /* CodeMirror puts these beside what is hidden. Aligned to the text, they would make the line of a big heading higher. */
+  & .cm-editor .cm-widgetBuffer {
+    vertical-align: top;
+  }
+
+  & .cm-editor .cm-heading-1 {
+    font-size: 2.25em;
+    line-height: calc(2.625 / 2.25);
+  }
+
+  & .cm-editor .cm-heading-2 {
+    font-size: 1.5em;
+    line-height: calc(2 / 1.5);
+  }
+
+  & .cm-editor .cm-heading-3 {
+    font-size: 1.25em;
+    line-height: 1.6;
+  }
+
+  /* The number of a line (line-numbers.ts), in the margin. No `top`: it is beside the first text of its line, below the bar of a
+     code block. */
+  & .cm-editor .cm-line[data-line]::before {
+    content: attr(data-line);
+    /* Screen readers skip it, where the browser knows how. */
+    content: attr(data-line) / "";
+    position: absolute;
+    right: 100%;
+    margin-inline-end: 0.5rem;
+    color: var(--muted-foreground);
+    font-size: 0.65rem;
+    font-weight: 400;
+    /* As high as the line it is in. */
+    line-height: 1lh;
+    white-space: pre;
+  }
+
+  & .cm-editor .cm-shown-mark {
+    color: var(--muted-foreground);
+    font-size: 0.8em;
+    font-weight: 400;
+  }
+
+  & .cm-editor .cm-shown-mark * {
+    color: inherit;
+  }
+
+  & .cm-editor .cm-inline-code {
+    border-radius: 0.125rem;
+    background: color-mix(in oklab, var(--foreground) 14%, transparent);
+    /* Both drawn around it, as padding and a border would move the text. */
+    box-shadow: 0 0 0 0.125rem
+      color-mix(in oklab, var(--foreground) 14%, transparent);
+    outline: 1px solid color-mix(in oklab, var(--foreground) 30%, transparent);
+    outline-offset: 0.125rem;
+    font-weight: 500;
+  }
+
+  /* See-through, as the selection is drawn under the text. */
+  & .cm-editor .cm-highlight {
+    border-radius: 0.125rem;
+    background: color-mix(in oklab, var(--search-match) 40%, transparent);
+  }
+
+  & .cm-editor .cm-comment {
+    &,
+    & * {
+      color: var(--muted-foreground);
+      font-style: italic;
+    }
+  }
+
+  & .cm-editor .cm-footnote-line {
+    font-size: 0.875em;
+  }
+
+  /* The label of a footnote, in the text and in front of the footnote itself. No height of its own, or its line would be higher than the others. */
+  & .cm-editor .cm-footnote {
+    color: var(--primary);
+    font-size: 0.75em;
+    font-weight: 500;
+    line-height: 0;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    vertical-align: super;
+    cursor: pointer;
+  }
+
+  & .cm-editor .cm-link-text {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+
+    &:any-link {
+      cursor: pointer;
+    }
+  }
+
+  /* Drawn over the mark itself, which keeps its place. */
+  &
+    .cm-editor
+    :is(.cm-bullet, .cm-quote-mark, .cm-rule, .cm-table-pipe, .cm-table-line) {
+    &,
+    & * {
+      color: transparent;
+    }
+  }
+
+  & .cm-editor .cm-bullet {
+    position: relative;
+
+    &::before {
+      content: "•";
+      position: absolute;
+      inset-inline: 0;
+      color: var(--muted-foreground);
+      text-align: center;
+    }
+  }
+
+  & .cm-editor .cm-quote {
+    box-shadow: inset 3px 0 0 var(--border);
+  }
+
+  & .cm-editor .cm-rule {
+    background: linear-gradient(var(--border), var(--border)) center / 100% 1px
+      no-repeat;
+  }
+
+  /* The columns are in the line itself (markdown/table-decorations.ts). */
+  & .cm-editor .cm-table-row {
+    --table-row-padding: 0.25rem;
+
+    display: grid;
+    padding-block: var(--table-row-padding);
+
+    /* In a grid, the number of the line starts above the padding. */
+    &::before {
+      margin-block-start: var(--table-row-padding);
+    }
+
+    /* Each has its column, also when the cell before it is empty and has no element. */
+    & > * {
+      grid-row: 1;
+      min-width: 0;
+    }
+  }
+
+  & .cm-editor .cm-table-prefix {
+    grid-column: 1;
+    white-space: pre;
+  }
+
+  /* As high as its row, also when a cell wraps. */
+  & .cm-editor .cm-table-pipe {
+    margin-block: calc(-1 * var(--table-row-padding));
+    padding-block: var(--table-row-padding);
+    background: linear-gradient(var(--border), var(--border)) center / 1px 100%
+      no-repeat;
+    white-space: pre;
+  }
+
+  & .cm-editor .cm-table-extra {
+    grid-row: 2;
+    grid-column: 2 / -1;
+    color: var(--muted-foreground);
+  }
+
+  /* A cell that wraps has its other lines below its first word, not below the space before it. */
+  & .cm-editor .cm-table-cell-spaced {
+    padding-inline-start: 1ch;
+    text-indent: -1ch;
+  }
+
+  & .cm-editor .cm-table-separator {
+    --table-row-padding: 0;
+  }
+
+  /* The dashes, as one line from the first pipe to the last. */
+  & .cm-editor .cm-table-line .cm-table-cell {
+    overflow: hidden;
+    margin-inline: -0.5ch;
+    background: linear-gradient(var(--border), var(--border)) center / 100% 1px
+      no-repeat;
+    white-space: pre;
+  }
+
+  /* A box, drawn by the lines themselves. See-through, as the selection is drawn under the text. */
+  & .cm-editor .cm-code-line {
+    padding-inline: 0.75rem;
+    border: 0 solid var(--border);
+    border-inline-width: 1px;
+    background: color-mix(in oklab, var(--foreground) 4%, transparent);
+  }
+
+  /* Room for the bar, above the line of the first mark. That line leaves as much room above the code as the last one below it. */
+  & .cm-editor .cm-code-start {
+    --code-bar-height: 2.25rem;
+
+    padding-block-start: var(--code-bar-height);
+    border-block-start-width: 1px;
+    border-start-start-radius: var(--radius-md);
+    border-start-end-radius: var(--radius-md);
+  }
+
+  & .cm-editor .cm-code-end {
+    border-block-end-width: 1px;
+    border-end-start-radius: var(--radius-md);
+    border-end-end-radius: var(--radius-md);
+  }
+
+  /* The bar on top of the box. */
+  & .cm-editor .cm-code-bar {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    display: flex;
+    align-items: center;
+    justify-content: end;
+    gap: 0.25rem;
+    height: var(--code-bar-height);
+    padding-inline: 0.375rem;
+    border-block-end: 1px solid var(--border);
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+    background: color-mix(in oklab, var(--foreground) 4%, transparent);
+  }
+
+  & .cm-editor .cm-task {
+    padding-inline-end: 0.75ch;
+
+    & input {
+      width: 1.1em;
+      height: 1.1em;
+      margin: 0;
+      accent-color: var(--primary);
+      vertical-align: text-bottom;
+      cursor: pointer;
+    }
+  }
+
+  /* What a click on the checkbox would do. No transparent line the rest of the time: selected text would show it. */
+  @media (hover: hover) {
+    & .cm-editor .cm-line:has(.cm-task input:hover) .cm-open-task {
+      text-decoration: line-through
+        color-mix(in oklab, currentColor 50%, transparent);
+    }
+  }
+
+  & .cm-editor .cm-image {
+    /* As wide as the line, for the image to be at most that wide. */
+    display: inline-block;
+    width: var(--image-width, auto);
+    max-width: 100%;
+    vertical-align: bottom;
+
+    & img {
+      width: var(--image-width, auto);
+      max-width: 100%;
+      border-radius: var(--radius-md);
+    }
+
+    /* Where the text beside it is. */
+    &[data-layout="top"] {
+      vertical-align: top;
+    }
+
+    &[data-layout="middle"] {
+      vertical-align: middle;
+    }
+
+    /* As wide as the text, so no text fits beside it. */
+    &:is([data-layout="center"], [data-layout="full"]) {
+      width: 100%;
+    }
+
+    &[data-layout="center"] img {
+      margin-inline: auto;
+    }
+
+    &[data-layout="full"] img {
+      width: 100%;
+    }
+  }
+
+  & .cm-editor .cm-image-selected img {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  & .cm-editor .cm-image-missing {
+    color: var(--muted-foreground);
+  }
+
+  & .cm-editor .cm-done-task {
+    color: var(--muted-foreground);
+    text-decoration: line-through;
+  }
+
+  /* After a link: whether it leaves the app. It is in the padding of a character that no line breaks before. */
+  & .cm-editor .cm-link-icon {
+    position: relative;
+    padding-inline-end: 1em;
+    color: var(--muted-foreground);
+
+    & svg {
+      position: absolute;
+      top: 0.15em;
+      left: 0.1em;
+      width: 0.85em;
+      height: 0.85em;
+    }
+  }
+
+  /* Code stays as it is written. */
+  & .cm-editor :is(.cm-code-line, .cm-inline-code) .cm-link-icon {
+    display: none;
+  }
+
+  /* Links to other notes. */
+
+  & .cm-editor .cm-note-link {
+    border-radius: var(--radius-sm);
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  /* The icon is in the padding of the name, so no line breaks between the two. */
+  & .cm-editor .cm-note-link-item {
+    position: relative;
+    padding-inline-start: 1.4em;
+  }
+
+  & .cm-editor .cm-note-link-icon {
+    position: absolute;
+    top: 0.1em;
+    left: 0.2em;
+
+    & svg {
+      width: 1em;
+      height: 1em;
+    }
+  }
+
+  & .cm-editor .cm-note-link-deleted {
+    color: var(--muted-foreground);
+    text-decoration: line-through;
+  }
+
+  /* Selection and search. */
+
+  /* The same without the focus, which a menu of the toolbar takes. */
+  & .cm-editor .cm-scroller .cm-selectionLayer .cm-selectionBackground {
+    background: color-mix(in oklab, var(--primary) 25%, transparent);
+  }
+
+  & .cm-editor .cm-selectionMatch {
+    background: color-mix(in oklab, var(--primary) 12%, transparent);
+  }
+
+  & .cm-editor .cm-searchMatch {
+    outline: none;
+    background: var(--search-match);
+
+    &,
+    & * {
+      color: black;
+    }
+  }
+
+  & .cm-editor .cm-searchMatch-selected {
+    outline: 2px solid var(--primary);
+  }
+
+  /* Below the toolbar and as wide, so with its padding, scrollbar gutter and font (for `ch`). The text is not under them. */
+  & .cm-editor .cm-panels-top {
+    display: grid;
+    flex-shrink: 0;
+    gap: 0.375rem;
+    overflow: hidden;
+    margin-top: 3rem;
+    padding: 0 1rem 0.5rem;
+    border: none;
+    background: transparent;
+    font-family: var(--font-mono);
+    scrollbar-gutter: stable;
+  }
+
+  & .cm-editor .cm-panel {
+    width: 100%;
+    margin-inline: auto;
+    transition: max-width 150ms;
+  }
+
+  & .cm-editor:has(.cm-panels-top) .cm-scroller {
+    padding-top: 0.5rem;
+  }
+
+  /* Previews of links (links/link-previews.ts). */
+
+  & .cm-editor .cm-tooltip-hover {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--popover);
+    color: var(--popover-foreground);
+  }
+
+  & .cm-editor .cm-link-preview {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    max-width: min(30rem, 100vw - 2rem);
+  }
+
+  & .cm-editor .cm-link-edit {
+    margin: 0.25rem;
+    margin-inline-start: auto;
+    padding: 0.125rem 0.5rem;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+
+    &:is(:hover, :focus-visible) {
+      background: var(--muted);
+    }
+  }
+
+  & .cm-editor .cm-address-preview {
+    max-width: min(30rem, 100vw - 2rem);
+    padding: 0.375rem 0.625rem;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
+
+  & .cm-editor .cm-note-preview {
+    width: min(30rem, 100vw - 2rem);
+    max-height: min(20rem, 45svh);
+    overflow-y: auto;
+    font-size: 0.8125rem;
+
+    & .cm-editor .cm-scroller {
+      padding: 0.75rem 1rem;
+      scrollbar-gutter: auto;
+    }
+
+    & .cm-editor .cm-content {
+      padding-block: 0;
+    }
+  }
+
+  & .cm-editor .cm-footnote-preview {
+    width: max-content;
+    max-width: min(30rem, 100vw - 2rem);
+
+    & .cm-editor .cm-scroller {
+      padding: 0.375rem 0.625rem;
+    }
+  }
+
+  /* The layouts of the selected image (images/image-toolbar.tsx). */
+
+  & .cm-editor .cm-image-toolbar {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--popover);
+    color: var(--popover-foreground);
+  }
+
+  /* Completions, as the toolbar and its menus look. */
+
+  & .cm-editor .cm-tooltip-autocomplete {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--popover);
+    color: var(--popover-foreground);
+
+    & > ul {
+      max-width: min(40rem, 100vw - 2rem);
+      max-height: min(18rem, 40svh);
+      padding: 0.25rem;
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+    }
+
+    & > ul > completion-section {
+      display: block;
+      padding: 0.375rem 0.5rem;
+      border-bottom: none;
+      color: var(--muted-foreground);
+      font-size: 0.75rem;
+      font-weight: 500;
+      opacity: 1;
+    }
+
+    & > ul > li {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1.5rem;
+      padding: 0.375rem 0.5rem;
+      border-radius: var(--radius-sm);
+    }
+
+    & > ul > li[aria-selected] {
+      background: var(--muted);
+      color: var(--foreground);
+    }
+
+    & :is(.cm-completionLabel, .cm-completionDetail) {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    & .cm-completionLabel {
+      font-family: var(--font-mono);
+    }
+
+    & .cm-completionMatchedText {
+      text-decoration: none;
+    }
+
+    & .cm-completionDetail {
+      margin-inline-start: 0;
+      color: var(--muted-foreground);
+      font-size: 0.75rem;
+      font-style: normal;
+    }
+  }
+}
+
+/* The width of the text, for reading on a big screen: as long as Prettier's default line. */
+.code-editor-contained .cm-editor .cm-panel {
+  max-width: 80ch;
+}
+
+.code-editor-contained .cm-editor .cm-content {
+  max-width: 80ch;
+  margin-inline: auto;
+
+  /* The same place as without numbers, unless they do not fit there. */
+  &.cm-numbered {
+    margin-inline-start: max(1.5rem, (100% - 80ch) / 2);
+  }
+}

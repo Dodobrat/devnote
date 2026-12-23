@@ -1,0 +1,141 @@
+import {
+  type Command,
+  type EditorState,
+  EditorView,
+  type Extension,
+  keymap,
+} from "@uiw/react-codemirror";
+
+import {
+  findCodeBlock,
+  findNodeAround,
+  listNodes,
+  parseWholeText,
+  type SyntaxNode,
+} from "../syntax-tree";
+import {
+  findDefinition,
+  footnoteDefinitions,
+  isDefinition,
+  isSameLabel,
+} from "./footnote-syntax";
+
+export const FOOTNOTE_CLASS = "cm-footnote";
+
+// The label of a reference, or the one a definition starts with, is between its marks.
+export function getFootnoteLabel(node: SyntaxNode) {
+  const [open, close] = node.getChildren("FootnoteMark");
+  return { from: open.to, to: close.from };
+}
+
+// The reference that is at a position, or beside it.
+export function findFootnoteReference(state: EditorState, pos: number) {
+  const reference = listNodes({
+    state,
+    range: { from: pos, to: pos },
+    names: ["FootnoteReference"],
+  }).at(0);
+  if (!reference) return null;
+  const { from, to } = getFootnoteLabel(reference);
+  return {
+    from: reference.from,
+    to: reference.to,
+    textFrom: findDefinition({
+      definitions: state.field(footnoteDefinitions),
+      label: state.sliceDoc(from, to),
+    }),
+  };
+}
+
+const goTo = (view: EditorView, pos: number) => {
+  view.dispatch({
+    selection: { anchor: pos },
+    effects: EditorView.scrollIntoView(pos, { y: "center" }),
+    userEvent: "select",
+  });
+  return true;
+};
+
+// From a reference to its footnote, and from anywhere in a footnote to the first reference to it.
+const followFootnote = (view: EditorView, pos: number) => {
+  const { state } = view;
+  const textFrom = findFootnoteReference(state, pos)?.textFrom;
+  if (textFrom !== undefined) return goTo(view, textFrom);
+
+  const label = findNodeAround({
+    state,
+    range: { from: pos, to: pos },
+    names: ["FootnoteDefinition"],
+  })?.getChild("FootnoteLabel");
+  if (!label) return false;
+  const getLabelText = (node: SyntaxNode) => {
+    const { from, to } = getFootnoteLabel(node);
+    return state.sliceDoc(from, to);
+  };
+  let referenceEnd: number | undefined;
+  parseWholeText(state).iterate({
+    enter: ({ node }) => {
+      if (
+        referenceEnd === undefined &&
+        node.type.is("FootnoteReference") &&
+        isSameLabel(getLabelText(node), getLabelText(label))
+      )
+        referenceEnd = node.to;
+    },
+  });
+  return referenceEnd !== undefined && goTo(view, referenceEnd);
+};
+
+// A reference after the word at the cursor, or after the selected text, and its footnote at the end of the note, with the cursor
+// in it.
+export const insertFootnote: Command = (view) => {
+  const { state } = view;
+  const { main } = state.selection;
+  if (findCodeBlock({ state, range: main })) return true;
+
+  const text = state.doc.toString();
+  const numbers = [...text.matchAll(/\[\^(\d+)\]/g)].map(([, number]) =>
+    Number(number),
+  );
+  const mark = `[^${Math.max(0, ...numbers) + 1}]`;
+  const pos =
+    findFootnoteReference(state, main.to)?.to ??
+    (main.empty ? state.wordAt(main.head)?.to : undefined) ??
+    main.to;
+
+  const textEnd = Math.max(pos, text.trimEnd().length);
+  const isAfterDefinition =
+    textEnd > pos && isDefinition(state.doc.lineAt(textEnd).text);
+  // Below the footnotes there are, or after an empty line.
+  const missingLineBreaks =
+    (isAfterDefinition ? 1 : 2) - (text.slice(textEnd).split("\n").length - 1);
+  const definition = `${"\n".repeat(Math.max(0, missingLineBreaks))}${mark}: `;
+  view.dispatch({
+    changes: [
+      { from: pos, insert: mark },
+      { from: text.length, insert: definition },
+    ],
+    selection: { anchor: text.length + mark.length + definition.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  });
+  return true;
+};
+
+export const footnotes: Extension = [
+  EditorView.domEventHandlers({
+    click: ({ target }, view) => {
+      const element =
+        target instanceof Element && target.closest(`.${FOOTNOTE_CLASS}`);
+      // Not at the end of a drag that selected text.
+      if (!element || !view.state.selection.main.empty) return false;
+      return followFootnote(view, view.posAtDOM(element));
+    },
+  }),
+  keymap.of([
+    {
+      key: "Alt-Enter",
+      run: (view) => followFootnote(view, view.state.selection.main.head),
+    },
+  ]),
+];

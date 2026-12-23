@@ -1,0 +1,108 @@
+---
+paths:
+  - "src/pages/note/**"
+  - "src/styles/code-editor.css"
+---
+
+# React: the editor
+
+`pages/note/components/` has the pages and what is around the editor, `pages/note/hooks/` the draft and its autosave. The editor
+itself is `pages/note/editor/`, and the paths below start there unless they name a top folder of `src/`:
+
+- `code-editor.tsx` puts it together. What has no folder of its own is beside it: themes, key bindings, line numbers, and
+  `syntax-tree.ts`, which finds nodes in the parsed text.
+- `toolbar/`: the toolbar over the text and its menus.
+- `panels/`: the search and go to line, between the toolbar and the text. `editor-panel.tsx` has what they share.
+- `formatting/`: the commands that change the text. `formatting.ts` is the table of them, the other files have one kind each.
+- `markdown/`: the language, its completions, and how it is drawn.
+- `links/` and `images/`: all there is about each, with the hook that gives them the stored notes and images.
+- `footnotes/`: their syntax, the commands and the preview.
+
+- The two note pages (a note, a new one) are each a `NoteEditor` with their own way to save. What differs
+  between them is in the page, never a check of the route inside a shared component.
+- `useDraft(savedText)` holds the text being edited, and is the only copy of stored data in state. Text saved elsewhere comes in
+  only while the user has no changes of their own. A text the page itself sends to be saved goes to `addSentText`, so it is not
+  taken for one from elsewhere when it comes back. A page is keyed by the note's id, so no draft reaches another note.
+- Nothing may lose what was typed: a save that fails shows an error and keeps the draft, and `UnsavedChangesGuard` holds a
+  navigation until the draft is saved (autosave on) or the user decides (off). Code that navigates away on purpose, after a
+  create or a delete, passes `ignoreBlocker`.
+- The editor gets its text through `useEditorText`, never as the `value` of `CodeMirror`: that can put an older text back over what
+  was just typed.
+- An autosave does not invalidate the lists: `updateSavedNoteInCache` puts the saved note in the cache.
+
+- Line numbers are per note, in local storage (`numberedNotesAtom`). They hang in the margin, drawn by `line-numbers.ts` and
+  not by CodeMirror's gutter, which is a column of its own. Only where the margin is too narrow for them does the text make room.
+
+## Links to notes
+
+- A link is stored as `[@Title](/note/<id>)` (`lib/notes/note-links.ts`), and the id is what counts. The editor shows it as a path
+  from the folder of the note, worked out from the notes and folders there are: nothing in a text changes when something moves.
+- Only a new title is written in the links to a note, so an exported file and the link to a deleted note have the last one.
+- A note dragged from the sidebar is dropped in the text as a link (`NOTE_LINK_DRAG_TYPE`). The editor only knows the drag events of
+  the browser: `drag-note-to-text.ts` of the notes tree sends them, as dnd-kit has none.
+- Which notes link to a note is read from their texts, not stored.
+
+## Markdown drawn as rich text
+
+- The text in the editor is the markdown that is stored. `markdown/markdown-preview.ts` only decorates it, so no note is ever
+  rewritten by opening it. A format that markdown (GFM) does not have, such as underline, is not offered. The exceptions are a task in
+  progress, `- [-]`, which `markdown/tasks.ts` teaches to the parser and to the Enter key, and a highlight, `==text==`
+  (`markdown/highlight.ts`). Other apps may show their marks as text.
+- Text moves as little as possible when the cursor goes through it. A mark is always drawn as something of the same width
+  (bullets, quotes), or shows only while the cursor is in its own word (bold and the like) or line (headings, the marks of a code
+  block). The address of a link and the markdown of an image show only when the selection is inside them. No mark is higher than
+  the text of its line.
+- A table (`markdown/table-decorations.ts`) stays lines of text. Each line is a grid with the same columns, worked out from the text of the
+  whole table, never measured: CodeMirror has only the rows in view in the page. Its cells are `outerDecorations`, so no other
+  decoration splits one. What is added directly in such a line would be a cell of the grid.
+- What the toolbar and the keys do is one table, `FORMATTING` (`formatting/formatting.ts`), with its keys in `FORMATTING_KEYS`
+  (`constants/keyboard.ts`). They stop the event: in the text Mod-b is bold, everywhere else it is the sidebar. While Mod is
+  held in the text, the toolbar shows what is left to press below its buttons (`toolbar/use-held-modifiers.ts`).
+  Code blocks are beside it (`formatting/code-blocks.ts`), as they take a language; the toolbar and the completions offer the same ones (`CODE_BLOCKS`), and so does the menu in each block (`markdown/code-language-menu.tsx`).
+- The toolbar is a panel over the top of the text. The padding of `.cm-scroller` makes room for it, and is also how far from the
+  top a line that is scrolled to stops. At the bottom that is its `scroll-padding-bottom`, never
+  in percent: `code-editor.tsx` reads it, and would get no number.
+- A comment is an HTML one, `<!-- text -->`, which other apps leave out. It is drawn as `// text`. Its command is not CodeMirror's own, which
+  only takes whole lines (`formatting/comments.ts`).
+
+## Footnotes
+
+- `[^1]` in the text, and `[^1]: text` at the start of a line. The next paragraphs of one are indented by four spaces. A reference
+  without a footnote is drawn as text.
+- Its mark is one unit for the cursor and for Backspace, and never shows: a click on it goes to the footnote, and back.
+- Where the footnotes are is read from the text (`footnoteDefinitions`), as the syntax tree may not reach the end of a long note.
+  What needs the tree there asks for `parseWholeText`.
+
+## Links and their previews
+
+- `findLink` (`links/find-link.ts`) says what link is at a position: every link has a preview with its address and the edit
+  button. The click and `Alt-Enter` ask `findOpenableLink`, so an address that is not safe is never opened by one of them.
+- An icon after a link says if it stays in the app or leaves it (`createLinkIcon`). An address with the app's own host stays.
+- A link is edited in the text: `editLinkAddress` selects its address, which shows it. The button in the preview and the link shortcut do that,
+  also for an address alone in the text. A click on a link that is partly selected puts the cursor there instead of opening it.
+- The preview of a note (`links/link-previews.ts`) is an editor that cannot be edited, with the same extensions, and `inert`: a
+  task checked in it would not be saved. A web page has none, only its address: that would need a server.
+
+## Images
+
+- An image is a `Blob` in the `images` store, and the text has `![description](/image/<id>)` (`lib/notes/note-images.ts`). Never put the
+  image itself in the text: every autosave writes all of it, and the list reads the text of every note.
+- How an image is in its line (`IMAGE_LAYOUTS`) is the fragment of its address, `/image/<id>#full`: the text stays valid markdown, and
+  other apps ignore it. Read and write addresses with `parseImageAddress` and `createImageAddress`.
+- An `<img>` tag is drawn the same, with the same buttons: `images/find-image.ts` finds both kinds, and no other code reads the
+  parts of one. Of its attributes only `src`, `alt`, `width` and `height` count. No other tag is drawn.
+  While its text is edited, the image is hidden.
+- Deleting an image from a text, or a note, does not delete it from the store: it can come back with an undo.
+  `imagesApi.deleteUnused` does that when the app starts, days after it first found the image unused (`unusedSince`).
+- An export has the images as files beside the notes, and an import reads them back under new ids.
+
+## CodeMirror
+
+- Extensions are module-level constants. A new array or object on each render makes CodeMirror configure itself
+  again, so only what needs `t` is made in the component.
+- Look in CodeMirror's own keymaps before adding a key binding: `basicSetup` has most of them. A shortcut of the editor is a
+  `keymap` entry; one of the app is handled on the document (`lib/keyboard.ts`). When both have the same keys, the editor's is
+  turned off in `key-bindings.ts`.
+- The panels, the menu of a code block and the toolbar of an image are React roots of their own inside the editor. CodeMirror
+  owns their state: they read it from the view, dispatch changes to it, and render on its updates. App providers do not reach them.
+- The look is in `styles/code-editor.css`, with the theme's tokens. `editor-themes.ts` only has the styles of the syntax.

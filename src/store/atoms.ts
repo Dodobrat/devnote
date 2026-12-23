@@ -1,0 +1,151 @@
+import { atom, createStore } from "jotai";
+
+import { PINNED_FOLDER_ID } from "~/constants/folders";
+import { SIDEBAR_MIN_WIDTH } from "~/constants/sidebar";
+import type { Note } from "~/schemas/notes/notes";
+import {
+  autosaveSchema,
+  containedWidthSchema,
+  installButtonSchema,
+  lastOpenedNoteSchema,
+  numberedNotesSchema,
+  openFoldersSchema,
+  sidebarOpenSchema,
+  sidebarSideSchema,
+  sidebarWidthSchema,
+  themeSchema,
+} from "~/schemas/preferences";
+
+import { atomWithValidatedStorage } from "./utils";
+
+export const jotaiStore = createStore();
+
+// Keys of the persisted atoms in `localStorage`. Users have their settings under them, so they never change.
+const storeKeys = {
+  theme: "devnote.theme",
+  sidebarOpen: "devnote.sidebar",
+  sidebarWidth: "devnote.sidebar.width",
+  sidebarSide: "devnote.sidebar.side",
+  installButton: "devnote.sidebar.installButton",
+  openFolders: "devnote.sidebar.openFolders",
+  autosave: "devnote.editor.autosave",
+  lastOpenedNote: "devnote.editor.lastOpenedNote",
+  containedWidth: "devnote.editor.containedWidth",
+  numberedNotes: "devnote.editor.numberedNotes",
+} as const;
+
+// Persisted atoms
+
+export const themeAtom = atomWithValidatedStorage(
+  storeKeys.theme,
+  themeSchema,
+  "system",
+);
+
+export const sidebarOpenAtom = atomWithValidatedStorage(
+  storeKeys.sidebarOpen,
+  sidebarOpenSchema,
+  true,
+);
+
+// In rem.
+export const sidebarWidthAtom = atomWithValidatedStorage(
+  storeKeys.sidebarWidth,
+  sidebarWidthSchema,
+  SIDEBAR_MIN_WIDTH,
+);
+
+export const sidebarSideAtom = atomWithValidatedStorage(
+  storeKeys.sidebarSide,
+  sidebarSideSchema,
+  "left",
+);
+
+// Whether the sidebar may offer to install the app.
+export const installButtonAtom = atomWithValidatedStorage(
+  storeKeys.installButton,
+  installButtonSchema,
+  true,
+);
+
+// The ids of the folders whose content the sidebar shows.
+export const openFoldersAtom = atomWithValidatedStorage(
+  storeKeys.openFolders,
+  openFoldersSchema,
+  [PINNED_FOLDER_ID],
+);
+
+export const autosaveAtom = atomWithValidatedStorage(
+  storeKeys.autosave,
+  autosaveSchema,
+  true,
+);
+
+export const containedWidthAtom = atomWithValidatedStorage(
+  storeKeys.containedWidth,
+  containedWidthSchema,
+  true,
+);
+
+// The id of the note the app opens on; empty when there is none.
+export const lastOpenedNoteAtom = atomWithValidatedStorage(
+  storeKeys.lastOpenedNote,
+  lastOpenedNoteSchema,
+  "",
+);
+
+// The ids of the notes that show line numbers.
+export const numberedNotesAtom = atomWithValidatedStorage(
+  storeKeys.numberedNotes,
+  numberedNotesSchema,
+  [],
+);
+
+// Setters
+
+export const setNoteNumberedAtom = atom(
+  null,
+  (get, set, { id, isNumbered }: { id: Note["id"]; isNumbered: boolean }) => {
+    const otherIds = get(numberedNotesAtom).filter((other) => other !== id);
+    set(numberedNotesAtom, isNumbered ? [...otherIds, id] : otherIds);
+  },
+);
+
+export const setFolderOpenAtom = atom(
+  null,
+  (get, set, { id, isOpen }: { id: string; isOpen: boolean }) => {
+    const otherIds = get(openFoldersAtom).filter((other) => other !== id);
+    set(openFoldersAtom, isOpen ? [...otherIds, id] : otherIds);
+  },
+);
+
+// Session atoms
+
+export const commandPaletteOpenAtom = atom(false);
+
+// The match picked in the command palette, until the page of its note has selected it.
+export const foundTextAtom = atom<{
+  noteId: Note["id"];
+  line: number;
+  column: number;
+  length: number;
+} | null>(null);
+
+// What the sidebar searches for; it shows the tree when empty.
+export const notesSearchAtom = atom("");
+
+// The sidebar's notes are picked for a bulk action instead of opened; `null` when they are not.
+export type NotesSelection = {
+  action: "delete" | "export";
+  ids: ReadonlySet<Note["id"]>;
+};
+export const notesSelectionAtom = atom<NotesSelection | null>(null);
+
+// The browser's own install prompt, kept until the user asks for it.
+export const installPromptAtom = atom<BeforeInstallPromptEvent | null>(null);
+
+export const showInstallPromptAtom = atom(null, (get, set) => {
+  void get(installPromptAtom)?.prompt();
+  // A prompt can be shown only once, whatever the user answers.
+  set(installPromptAtom, null);
+});

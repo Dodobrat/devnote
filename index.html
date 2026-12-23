@@ -3,11 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
 
     <meta name="author" content="Deyan Bozhilov" />
     <meta name="description" content="DevNote is a powerful and intuitive note-taking app designed for developers to organize code snippets, ideas, and project notes efficiently."/>
-    <meta name="keywords" content="DevNote, note-taking app, developer notes, code snippets, project management, productivity tools, programming, coding notes"/>
     <meta name="robots" content="index, follow" />
 
     <meta property="og:title" content="DevNote - Your Personal Developer Notebook"/>
@@ -24,15 +22,15 @@
     <meta name="twitter:image" content="https://devnote-nine.vercel.app/desktop-welcome.png"/>
     <meta name="twitter:site" content="@DevNoteApp" />
 
+    <meta name="apple-mobile-web-app-title" content="DevNote" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
     <meta name="format-detection" content="telephone=no" />
 
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-180x180.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#000000" />
 
     <meta name="theme-color" content="#000000" />
 
@@ -40,42 +38,28 @@
 
     <link rel="canonical" href="https://devnote-nine.vercel.app" />
 
-    <!-- REACT-SCAN -->
-    <!-- <script crossOrigin="anonymous" src="//unpkg.com/react-scan/dist/auto.global.js"></script> -->
+    <!-- Also imported by main.tsx. Linked, it is there before the first paint in development too. -->
+    <link rel="stylesheet" href="/src/styles/index.css" />
+
+    <!-- The stored theme before the first paint, as hooks/use-theme.ts applies it, so dark never flashes light. -->
+    <script>
+      try {
+        const theme = JSON.parse(localStorage.getItem("devnote.theme"));
+        const isSystemDark = matchMedia("(prefers-color-scheme: dark)").matches;
+        if (theme === "dark" || (theme !== "light" && isSystemDark))
+          document.documentElement.classList.add("dark");
+      } catch {}
+    </script>
   </head>
   <body>
-    <style>
-      :root { --splash-bg: #fff; --splash-text: #000 }
-      @media (prefers-color-scheme: dark) {
-        :root { --splash-bg: #000; --splash-text: #fff }
-      }
-      .loaded { opacity: 0; pointer-events: none; transition-delay: 250ms}
-      body:not(:has([data-splash].loaded)) { overflow: hidden }
-    </style>
-    <div
-      data-splash
-      style="
-        position: fixed;
-        inset: 0;
-        display: grid;
-        place-content: center;
-        padding: 1rem;
-        background-color: var(--splash-bg);
-        color: var(--splash-text);
-        transition: all 200ms ease;
-        z-index:100"
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        fill="none"
-        stroke="currentColor"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        stroke-width="2"
-        style="width:min(10rem,80vw)"
-        viewBox="0 0 24 24"
-      >
-        <path d="m4 17 6-6-6-6m8 14h8"/>
+    <!-- The logo of components/brand/logo.tsx. lib/splash.ts takes it away. -->
+    <div id="splash" class="fixed inset-0 z-9999 grid place-content-center before:absolute before:inset-0 before:bg-background">
+      <svg viewBox="0 0 48 48" aria-hidden="true" class="relative w-32">
+        <rect width="48" height="48" rx="12" fill="currentColor" />
+        <g class="stroke-background stroke-3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m16 29 6-6-6-6" />
+          <path class="logo-cursor" d="M24 31h8" />
+        </g>
       </svg>
     </div>
 

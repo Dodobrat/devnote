@@ -1,0 +1,99 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
+import {
+  DownloadIcon,
+  EllipsisVerticalIcon,
+  FoldVerticalIcon,
+  Trash2Icon,
+  UnfoldVerticalIcon,
+  UploadIcon,
+} from "lucide-react";
+
+import { IconMenuTrigger } from "~/components/buttons/icon-menu-trigger";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from "~/components/ui/dropdown-menu";
+import { useSidebar } from "~/components/ui/sidebar";
+import { PINNED_FOLDER_ID } from "~/constants/folders";
+import { foldersQueryOptions } from "~/queries/notes/folders";
+import {
+  notesSearchAtom,
+  notesSelectionAtom,
+  openFoldersAtom,
+} from "~/store/atoms";
+
+import { ImportNotesDialog } from "../import-notes-dialog";
+
+export function NotesBulkMenu() {
+  const { t } = useTranslation();
+  const { isMobile } = useSidebar();
+  const [isImportOpen, setIsImportOpen] = useState(false);
+  const [selection, setSelection] = useAtom(notesSelectionAtom);
+  const { data: folders } = useSuspenseQuery(foldersQueryOptions());
+  const setOpenFolders = useSetAtom(openFoldersAtom);
+  // A search shows only what it found, with every folder open.
+  const isTreeHidden = Boolean(useAtomValue(notesSearchAtom));
+
+  return (
+    <>
+      <DropdownMenu>
+        <IconMenuTrigger
+          label={t("notesBulkActions")}
+          variant="ghost"
+          className="size-7 text-muted-foreground"
+        >
+          <EllipsisVerticalIcon />
+        </IconMenuTrigger>
+        <DropdownMenuContent
+          side={isMobile ? "bottom" : "right"}
+          align={isMobile ? "end" : "start"}
+          className="min-w-56"
+        >
+          <DropdownMenuItem
+            disabled={isTreeHidden}
+            onClick={() =>
+              setOpenFolders([PINNED_FOLDER_ID, ...folders.map(({ id }) => id)])
+            }
+          >
+            <UnfoldVerticalIcon />
+            {t("foldersExpandAll")}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={isTreeHidden}
+            onClick={() => setOpenFolders([])}
+          >
+            <FoldVerticalIcon />
+            {t("foldersCollapseAll")}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={() => setIsImportOpen(true)}>
+            <DownloadIcon />
+            {t("notesImport")}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={selection !== null}
+            onClick={() => setSelection({ action: "export", ids: new Set() })}
+          >
+            <UploadIcon />
+            {t("notesExport")}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            variant="destructive"
+            disabled={selection !== null}
+            onClick={() => setSelection({ action: "delete", ids: new Set() })}
+          >
+            <Trash2Icon />
+            {t("notesBulkDelete")}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <ImportNotesDialog open={isImportOpen} onOpenChange={setIsImportOpen} />
+    </>
+  );
+}

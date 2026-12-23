@@ -177,3 +177,6 @@ dist
 dist-ssr
 dev-dist
 *.local
+
+# TanStack Router generator cache
+.tanstack

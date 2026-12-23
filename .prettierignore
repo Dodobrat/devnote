@@ -1,2 +1,11 @@
-index.html
+# Ignore artifacts:
+node_modules
+coverage
+dist
 dev-dist
+routeTree.gen.ts
+package-lock.json
+index.html
+.agents
+.claude/skills
+skills-lock.json

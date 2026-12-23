@@ -1,0 +1,336 @@
+## 22 Dec 2026
+
+### Added
+
+- The editor shows markdown as rich text: headings, bold, lists, quotes, links and more. Its marks show only around the cursor, and the note stays plain markdown
+- A toolbar with every format, and shortcuts for them: `Cmd/Ctrl + B` for bold, `I` for italic, `Shift + U` for a link, `Shift + X` for strikethrough, `Shift + E` for inline code, `Shift + .` for a quote, `Alt + 1` to `6` for headings and `Shift + 7` to `9` for lists
+- Hold `Cmd/Ctrl` while you write to see the rest of each shortcut below its button in the toolbar
+- The toolbar floats over the text and is as wide as it, its headings look as they do in the note, and its code block button lists the languages
+- Tasks have a checkbox to click, or press `Cmd/Ctrl + Alt + Enter` on their line. Hovering the checkbox shows the task as done
+- Tasks in progress, written as `- [-]`: `Shift` and a click on the checkbox, or `Cmd/Ctrl + Alt + Shift + Enter`
+- Images in notes: paste, drop or pick them. Click one to select it, double-click it or press `Alt + Enter` to edit its description
+- A selected image has buttons for its place in the line: text at its top, middle or bottom, centered, or the full width with no text beside it. `Tab` goes to them, and each has a tooltip
+- Images written as an `<img>` tag are drawn too, in the size of its `width` or `height`, with the same buttons as the others
+- An export has the images of the notes, and an import of that `.zip` brings them back
+- Highlighted text, written as `==text==`: `Cmd/Ctrl + Shift + H`
+- Footnotes: `Cmd/Ctrl + Alt + F` puts a number after the word and the cursor in its footnote, at the end of the note. Hover the number to read the footnote. Click it, or press `Alt + Enter` next to it, to go there, and the same in the footnote to come back
+- Comments, which other apps leave out: `Cmd/Ctrl + /` makes one of the selected text or of the line
+- Links between notes: type `@` and pick a note, or type its path, as in `@../Work/API/`. `../` goes one folder up
+- Links to notes show the icons and colors of the note and its folders
+- Drag a note from the sidebar into the text to link to it there
+- A link to a note follows it when it is moved or renamed, and is struck through when it is deleted
+- Click a link to open it, or press `Alt + Enter` with the cursor next to it. A web page opens in a new tab
+- Hover a link to a note to see the note, and any other link to see its address. Both have a button to edit the link, also when the address is all there is in the text
+- An arrow after a link shows where it goes: up and out of the app, or to another page in it
+- Tables are as wide as the text, with columns that line up and fit what is in them. Long text wraps in its cell, and the note keeps its pipes and dashes
+- Code blocks are boxes with their language on top. Click it to pick another one, or the button next to it to copy the code
+- `Ctrl + Space` shows the suggestions of the editor
+- Line numbers, with the last button of the toolbar. Each note remembers if it shows them
+- Go to a line with `Cmd/Ctrl + Alt + G`: type its number, `+5` or `-5` to move from the cursor, or `50%` for the middle of the note
+- The search of the editor is as wide as the toolbar and looks like it
+- The edges of the toolbar fade where there is more of it to scroll to
+- Inline code stands out more from the text around it
+- The end of a long note scrolls up from the edge of the screen, and the line you write stays above it
+- Deleting notes lists the notes that link to them
+- Folders in the sidebar: create, nest, rename and delete them, and drag notes and folders where you want them
+- Icons and colors for notes and folders, from `Icon and color` in their menu. Those of the open note are also next to its title, which has a new design
+- Pinned notes are in a folder of their own, always the first one
+- The sidebar works with the arrow keys, and `Alt + Up` / `Alt + Down` moves a note or a folder
+- The search of the sidebar and the command palette also finds folders, and highlights the text it found in amber, as the search of the editor does
+- What the search of the sidebar finds is shown in its folders
+- The command palette is bigger, has every action of the app and of the open note, and shows the folders of the notes it finds
+- Find text in all notes with `Cmd/Ctrl + Shift + F`, or `%` in the command palette: every match with its line, below the note it is in. Pick one to open the note with the match selected
+- A list of the keyboard shortcuts, in the settings and in the command palette
+- Expand and collapse all folders, from the menu next to `Notes`
+- `/` goes to the search of the sidebar
+- `Cmd/Ctrl + P` opens the command palette to find a note, as `Cmd/Ctrl + K` does
+- The list of notes fades where there is more of it to scroll to
+- Bulk export and delete: click a folder to select every note in it
+- Export: a button to select or deselect all notes
+- Drag the edge of the sidebar to resize it, or focus it and use the arrow keys
+- Setting to have the sidebar on the left or on the right
+- Click the title of an open note to edit it, and see the folders it is in above it, with their icons and colors. A pen shows next to the title on hover
+- The button that toggles the sidebar has a tooltip with its shortcut
+- Setting to hide the install button
+- The logo of the loading screen flashes its cursor, then moves to its place in the sidebar
+
+[Go to settings](/app/settings)
+
+### Refactor
+
+- `Cmd/Ctrl + B` makes text bold while you write in the editor, and toggles the sidebar everywhere else
+- `Cmd/Ctrl + Shift + P` opens the command palette with its actions
+- The buttons to save a note and for its actions are joined
+- New font (Inter), and roomier buttons, fields and dialogs
+- Simplified the sidebar notes list to a single compact design
+- More room for notes in the sidebar: the buttons for a new note and a new folder are next to each other, the search is as wide as the sidebar, and the settings are a button at the top. The changelog is in the settings
+- Bulk export and delete: checked notes are blue for an export and red for a delete, and the buttons are shorter
+- Contained width fits 80 characters in a line instead of 65
+- Dialogs on mobile instead of drawers
+- Tooltips wait half a second before they show
+- The suggestions of the editor look like its toolbar, and open by themselves only after a character that starts one, such as `#` or `-`
+- New design of the settings page
+- The link to GitHub is on this page instead of in the sidebar
+- Import takes `.md` and `.zip` files at once
+- Settings use switches and button groups instead of tabs, and a click anywhere on a setting with a switch toggles it
+
+### Fixes
+
+- Selected text in the editor was hard to read
+- The arrow of a tooltip covered the border of the shortcut in it
+- A letter deleted at the moment of an autosave came back, and the cursor jumped to the start of the note
+- Typing after `>` in the command palette found no actions
+- The loading screen follows the chosen theme
+- With autosave disabled, going back to the browser tab could overwrite unsaved changes
+- A pending autosave could write into the next opened note
+- Exporting notes with the same title kept only one of them
+- Imported notes are named after their first line of text
+- A new note, and the file of an exported one, lost the letters of its title that are not in the English alphabet
+- A new note with a long first line was named after the time it was created
+- Text typed while a new note was being saved was lost
+- The suggestions of the editor opened in code blocks
+- Reopening the app after deleting the last opened note led to an error page
+
+### Removed
+
+- Help page
+- The autosave text under the title of a note
+- The number of characters in the details of a note
+- Sidebar links variants
+- Editor preview, along with its shortcuts and the sync scroll setting
+- Sidebar notes variants
+- The welcome message: a new note starts empty
+- Tags: a note with one tag is now in a folder with the name of the tag. A note with more tags is at the top level. Pinned notes stay pinned
+
+---
+
+## 1 Jul 2025
+
+### Refactor
+
+- Split sidebar variants into 2 sections ( links and notes )
+  - Links variants ( `Default`, `Minimal`, `Dense` )
+  - Notes variants ( `Default`, `Minimal`, `Dense` )
+
+[Go to settings](/app/settings)
+
+### Fixes
+
+- Sidebar `Dense` variant could not submit edit note title form
+
+---
+
+## 29 Jun 2025
+
+### Added
+
+- New sidebar variant `Dense` giving you more space to view more notes at once.
+
+[Go to settings](/app/settings)
+
+---
+
+## 15 Jun 2025
+
+### Added
+
+- Autocomplete snippets for most markdown elements.
+- Setting section for syncing preview scroll position with editor.
+
+### Refactor
+
+- Restyled the search panel ( Ctrl / Cmd + F ) for better usability.
+
+### Fixes
+
+- Fixed the issue where when typing fast, the editor would lose the current cursor position and start typing at the start of the note.
+
+---
+
+## 13 Apr 2025
+
+### Added
+
+- Tags functionality.
+- Notes can now be grouped by tag, filtered with the prefix `tag:` or select a tag from the filter menu.
+
+### Refactor
+
+- Restyled the minimal sidebar variant to be more similar to the default one to prevent design inconsistencies.
+
+---
+
+## 12 Apr 2025
+
+### Added
+
+- Minimal sidebar variant for better usability on small screens and more focused writing experience.
+
+### Miscellaneous
+
+- Improved performance by adding react-compiler.
+
+---
+
+## 9 Apr 2025
+
+### Fixes
+
+- Installed app safe area padding in drawers + sidebar bottom cropping on short pages.
+
+### Added
+
+- Splash screen for less layout shift on initial page load.
+
+---
+
+## 7 Apr 2025
+
+### Fixes
+
+- Dialog content wasn't scrollable and could go out of screen.
+- Importing notes had a couple white spaces after the filename comment.
+- While editing a note if you tried to create a new note with the Ctrl / Cmd + Enter key combo, a new line appeared triggering the dirty note navigation blocker.
+- Due to excessive refetching, performance while typing and autosaving could sometimes cause the cursor to move to the beginning of the note.
+
+### Miscellaneous
+
+- Improved performance by implementing optimistic updates in a couple places.
+
+---
+
+## 6 Apr 2025
+
+### Refactor
+
+- **CORE**: Upgraded to React 19.
+- **CORE**: Migrated to Tanstack Router.
+- **CORE**: Upgraded to Tailwindcss 4 with all shadcn components.
+- **CORE**: Moved all notes functionality to the sidebar.
+
+### Added
+
+- **CORE**: Import notes ( .md files or .zip archive ).
+- **CORE**: Export notes ( .zip archive ).
+- **CORE**: Download single note ( .md file ).
+- **CORE**: Bulk Delete notes.
+- **CORE**: Note preview side by side with resize and reset.
+
+_Overall complete re-write of the app with backwards compatible api for the data layer_
+
+---
+
+## 5 Dec 2024
+
+### Added
+
+- **Editor**: Open the last edited note when the app is opened.
+
+### Refactor
+
+- **Navigation**: New note path is now `/new` instead of `/`.
+
+### Fixes
+
+- Derived title from the first line of the note content breaks create request when it is invalid.
+- When switching between Editor and Preview modes, the editor history and focus were not preserved.
+
+---
+
+## 2 Dec 2024
+
+### Refactor
+
+- **Editor**: Migrated internal library for editor to CodeMirror 6 allowing for better styling and reduced bundle size.
+- **Editor**: Removed resizable panels in favour of a 'Editor / Preview' toggle due to feedback from users.
+- **Settings**: Changing the welcome message now redirects to a new page for the full experience while editing.
+
+### Fixes
+
+- Fixed wrong colors for toast close button.
+
+---
+
+## 12 Oct 2024
+
+### Added
+
+- **Notes**: Automatically create Note title from the first line of the note content.
+
+### Miscellaneous
+
+- Improved accessibility with more screen reader labels.
+
+---
+
+## 29 Sep 2024
+
+### Fixed
+
+- Fixed incorrect editor content when loading a note by id.
+
+### Added
+
+- **Error Handling**: Added Error boundaries on multiple levels in order to catch errors and still have a usable UI.
+- **Customization**: When adding html to a note, `<style>` elements are now scoped to the markdown preview panel only.
+
+---
+
+## 29 Sep 2024
+
+### Fixed
+
+- Fixed server 404 page when hard refreshing with cleared cache.
+- Fixed blank editor but populated preview when loading a note by id.
+
+---
+
+## 28 Sep 2024
+
+### Fixed
+
+- Saving dismissed mobile optimization notice for mobile devices.
+- Disabled page transitions for mobile touch devices due to animation replay when swiping between pages.
+
+### Added
+
+- **Settings**: New setting to toggle between contained width for the editor preview for easier readability ( disabled by default ).
+- **Editor**: Changing color of the resize handle while resizing.
+- **Editor**: Animating the resize handle toolbar on collapsing panels.
+- **Editor**: Bold headings in the editor.
+
+---
+
+## 24 Sep 2024
+
+### Fixed
+
+- Incorrect Meta key shortcut for Apple platform on mobile devices.
+
+### Added
+
+- **PWA**: Progressive Web App promotion install button added to the main navigation sidebar.
+- **Mobile**: Show a lack of mobile optimization info toast in order to manage expectations :)
+- **Selection**: Style the text selection for more unique feel and look.
+
+---
+
+## 23 Sep 2024
+
+### Added
+
+- **Monaco Editor Integration**: Enjoy a powerful and versatile editing experience.
+- **Installable PWA**: Install the app on your device for quick access and offline use.
+- **Light and Dark Modes**: Switch between themes to suit your preference.
+- **Offline Support**: Access and edit your notes without an internet connection.
+- **Note Management**:
+  - Create and organize notes efficiently.
+  - **Pin/Unpin Notes**: Keep important notes at the top.
+  - **Drag to Reorder**: Easily rearrange your notes.
+  - **Edit Note Titles**: Customize titles for better organization.
+  - **Delete Notes**: Remove notes you no longer need.
+- **Keyboard Shortcuts**: Boost productivity with documented shortcuts in Help page.
+- **Settings**:
+  - **Note Autosave**: Toggle automatic saving of your notes.
+  - **Welcome Message Customization**: Personalize your greeting message.
+- **Command Palette**: Access features quickly using the command palette.

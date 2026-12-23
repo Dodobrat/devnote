@@ -1,0 +1,43 @@
+import { useTranslation } from "react-i18next";
+import { format } from "date-fns";
+import {
+  CalendarClockIcon,
+  CalendarSyncIcon,
+  type LucideIcon,
+} from "lucide-react";
+
+import type { Note } from "~/schemas/notes/notes";
+
+export function NoteDetails({ note }: { note: Note }) {
+  const { t } = useTranslation();
+  const formatDate = (date: Date) => format(date, "dd MMM yyyy, HH:mm:ss");
+
+  return (
+    <dl className="grid gap-3 p-2 text-sm">
+      <NoteDetail Icon={CalendarClockIcon} label={t("noteCreatedAt")}>
+        {formatDate(note.createdAt)}
+      </NoteDetail>
+      {note.updatedAt && (
+        <NoteDetail Icon={CalendarSyncIcon} label={t("noteUpdatedAt")}>
+          {formatDate(note.updatedAt)}
+        </NoteDetail>
+      )}
+    </dl>
+  );
+}
+
+function NoteDetail({
+  Icon,
+  label,
+  children,
+}: React.PropsWithChildren<{ Icon: LucideIcon; label: string }>) {
+  return (
+    <div className="grid gap-0.5 leading-tight">
+      <dt className="flex items-center gap-2 text-muted-foreground">
+        <Icon aria-hidden className="size-4" />
+        {label}
+      </dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}

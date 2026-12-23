@@ -1,0 +1,21 @@
+import z from "zod";
+
+import { SIDEBAR_MAX_WIDTH, SIDEBAR_MIN_WIDTH } from "~/constants/sidebar";
+
+// The values kept in localStorage; what is read back is checked against these.
+export const themeSchema = z.enum(["light", "dark", "system"]);
+export type Theme = z.infer<typeof themeSchema>;
+export type ResolvedTheme = Exclude<Theme, "system">;
+export const sidebarOpenSchema = z.boolean();
+export const sidebarWidthSchema = z
+  .number()
+  .min(SIDEBAR_MIN_WIDTH)
+  .max(SIDEBAR_MAX_WIDTH);
+export const sidebarSideSchema = z.enum(["left", "right"]);
+export type SidebarSide = z.infer<typeof sidebarSideSchema>;
+export const installButtonSchema = z.boolean();
+export const openFoldersSchema = z.array(z.string());
+export const autosaveSchema = z.boolean();
+export const containedWidthSchema = z.boolean();
+export const lastOpenedNoteSchema = z.string();
+export const numberedNotesSchema = z.array(z.string());

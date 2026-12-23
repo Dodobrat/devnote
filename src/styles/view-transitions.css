@@ -1,0 +1,92 @@
+/* Layers of a view transition. The browser paints every named element in a flat list above the page, in which an element
+   that just appeared comes last, so whatever can sit over animated content is named too and takes its layer here: the
+   page's z-index does not count, and no ancestor clips. `match-element` gives each element a name of its own. */
+
+@utility view-transition-header {
+  view-transition-name: match-element;
+  view-transition-class: header;
+}
+
+/* Important: they keep their name under the rules below. */
+:is(
+  [data-slot="dialog-content"],
+  [data-slot="alert-dialog-content"],
+  [data-slot="sheet-content"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="tooltip-content"]
+) {
+  view-transition-name: match-element !important;
+  view-transition-class: overlay;
+}
+
+/* Not the viewport: it has no height of its own, and an empty box is not painted into a snapshot. */
+[data-slot="toast"] {
+  view-transition-name: match-element !important;
+  view-transition-class: top;
+}
+
+/* A named element animates as one piece: what is named inside it would leave its clipping and its layer. And under a
+   backdrop nothing is named, so the page stays below it (Base UI marks what an open modal is over; the backdrop is not
+   named, as a snapshot loses its blur). Important beats the names React sets inline; `:where` keeps these under the names
+   of the overlays above. */
+:where(
+    .view-transition-header,
+    [data-slot="dialog-content"],
+    [data-slot="alert-dialog-content"],
+    [data-slot="sheet-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="tooltip-content"],
+    [data-slot="toast"]
+  )
+  :where(*),
+:where([data-base-ui-inert])
+  :where(.view-transition-header, [style*="view-transition-name"]) {
+  view-transition-name: none !important;
+}
+
+::view-transition-group(.header) {
+  z-index: 1;
+}
+
+::view-transition-group(.overlay) {
+  z-index: 2;
+}
+
+::view-transition-group(.top) {
+  z-index: 3;
+}
+
+/* The splash of index.html stays on top as it is: its old snapshot is hidden, so the live one, whose logo moves, shows
+   instead of a crossfade. Nothing else is named while it is up, as what appears later would be painted over it. */
+#splash {
+  view-transition-name: splash;
+}
+
+#splash ~ *,
+#splash ~ * * {
+  view-transition-name: none !important;
+}
+
+::view-transition-group(splash),
+::view-transition-new(splash) {
+  animation: none;
+}
+
+::view-transition-old(splash) {
+  display: none;
+}
+
+/* Chromium leaves out the top of a scrolled page while its viewport is `overflow: hidden`, as Base UI locks it on `body`
+   under a menu or dialog. Where it locks `html` as well (classic scrollbars), `body` is what scrolls: left alone. */
+:root:active-view-transition:not([style*="overflow"]) > body {
+  overflow: visible !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

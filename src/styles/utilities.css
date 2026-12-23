@@ -1,0 +1,20 @@
+/* App-wide utilities, used as Tailwind classes. */
+
+/* A sticky header under the notch of an installed app: covers what scrolls through the safe area above it. */
+@utility sticky-header-mask {
+  box-shadow: 0 calc(env(safe-area-inset-top) * -1) 0 0 var(--background);
+}
+
+/* The underscore of the logo, flashing like a cursor. Beside other content `--logo-blinks` has to end it within 5 seconds
+   (WCAG 2.2.2). */
+@utility logo-cursor {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: logo-cursor 1s step-end var(--logo-blinks, infinite);
+  }
+}
+
+@keyframes logo-cursor {
+  50% {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,178 @@
+import {
+  getDatabase,
+  writeInTransaction,
+  type WriteTransaction,
+} from "~/api/database";
+import { PINNED_FOLDER_ID, ROOT_FOLDER_ID } from "~/constants/folders";
+import { StorageError } from "~/lib/errors";
+import { renameNoteLinks } from "~/lib/notes/note-links";
+import { matchesSearch } from "~/lib/notes/note-search";
+import { getNoteTitle } from "~/lib/notes/note-title";
+import { LAST_INDEX } from "~/lib/notes/note-tree";
+import { uuid } from "~/lib/utils";
+import {
+  type Note,
+  noteSchema,
+  type NoteUpdate,
+  noteUpdateSchema,
+} from "~/schemas/notes/notes";
+
+import { hasFolder } from "./folders";
+import { byOrder, putInOrder, UNORDERED } from "./order";
+
+type NotesTransaction = WriteTransaction<["folders", "notes"]>;
+
+const writeNotes = <Result>(
+  write: (transaction: NotesTransaction) => Promise<Result>,
+) => writeInTransaction(["folders", "notes"], write);
+
+const listInFolder = async (
+  transaction: NotesTransaction,
+  folderId: Note["folderId"],
+) => {
+  const notes = await transaction
+    .objectStore("notes")
+    .index("folderId")
+    .getAll(folderId);
+  return notes.sort(byOrder);
+};
+
+const putNotesInOrder = (
+  transaction: NotesTransaction,
+  notes: readonly Note[],
+) =>
+  putInOrder({
+    items: notes,
+    put: (note) => transaction.objectStore("notes").put(noteSchema.parse(note)),
+  });
+
+const getOrThrow = async (transaction: NotesTransaction, id: Note["id"]) => {
+  const note = await transaction.objectStore("notes").get(id);
+  if (!note) throw new StorageError("errorStorageNoteNotFound");
+  return note;
+};
+
+// Links have the title of their note, so a new title goes in all of them.
+const renameLinksTo = async (transaction: NotesTransaction, note: Note) => {
+  const notesStore = transaction.objectStore("notes");
+  for (const other of await notesStore.getAll()) {
+    const text = renameNoteLinks({ text: other.note, note });
+    if (text !== other.note)
+      await notesStore.put(noteSchema.parse({ ...other, note: text }));
+  }
+};
+
+// `index` counts the notes in the new folder without the moved one.
+const move = ({
+  id,
+  folderId,
+  index,
+}: Pick<Note, "id" | "folderId"> & { index: number }) =>
+  writeNotes(async (transaction) => {
+    const note = await getOrThrow(transaction, id);
+    if (!(await hasFolder(transaction, folderId)))
+      throw new StorageError("errorStorageFolderNotFound");
+
+    const joinedNotes = await listInFolder(transaction, folderId);
+    await putNotesInOrder(
+      transaction,
+      joinedNotes
+        .filter((other) => other.id !== id)
+        .toSpliced(index, 0, { ...note, folderId, order: UNORDERED }),
+    );
+    if (note.folderId !== folderId)
+      await putNotesInOrder(
+        transaction,
+        await listInFolder(transaction, note.folderId),
+      );
+  });
+
+export const notesApi = {
+  // Every note; those in the same folder are in the user's order.
+  list: async (): Promise<Note[]> => {
+    const notes = await (await getDatabase()).getAll("notes");
+    return noteSchema.array().parse(notes.sort(byOrder));
+  },
+
+  // Every note whose title has the text.
+  searchByText: async (text: string): Promise<Note[]> => {
+    const notes = await (await getDatabase()).getAll("notes");
+    return noteSchema
+      .array()
+      .parse(
+        notes
+          .filter(({ title }) => matchesSearch({ name: title, search: text }))
+          .sort(byOrder),
+      );
+  },
+
+  get: async (id: Note["id"]): Promise<Note | null> => {
+    const note = await (await getDatabase()).get("notes", id);
+    return note ? noteSchema.parse(note) : null;
+  },
+
+  // A new note goes on top of the notes in its folder. If that folder is gone, the note is still saved, at the top level.
+  create: ({
+    note,
+    folderId = ROOT_FOLDER_ID,
+  }: Pick<Note, "note"> & Partial<Pick<Note, "folderId">>): Promise<Note> =>
+    writeNotes(async (transaction) => {
+      const now = new Date();
+      const newNote = noteSchema.parse({
+        id: uuid(),
+        createdAt: now,
+        updatedAt: null,
+        title: getNoteTitle({ text: note, now }),
+        order: 0,
+        folderId: (await hasFolder(transaction, folderId))
+          ? folderId
+          : ROOT_FOLDER_ID,
+        note,
+        icon: null,
+        color: null,
+      } satisfies Note);
+      const otherNotes = await listInFolder(transaction, newNote.folderId);
+      await transaction.objectStore("notes").add(newNote);
+      await putNotesInOrder(transaction, [newNote, ...otherNotes]);
+      return newNote;
+    }),
+
+  update: (update: NoteUpdate): Promise<Note> =>
+    writeNotes(async (transaction) => {
+      const changes = noteUpdateSchema.parse(update);
+      const stored = await getOrThrow(transaction, changes.id);
+      const note = noteSchema.parse({
+        ...stored,
+        ...changes,
+        updatedAt: new Date(),
+      });
+      await transaction.objectStore("notes").put(note);
+      if (note.title !== stored.title) await renameLinksTo(transaction, note);
+      return note;
+    }),
+
+  move,
+
+  // A pinned note goes last of the pinned ones, an unpinned one to the top of the top level.
+  pin: (id: Note["id"]) =>
+    move({ id, folderId: PINNED_FOLDER_ID, index: LAST_INDEX }),
+
+  unpin: (id: Note["id"]) => move({ id, folderId: ROOT_FOLDER_ID, index: 0 }),
+
+  // One that is already gone, deleted in another tab, does not keep the others from being deleted.
+  delete: (ids: readonly Note["id"][]) =>
+    writeNotes(async (transaction) => {
+      const folderIds = new Set<Note["folderId"]>();
+      for (const id of ids) {
+        const note = await transaction.objectStore("notes").get(id);
+        if (!note) continue;
+        folderIds.add(note.folderId);
+        await transaction.objectStore("notes").delete(id);
+      }
+      for (const folderId of folderIds)
+        await putNotesInOrder(
+          transaction,
+          await listInFolder(transaction, folderId),
+        );
+    }),
+};
