@@ -12,6 +12,7 @@ import type { Note } from "~/schemas/notes/notes";
 import { type NotesSelection, notesSelectionAtom } from "~/store/atoms";
 
 import { HighlightedText } from "../highlighted-text";
+import { openItemMenu } from "./open-item-menu";
 import { SelectionIcon } from "./selection-icon";
 
 // `search` is the text to highlight in the title.
@@ -62,6 +63,7 @@ function NoteLink({ note, search = "", style }: NoteItemProps) {
         onDragStart={({ dataTransfer }) =>
           dataTransfer.setData(NOTE_LINK_DRAG_TYPE, createNoteLink(note))
         }
+        onContextMenu={openItemMenu}
         // Not `useMatchRoute`: it renders every note again on each navigation, the link only when it becomes active or stops.
         render={<Link {...linkProps} activeProps={{ "data-active": "" }} />}
       >

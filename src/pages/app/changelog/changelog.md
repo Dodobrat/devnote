@@ -4,6 +4,8 @@
 
 - Drawings in notes, with Excalidraw: the shapes button of the toolbar opens an empty one in a large dialog. `Done` or `Cmd/Ctrl + S` puts it in the note, in the colors of your theme
 - Double-click a drawing to edit it, press `Alt + Enter` next to it, or select it and use the shapes button below it. Undo in the note brings the drawing back as it was. Drawings work offline, and are exported as `.svg` images that Excalidraw can open too
+- Dashboard: how many notes and words you have, the time you spend in the app, and a chart of the last year with the notes you worked on, or the time, on each day. It is in the menu next to `Notes` and in the command palette. Time is recorded from now on, only while you use the app. For the days before, the chart has when your notes were created and last edited. All of it stays in your browser
+- Right-click a note or folder in the sidebar to open its menu
 - Trash: deleted notes stay in it for 30 days, with their images. Restore one and it goes back to its place in its folder. It is in the menu next to `Notes` and in the command palette
 - Undo, in the message that shows after notes are deleted
 - An empty new note shows what you can do in it, such as start from a template or link to another note

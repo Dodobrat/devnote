@@ -9,11 +9,13 @@ import {
   TEMPLATES_FOLDER_ID,
 } from "~/constants/folders";
 import { StorageError } from "~/lib/errors";
+import { createActivityDay, toActivityDate } from "~/lib/notes/activity-day";
 import { renameNoteLinks } from "~/lib/notes/note-links";
 import { matchesSearch } from "~/lib/notes/note-search";
 import { getCopyTitle, getNoteTitle } from "~/lib/notes/note-title";
 import { LAST_INDEX } from "~/lib/notes/note-tree";
 import { uuid } from "~/lib/utils";
+import { activityDaySchema } from "~/schemas/notes/activity";
 import {
   type Note,
   noteSchema,
@@ -25,12 +27,14 @@ import { trashedNoteSchema } from "~/schemas/notes/trash";
 import { hasFolder } from "./folders";
 import { byOrder, putInOrder, UNORDERED } from "./order";
 
-type NotesTransaction = WriteTransaction<["folders", "notes", "trash"]>;
+type NotesTransaction = WriteTransaction<
+  ["activity", "folders", "notes", "trash"]
+>;
 
 // This and the next two are also for the requests of the trash.
 export const writeNotes = <Result>(
   write: (transaction: NotesTransaction) => Promise<Result>,
-) => writeInTransaction(["folders", "notes", "trash"], write);
+) => writeInTransaction(["activity", "folders", "notes", "trash"], write);
 
 export const listInFolder = async (
   transaction: NotesTransaction,
@@ -56,6 +60,20 @@ const getOrThrow = async (transaction: NotesTransaction, id: Note["id"]) => {
   const note = await transaction.objectStore("notes").get(id);
   if (!note) throw new StorageError("errorStorageNoteNotFound");
   return note;
+};
+
+// Counts the note as one that was worked on today.
+const recordActivity = async (
+  transaction: NotesTransaction,
+  id: Note["id"],
+) => {
+  const store = transaction.objectStore("activity");
+  const date = toActivityDate(new Date());
+  const day = (await store.get(date)) ?? createActivityDay(date);
+  if (day.noteIds.includes(id)) return;
+  await store.put(
+    activityDaySchema.parse({ ...day, noteIds: [...day.noteIds, id] }),
+  );
 };
 
 // Links have the title of their note, so a new title goes in all of them.
@@ -148,6 +166,7 @@ export const notesApi = {
       const otherNotes = await listInFolder(transaction, newNote.folderId);
       await transaction.objectStore("notes").add(newNote);
       await putNotesInOrder(transaction, [newNote, ...otherNotes]);
+      await recordActivity(transaction, newNote.id);
       return newNote;
     }),
 
@@ -166,6 +185,7 @@ export const notesApi = {
       const notes = await listInFolder(transaction, note.folderId);
       const index = notes.findIndex((other) => other.id === id) + 1;
       await putNotesInOrder(transaction, notes.toSpliced(index, 0, copy));
+      await recordActivity(transaction, copy.id);
       return copy;
     }),
 
@@ -185,6 +205,7 @@ export const notesApi = {
         ...(await listInFolder(transaction, TEMPLATES_FOLDER_ID)),
         template,
       ]);
+      await recordActivity(transaction, template.id);
     }),
 
   update: (update: NoteUpdate): Promise<Note> =>
@@ -198,6 +219,9 @@ export const notesApi = {
       });
       await transaction.objectStore("notes").put(note);
       if (note.title !== stored.title) await renameLinksTo(transaction, note);
+      // Not a new icon or lock: that is no work on the note.
+      if (note.title !== stored.title || note.note !== stored.note)
+        await recordActivity(transaction, note.id);
       return note;
     }),
 

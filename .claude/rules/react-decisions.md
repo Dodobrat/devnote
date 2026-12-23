@@ -40,6 +40,14 @@ only as `react-data.md` says. What is read from local storage may be old, hand-e
 - What reads the text of every note to change or keep something reads those in the trash too: the titles in links, and the images
   in use. A restored note has to be as good as one never deleted.
 
+## Activity
+
+- The `activity` store has one entry per day, by the local date: the ids of the notes worked on and the seconds the app was used. It is
+  what the dashboard shows, and never leaves the browser.
+- The requests of the notes record a note in their own transaction. Only a new note, text or title counts, and a note counts once a
+  day: autosave would make a count of saves meaningless.
+- Time is counted by `lib/record-time.ts`, started in `main.tsx`, and only while the window has the focus and gets some input.
+
 ## Locked notes
 
 `lib/notes/note-lock.ts`. The lock keeps a note from being shown by accident, as while the screen is shared. It is no protection from

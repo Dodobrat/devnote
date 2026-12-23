@@ -10,6 +10,7 @@ import { trashApi } from "~/api/notes/trash";
 import { RouteError } from "~/components/route/error";
 import { RouteNotFound } from "~/components/route/not-found";
 import { DEFAULT_STALE_TIME } from "~/constants/query";
+import { recordTimeInApp } from "~/lib/record-time";
 import { leaveSplashAfterFirstRoute } from "~/lib/splash";
 import { installPromptAtom, jotaiStore } from "~/store/atoms";
 
@@ -78,6 +79,7 @@ if (import.meta.env.DEV) {
 void requestPersistentStorage().catch(console.error);
 void trashApi.deleteExpired().catch(console.error);
 void imagesApi.deleteUnused().catch(console.error);
+recordTimeInApp();
 
 if (window.location.hostname === MEASURED_HOSTNAME) {
   void import("@vercel/speed-insights")

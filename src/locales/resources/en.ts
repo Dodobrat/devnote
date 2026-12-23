@@ -47,6 +47,7 @@ export const en = {
   // Navigation
   navNewNote: "Create new note",
   navChangelog: "Changelog",
+  navDashboard: "Dashboard",
   navSettings: "Settings",
   navTrash: "Trash",
 
@@ -216,6 +217,31 @@ export const en = {
   trashDeleteTitle_one: "Delete {{count}} note forever?",
   trashDeleteTitle_other: "Delete {{count}} notes forever?",
   trashDeleteDescription: "This action cannot be undone.",
+
+  // Dashboard
+  dashboardNotes: "Notes",
+  dashboardWords: "Words",
+  dashboardTimeToday: "Time today",
+  dashboardTimeTotal: "Total time",
+  dashboardMinutes: "{{minutes}}m",
+  dashboardHours: "{{hours}}h {{minutes}}m",
+  dashboardActivity: "Activity",
+  dashboardMeasure: "What the chart shows",
+  dashboardMeasureNotes: "Notes",
+  dashboardMeasureTime: "Time",
+  dashboardNotesSummary_zero: "No notes worked on in the last year",
+  dashboardNotesSummary_one: "{{count}} note worked on in the last year",
+  dashboardNotesSummary_other: "{{count}} notes worked on in the last year",
+  dashboardTimeSummary: "{{time}} in the app in the last year",
+  dashboardTimeSince: "Recorded since {{date}}, while you use the app",
+  dashboardDayNotes_zero: "No notes",
+  dashboardDayNotes_one: "{{count}} note",
+  dashboardDayNotes_other: "{{count}} notes",
+  dashboardDay: "{{date}}: {{notes}}, {{time}}",
+  dashboardLess: "Less",
+  dashboardMore: "More",
+  dashboardTable: "Show as a table",
+  dashboardDate: "Date",
 
   // Import dialog
   notesImportTitle: "Import notes",

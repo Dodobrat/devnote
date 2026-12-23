@@ -7,6 +7,7 @@ import {
   DownloadIcon,
   EllipsisVerticalIcon,
   FoldVerticalIcon,
+  LayoutDashboardIcon,
   RecycleIcon,
   Trash2Icon,
   UnfoldVerticalIcon,
@@ -95,6 +96,10 @@ export function NotesBulkMenu() {
             {t("notesBulkDelete")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
+          <DropdownMenuItem render={<Link to="/app/dashboard" />}>
+            <LayoutDashboardIcon />
+            {t("navDashboard")}
+          </DropdownMenuItem>
           <DropdownMenuItem render={<Link to="/app/trash" />}>
             <RecycleIcon />
             {t("navTrash")}

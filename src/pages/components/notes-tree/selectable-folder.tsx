@@ -10,6 +10,7 @@ import { type NotesSelection, notesSelectionAtom } from "~/store/atoms";
 
 import { CHEVRON_WIDTH, getIndent } from "./folder-menu";
 import { useNotesTree } from "./notes-tree-context";
+import { openItemMenu } from "./open-item-menu";
 import { SelectionIcon } from "./selection-icon";
 import { getFolderElementId } from "./use-show-folder";
 
@@ -76,6 +77,7 @@ export function SelectableFolder({
         style={getIndent(depth + CHEVRON_WIDTH)}
         title={name}
         onClick={toggleNotes}
+        onContextMenu={openItemMenu}
       >
         <SelectionIcon action={selection.action} checked={checked} />
         <span>{name}</span>

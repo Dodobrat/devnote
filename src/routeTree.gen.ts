@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppChangelogRouteImport } from './routes/app/changelog'
+import { Route as AppDashboardRouteImport } from './routes/app/dashboard'
 import { Route as AppSettingsRouteImport } from './routes/app/settings'
 import { Route as AppTrashRouteImport } from './routes/app/trash'
 import { Route as NoteNoteIdRouteImport } from './routes/note/$noteId'
@@ -24,6 +25,11 @@ const IndexRoute = IndexRouteImport.update({
 const AppChangelogRoute = AppChangelogRouteImport.update({
   id: '/app/changelog',
   path: '/app/changelog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppDashboardRoute = AppDashboardRouteImport.update({
+  id: '/app/dashboard',
+  path: '/app/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
@@ -50,6 +56,7 @@ const NoteNewRoute = NoteNewRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app/changelog': typeof AppChangelogRoute
+  '/app/dashboard': typeof AppDashboardRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/trash': typeof AppTrashRoute
   '/note/$noteId': typeof NoteNoteIdRoute
@@ -58,6 +65,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/app/changelog': typeof AppChangelogRoute
+  '/app/dashboard': typeof AppDashboardRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/trash': typeof AppTrashRoute
   '/note/$noteId': typeof NoteNoteIdRoute
@@ -67,6 +75,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/app/changelog': typeof AppChangelogRoute
+  '/app/dashboard': typeof AppDashboardRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/trash': typeof AppTrashRoute
   '/note/$noteId': typeof NoteNoteIdRoute
@@ -77,6 +86,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/app/changelog'
+    | '/app/dashboard'
     | '/app/settings'
     | '/app/trash'
     | '/note/$noteId'
@@ -85,6 +95,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/app/changelog'
+    | '/app/dashboard'
     | '/app/settings'
     | '/app/trash'
     | '/note/$noteId'
@@ -93,6 +104,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/app/changelog'
+    | '/app/dashboard'
     | '/app/settings'
     | '/app/trash'
     | '/note/$noteId'
@@ -102,6 +114,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppChangelogRoute: typeof AppChangelogRoute
+  AppDashboardRoute: typeof AppDashboardRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppTrashRoute: typeof AppTrashRoute
   NoteNoteIdRoute: typeof NoteNoteIdRoute
@@ -122,6 +135,13 @@ declare module '@tanstack/react-router' {
       path: '/app/changelog'
       fullPath: '/app/changelog'
       preLoaderRoute: typeof AppChangelogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/dashboard': {
+      id: '/app/dashboard'
+      path: '/app/dashboard'
+      fullPath: '/app/dashboard'
+      preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/settings': {
@@ -158,6 +178,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppChangelogRoute: AppChangelogRoute,
+  AppDashboardRoute: AppDashboardRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppTrashRoute: AppTrashRoute,
   NoteNoteIdRoute: NoteNoteIdRoute,
