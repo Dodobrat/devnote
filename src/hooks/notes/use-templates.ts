@@ -7,7 +7,8 @@ import { buildNoteTree, listNoteIdsInFolder } from "~/lib/notes/note-tree";
 import { foldersQueryOptions } from "~/queries/notes/folders";
 import { notesQueryOptions } from "~/queries/notes/notes";
 
-// What a new note can start from: the templates of the app, and the user's own, which are the notes in the templates folder.
+// What a new note can start from: the templates of the app, and the user's own, which are the notes in the templates folder
+// that are not locked.
 export function useTemplates() {
   const { t } = useTranslation();
   // Not suspense: a new note can be written before they are there.
@@ -28,7 +29,7 @@ export function useTemplates() {
       color: null,
     })),
     ownTemplates: notes
-      .filter(({ id }) => ownIds.has(id))
+      .filter(({ id, isLocked }) => ownIds.has(id) && !isLocked)
       .map(({ id, title, icon, color }) => ({ id, name: title, icon, color })),
   };
 }

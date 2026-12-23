@@ -149,11 +149,15 @@ export const linkPreviews: Extension = hoverTooltip(
       return noteLinks
         .loadNote(noteId)
         .catch(() => null)
-        .then((note) =>
-          note?.note.trim()
+        .then((note) => {
+          if (note?.isLocked)
+            return createTooltip(() =>
+              createAddressPreview(t("noteLockedTitle")),
+            );
+          return note?.note.trim()
             ? createTooltip((view) => createNotePreview(note, view))
-            : addressPreview,
-        );
+            : addressPreview;
+        });
     }
 
     return addressPreview;

@@ -40,16 +40,15 @@ only as `react-data.md` says. What is read from local storage may be old, hand-e
 - What reads the text of every note to change or keep something reads those in the trash too: the titles in links, and the images
   in use. A restored note has to be as good as one never deleted.
 
-## The copy in a folder
+## Locked notes
 
-`lib/notes/mirror-notes.ts` keeps a copy of the notes in a folder the user picked, after every mutation. It goes one way: what is
-changed in the folder is never read back.
+`lib/notes/note-lock.ts`. The lock keeps a note from being shown by accident, as while the screen is shared. It is no protection from
+someone who looks in the database: the text is not encrypted, on purpose, and a dialog says so before every lock.
 
-- The folder can be a repository with files of the user. Only what is in the `files` of the `mirror` store was written by the app,
-  and only that is overwritten or deleted. A path is stored before its file is written.
-- That list is in the database and never in the folder: when the browser loses its data, an app without notes must not take
-  the files for its own and delete the last copy.
-- After an error nothing is deleted in that run.
+- What shows the text of a note leaves out one with `isLocked`, or asks `confirmUser` first: the page, the previews of links, the search in
+  texts, templates and exports. New code that shows or copies the text does the same.
+- The lock never costs a note. A passkey that is gone is replaced by a new one, and a device that can no longer unlock opens the note
+  on a click.
 
 ## Templates
 

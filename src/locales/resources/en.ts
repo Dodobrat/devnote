@@ -18,6 +18,7 @@ export const en = {
   errorStorageImageType:
     "This kind of image is not supported. Use PNG, JPEG, GIF, WebP, AVIF or SVG.",
   errorStorageNoteNotFound: "This note no longer exists.",
+  errorNotUnlocked: "It was cancelled, or the passkey is gone.",
   notFoundTitle: "Not found",
   notFoundHeading: "The page you are looking for does not exist",
   notFoundDescription: "Check the address, or start a new note.",
@@ -216,23 +217,6 @@ export const en = {
   trashDeleteTitle_other: "Delete {{count}} notes forever?",
   trashDeleteDescription: "This action cannot be undone.",
 
-  // Copy of the notes in a folder on disk
-  mirrorTitle: "Copy to a folder",
-  mirrorExperimental: "Experimental",
-  mirrorDescription:
-    "Keep a copy of every note in a folder on this computer, as .md files with their images. Try it with an empty folder first.",
-  mirrorUnsupported:
-    "This browser cannot write to a folder. Chrome and Edge on a computer can. Brave can too, once File System Access API is on in brave://flags.",
-  mirrorOn:
-    "Your notes are copied to {{name}}. Changes you make to the files there do not come to the app, and can be overwritten.",
-  mirrorLastCopy: "Last copied at {{time}}",
-  mirrorConnect: "Choose folder",
-  mirrorDisconnect: "Disconnect",
-  mirrorAllow: "Allow access",
-  mirrorPaused: "Your notes are not copied",
-  mirrorNeedsAccess: "The browser needs your permission for the folder again.",
-  mirrorFailed: "Failed to copy the notes to the folder",
-
   // Import dialog
   notesImportTitle: "Import notes",
   notesImportDescription: "Import .md files or a .zip archive",
@@ -270,6 +254,31 @@ export const en = {
 
   noteClone: "Clone",
   noteCloneFailed: "Failed to clone the note",
+
+  // Locked notes
+  noteLock: "Lock",
+  noteLockNow: "Lock now",
+  noteLockRemove: "Remove lock",
+  noteLockTitle: "Lock this note?",
+  noteLockDescription:
+    "A lock hides the text of a note, so you do not show it by accident while you share or record your screen.",
+  noteLockNotEncrypted:
+    "It is not encryption. The text stays readable in the storage of this browser, so keep important passwords in a password manager.",
+  noteLockVisible:
+    "The title always shows, and so does the text once you unlock the note.",
+  noteLockPasskey:
+    "You open it with your fingerprint, face or PIN, through a passkey. Your browser asks to save one if it has none for your locked notes yet.",
+  noteLockConfirm: "Lock note",
+  noteLocking: "Locking...",
+  noteLockAdded: "Note locked",
+  noteLockRemoveFailed: "The note is still locked",
+  noteLockedTitle: "This note is locked",
+  noteLockedDescription: "Open it with your fingerprint, face or PIN.",
+  noteUnlock: "Unlock",
+  noteUnlockFailed:
+    "Not unlocked. Try again, or make a new passkey if yours is gone.",
+  noteUnlockNewPasskey: "Make a new passkey",
+  notePasskeyName: "Locked notes",
 
   // Templates
   templatesTitle: "Templates",

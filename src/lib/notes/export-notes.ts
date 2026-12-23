@@ -5,11 +5,12 @@ import { IMAGE_EXTENSIONS, imageTypeSchema } from "~/schemas/notes/images";
 import type { Note } from "~/schemas/notes/notes";
 
 import { listImageIds, replaceImageAddresses } from "./note-images";
+import { confirmUser } from "./note-lock";
 
 // A file name has room for 255 bytes, and a letter can take four.
 const FILE_NAME_MAX_LETTERS = 60;
 
-export const toFileName = (title: string) => {
+const toFileName = (title: string) => {
   const name = title
     .trim()
     .toLowerCase()
@@ -37,6 +38,7 @@ export async function exportNotes(ids: readonly Note["id"][]) {
   const found = await Promise.all(ids.map(notesApi.get));
   const notes = found.filter((note) => note !== null);
   if (notes.length === 0) throw new StorageError("errorStorageNoteNotFound");
+  if (notes.some(({ isLocked }) => isLocked)) await confirmUser();
 
   const zip = new JSZip();
   const names = getExportFileNames(notes);
@@ -60,4 +62,15 @@ export async function exportNotes(ids: readonly Note["id"][]) {
     ),
   );
   return zip.generateAsync({ type: "blob" });
+}
+
+// With its images when it has some, which takes a zip.
+export async function exportNote({
+  id,
+  note,
+  isLocked,
+}: Pick<Note, "id" | "note" | "isLocked">) {
+  if (listImageIds(note).length > 0) return exportNotes([id]);
+  if (isLocked) await confirmUser();
+  return new Blob([note], { type: "text/markdown" });
 }

@@ -36,10 +36,13 @@ export function NewNotePage() {
     enabled: Boolean(templateId) && !builtInTemplate,
   });
 
+  // Its address can still be opened after the template got a lock.
+  const ownText = ownTemplate?.isLocked ? "" : ownTemplate?.note;
+
   return (
     <NewNote
       key={templateId}
-      templateText={builtInTemplate?.text ?? ownTemplate?.note ?? ""}
+      templateText={builtInTemplate?.text ?? ownText ?? ""}
     />
   );
 }

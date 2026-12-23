@@ -9,14 +9,17 @@ import {
 import { getRouteApi } from "@tanstack/react-router";
 import type { EditorView } from "@uiw/react-codemirror";
 import { useAtomValue, useSetAtom } from "jotai";
+import { LockIcon } from "lucide-react";
 
 import { notesApi } from "~/api/notes/notes";
+import { IconActionButton } from "~/components/buttons/icon-action-button";
 import { EditNoteTitleDialog } from "~/components/notes/edit-note-title-dialog";
 import { NoteActionsMenu } from "~/components/notes/note-actions-menu";
 import { RouteNotFound } from "~/components/route/not-found";
 import { PageHeader, PageHeaderBar } from "~/components/route/page-header";
 import { ButtonGroup } from "~/components/ui/button-group";
 import { Skeleton } from "~/components/ui/skeleton";
+import { LOCK_IDLE_MS } from "~/constants/note-editor";
 import {
   noteQueryKeys,
   noteQueryOptions,
@@ -31,8 +34,10 @@ import {
 
 import { useAutosave } from "../hooks/use-autosave";
 import { useDraft } from "../hooks/use-draft";
+import { useIdle } from "../hooks/use-idle";
 import { useShowFoundText } from "../hooks/use-show-found-text";
 import { continueSavedNewNote } from "../lib/saved-new-note";
+import { LockedNote } from "./locked-note";
 import { NoteEditor } from "./note-editor";
 import { SaveNoteButton } from "./save-note-button";
 import { UnsavedChangesGuard } from "./unsaved-changes-guard";
@@ -70,7 +75,11 @@ export function NotePage() {
   return <SavedNote key={note.id} note={note} />;
 }
 
+// Of a locked note: just opened by the user, so it asks for the unlock, or unlocked, or locked again since.
+type LockState = "opened" | "unlocked" | "locked";
+
 function SavedNote({ note }: { note: Note }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const isAutosaveOn = useAtomValue(autosaveAtom);
   const hasLineNumbers = useAtomValue(numberedNotesAtom).includes(note.id);
@@ -79,6 +88,16 @@ function SavedNote({ note }: { note: Note }) {
   const [isTitleDialogOpen, setIsTitleDialogOpen] = useState(false);
   const [view, setView] = useState<EditorView | null>(null);
   useShowFoundText({ noteId: note.id, view });
+
+  // Here and not around the page: a draft that is not saved yet outlives the editor when the note locks itself.
+  const [lockState, setLockState] = useState<LockState>(
+    note.isLocked ? "opened" : "locked",
+  );
+  // Without its lock there is nothing to unlock, and once it gets one again it hides right away.
+  if (!note.isLocked && lockState !== "locked") setLockState("locked");
+  const isUnlocked = note.isLocked && lockState === "unlocked";
+  const hideText = () => setLockState("locked");
+  useIdle({ enabled: isUnlocked, idleMs: LOCK_IDLE_MS, onIdle: hideText });
 
   const saveMutation = useMutation({
     mutationFn: (changes: Pick<Note, "id" | "note">) =>
@@ -104,11 +123,24 @@ function SavedNote({ note }: { note: Note }) {
         folderId={note.folderId}
         actions={
           <ButtonGroup>
+            {isUnlocked && (
+              <IconActionButton label={t("noteLockNow")} onClick={hideText}>
+                <LockIcon />
+              </IconActionButton>
+            )}
             <SaveNoteButton isDirty={isDirty} onSave={save} />
             <NoteActionsMenu note={note} variant="outline" align="end" />
           </ButtonGroup>
         }
         saveError={saveMutation.error}
+        lockedNote={
+          note.isLocked && !isUnlocked ? (
+            <LockedNote
+              isAskedAtOnce={lockState === "opened"}
+              onUnlock={() => setLockState("unlocked")}
+            />
+          ) : undefined
+        }
         value={draft}
         onChange={setDraft}
         onSave={save}

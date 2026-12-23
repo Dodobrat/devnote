@@ -141,6 +141,7 @@ export const notesApi = {
           ? folderId
           : ROOT_FOLDER_ID,
         note,
+        isLocked: false,
         icon: null,
         color: null,
       } satisfies Note);

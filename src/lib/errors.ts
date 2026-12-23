@@ -17,9 +17,14 @@ export class StorageError extends Error {
   }
 }
 
+// What the browser says when the user cancels the unlock of the device, and also when there is no passkey any more.
+const NOT_ALLOWED_ERROR = "NotAllowedError";
+
 export function normalizeError(error: unknown, t: TFunction): string {
   if (error instanceof StorageError) return t(error.translationKey);
   if (error instanceof ZodError) return t("errorInvalidData");
+  if (error instanceof DOMException && error.name === NOT_ALLOWED_ERROR)
+    return t("errorNotUnlocked");
 
   const message =
     typeof error === "string"

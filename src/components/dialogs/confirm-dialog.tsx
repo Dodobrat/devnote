@@ -15,6 +15,8 @@ type ConfirmDialogProps = {
   title: string;
   description: string;
   confirmLabel: string;
+  // For what loses nothing.
+  confirmVariant?: React.ComponentProps<typeof PendingButton>["variant"];
   cancelLabel: string;
   pending?: boolean;
   pendingLabel?: string;
@@ -32,6 +34,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel,
+  confirmVariant = "destructive",
   cancelLabel,
   pending,
   pendingLabel,
@@ -52,7 +55,7 @@ export function ConfirmDialog({
         <AlertDialogFooter>
           <AlertDialogCancel>{cancelLabel}</AlertDialogCancel>
           <PendingButton
-            variant="destructive"
+            variant={confirmVariant}
             isPending={pending}
             pendingLabel={pendingLabel}
             onClick={onConfirm}

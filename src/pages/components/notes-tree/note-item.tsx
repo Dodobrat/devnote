@@ -1,6 +1,8 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
+import { cn } from "cn";
 import { useAtom } from "jotai";
-import { StickyNoteIcon } from "lucide-react";
+import { LockIcon, StickyNoteIcon } from "lucide-react";
 
 import { ItemIcon } from "~/components/notes/item-icon";
 import { NoteActionsMenu } from "~/components/notes/note-actions-menu";
@@ -53,7 +55,7 @@ function NoteLink({ note, search = "", style }: NoteItemProps) {
     <>
       <SidebarMenuButton
         data-tree-item
-        className="pr-9"
+        className={cn("pr-9", note.isLocked && "pointer-coarse:pr-16")}
         style={style}
         title={note.title}
         // In the search results, which are dragged by the browser. In the tree dnd-kit does it (`drag-note-to-text.ts`).
@@ -72,9 +74,30 @@ function NoteLink({ note, search = "", style }: NoteItemProps) {
         note={note}
         side={isMobile ? "bottom" : "right"}
         align={isMobile ? "end" : "start"}
-        className="absolute top-0 right-0 size-8 opacity-0 group-hover/menu-item:opacity-100 focus-visible:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100"
+        className="peer/actions absolute top-0 right-0 size-8 opacity-0 group-hover/menu-item:opacity-100 focus-visible:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100"
       />
+      {/* Makes room for the button of the menu while that shows. On a touch screen it always does. */}
+      {note.isLocked && (
+        <NoteLockIcon className="group-hover/menu-item:opacity-0 peer-focus-visible/actions:opacity-0 peer-data-popup-open/actions:opacity-0 pointer-coarse:right-8 pointer-coarse:opacity-100!" />
+      )}
     </>
+  );
+}
+
+function NoteLockIcon({ className }: { className?: string }) {
+  const { t } = useTranslation();
+
+  return (
+    <span
+      role="img"
+      aria-label={t("noteLockedTitle")}
+      className={cn(
+        "pointer-events-none absolute top-0 right-0 flex size-8 items-center justify-center text-muted-foreground",
+        className,
+      )}
+    >
+      <LockIcon className="size-4" />
+    </span>
   );
 }
 
@@ -91,17 +114,21 @@ function SelectableNote({
     onToggle: () => void;
   }) {
   return (
-    <SidebarMenuButton
-      data-tree-item
-      style={style}
-      aria-pressed={isSelected}
-      title={note.title}
-      onClick={onToggle}
-    >
-      <SelectionIcon action={action} checked={isSelected} />
-      <span>
-        <HighlightedText text={note.title} search={search} />
-      </span>
-    </SidebarMenuButton>
+    <>
+      <SidebarMenuButton
+        data-tree-item
+        className={cn(note.isLocked && "pr-9")}
+        style={style}
+        aria-pressed={isSelected}
+        title={note.title}
+        onClick={onToggle}
+      >
+        <SelectionIcon action={action} checked={isSelected} />
+        <span>
+          <HighlightedText text={note.title} search={search} />
+        </span>
+      </SidebarMenuButton>
+      {note.isLocked && <NoteLockIcon />}
+    </>
   );
 }

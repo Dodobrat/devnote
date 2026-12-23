@@ -53,7 +53,7 @@ const findInText = ({
     }),
   );
 
-// Every place in the texts of the notes that has `search`, in any case. `limit` is how many of them there are at most, in all
+// Every place in the texts of the notes that has `search`, in any case. Not in locked notes: the matches show their text. `limit` is how many of them there are at most, in all
 // notes together; `count` is how many a note really has.
 export function findInNotes({
   notes,
@@ -70,6 +70,7 @@ export function findInNotes({
   const pattern = new RegExp(escapeRegExp(search), "gi");
   let remaining = limit;
   for (const note of notes) {
+    if (note.isLocked) continue;
     const matches = findInText({ text: note.note, pattern });
     if (matches.length === 0) continue;
     if (remaining === 0) return { foundNotes, hasMore: true };
