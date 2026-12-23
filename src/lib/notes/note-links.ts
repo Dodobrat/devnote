@@ -1,4 +1,5 @@
 import { PINNED_FOLDER_ID, ROOT_FOLDER_ID } from "~/constants/folders";
+import type { Appearance } from "~/schemas/notes/appearance";
 import type { Folder } from "~/schemas/notes/folders";
 import type { Note } from "~/schemas/notes/notes";
 
@@ -59,7 +60,10 @@ export function listLinkingNotes({
   );
 }
 
-export type LinkTarget = Pick<Note, "id" | "title" | "folderId">;
+export type LinkTarget = Pick<
+  Note,
+  "id" | "title" | "folderId" | "icon" | "color"
+>;
 
 export type LinkContext = {
   folders: readonly Folder[];
@@ -69,7 +73,16 @@ export type LinkContext = {
   pinnedName: string;
 };
 
-type PathFolder = Pick<Folder, "id" | "name">;
+type PathFolder = Pick<Folder, "id" | "name" | "icon" | "color">;
+
+const createPinnedFolder = ({
+  pinnedName,
+}: Pick<LinkContext, "pinnedName">): PathFolder => ({
+  id: PINNED_FOLDER_ID,
+  name: pinnedName,
+  icon: null,
+  color: null,
+});
 
 // The folders to this one, from the outermost. In a path the pinned notes are a folder of the top level, as in the sidebar.
 const listPathFolders = (
@@ -79,27 +92,40 @@ const listPathFolders = (
   const path = getFolderPath({ folders, id: folderId }) ?? [];
   const outermostId = path[0]?.parentId ?? folderId;
   return outermostId === PINNED_FOLDER_ID
-    ? [{ id: PINNED_FOLDER_ID, name: pinnedName }, ...path]
+    ? [createPinnedFolder({ pinnedName }), ...path]
     : path;
 };
 
+// A name in a path, with the note or folder it is of. The `..` is of none.
+export type LinkPart = {
+  name: string;
+  item?: Appearance & { type: "note" | "folder" | "pinnedFolder" };
+};
+
 // The path of a note from the folder of the links: `../API/Status codes`.
-export function getLinkPath({
+export function listLinkParts({
   context,
-  target: { title, folderId },
+  target: { title, folderId, icon, color },
 }: {
   context: LinkContext;
   target: LinkTarget;
-}) {
+}): LinkPart[] {
   const from = listPathFolders(context, context.folderId);
   const to = listPathFolders(context, folderId);
   const firstOther = from.findIndex(({ id }, index) => id !== to[index]?.id);
   const sharedCount = firstOther === -1 ? from.length : firstOther;
   return [
-    ...from.slice(sharedCount).map(() => ".."),
-    ...to.slice(sharedCount).map(({ name }) => name),
-    title,
-  ].join("/");
+    ...from.slice(sharedCount).map(() => ({ name: ".." })),
+    ...to.slice(sharedCount).map(({ id, name, icon, color }): LinkPart => ({
+      name,
+      item: {
+        type: id === PINNED_FOLDER_ID ? "pinnedFolder" : "folder",
+        icon,
+        color,
+      },
+    })),
+    { name: title, item: { type: "note", icon, color } },
+  ];
 }
 
 export type LinkOption = { path: string; note?: LinkTarget };
@@ -118,7 +144,7 @@ export function listLinkOptions({
     listPathFolders(context, id).at(-1)?.id ?? ROOT_FOLDER_ID;
   const listFoldersIn = (folderId: string): PathFolder[] => [
     ...(folderId === ROOT_FOLDER_ID
-      ? [{ id: PINNED_FOLDER_ID, name: pinnedName }]
+      ? [createPinnedFolder({ pinnedName })]
       : []),
     ...folders.filter(
       ({ parentId }) => getShownFolderId(parentId) === folderId,
@@ -168,7 +194,9 @@ export function listLinkOptions({
       ? foundNotes
           .filter((note) => !isInPlace(note))
           .map((note) => ({
-            path: getLinkPath({ context, target: note }),
+            path: listLinkParts({ context, target: note })
+              .map(({ name }) => name)
+              .join("/"),
             note,
           }))
       : []),

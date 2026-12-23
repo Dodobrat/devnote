@@ -17,7 +17,12 @@ const styles: TagStyle[] = [
   { tag: tags.strong, fontWeight: "bold" },
 ];
 
-const settings = { foreground: "var(--foreground)" };
+// Empty ones are left out of the theme, whose rules for them are important.
+const settings = {
+  foreground: "var(--foreground)",
+  selection: "",
+  selectionMatch: "",
+};
 
 // Only the colors of the text: the rest of the look is in styles/code-editor.css.
 export const EDITOR_THEMES = {

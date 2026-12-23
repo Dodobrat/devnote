@@ -37,6 +37,11 @@ const BASIC_SETUP = {
   lintKeymap: false,
 } as const;
 
+// The toolbar is over the top of the text, which has its height as padding: a line that is scrolled to stops below it.
+const toolbarScrollMargin = EditorView.scrollMargins.of(({ scrollDOM }) => ({
+  top: parseFloat(getComputedStyle(scrollDOM).paddingTop),
+}));
+
 const hasSameItems = (one: readonly Format[], other: readonly Format[]) =>
   one.length === other.length && one.every((item) => other.includes(item));
 
@@ -76,11 +81,11 @@ export function CodeEditor({
   });
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="relative h-full">
       <EditorToolbar view={view} activeFormats={activeFormats} />
       <CodeMirror
         className={cn(
-          "code-editor min-h-0 grow",
+          "code-editor",
           isContainedWidth && "code-editor-contained",
         )}
         {...editorText}
@@ -102,6 +107,7 @@ export function CodeEditor({
           noteImages,
           storedImages,
           searchPanel,
+          toolbarScrollMargin,
           editorKeyBindings,
           formattingKeyBindings,
           markdownCompletions(t),

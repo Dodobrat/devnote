@@ -237,6 +237,8 @@ export const en = {
   formatNumberedList: "Numbered list",
   formatQuote: "Quote",
   formatCodeBlock: "Code block",
+  formatCodeBlockPlain: "Plain",
+  formatCodeBlockRemove: "Remove code block",
   formatTable: "Table",
   formatRule: "Horizontal rule",
   formatImage: "Image",

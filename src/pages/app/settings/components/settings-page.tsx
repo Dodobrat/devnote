@@ -109,7 +109,7 @@ function SettingsGroup({
       <h2 className="px-4 text-sm font-medium text-muted-foreground">
         {title}
       </h2>
-      <FieldGroup className="gap-0 divide-y rounded-xl border bg-card text-card-foreground">
+      <FieldGroup className="gap-0 divide-y overflow-hidden rounded-xl border bg-card text-card-foreground">
         {children}
       </FieldGroup>
     </section>
@@ -177,7 +177,7 @@ function SwitchSetting({
   return (
     <Field
       orientation="horizontal"
-      className="relative p-4 has-[>[data-slot=field-content]]:items-center"
+      className="relative p-4 transition-colors hover:bg-muted/50 has-[>[data-slot=field-content]]:items-center"
     >
       <FieldContent>
         {/* Stretched over the whole setting, so a click anywhere on it is a click on the switch. */}

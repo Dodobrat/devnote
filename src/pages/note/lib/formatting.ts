@@ -267,43 +267,71 @@ const toggleQuote: Command = (view) => {
   return true;
 };
 
-const toggleCodeBlock: Command = (view) => {
-  const { state } = view;
-  const { doc, selection } = state;
-  const block = findNodeAround(state, selection.main, ["FencedCode"]);
-  if (block) {
-    const firstLine = doc.lineAt(block.from);
-    const lastLine = doc.lineAt(block.to);
-    const isClosed = block.getChildren("CodeMark").length > 1;
-    dispatchChanges(view, [
-      { from: block.from, to: Math.min(firstLine.to + 1, doc.length) },
-      ...(isClosed && lastLine.number > firstLine.number + 1
-        ? [{ from: lastLine.from - 1, to: lastLine.to }]
-        : isClosed
-          ? [{ from: lastLine.from, to: lastLine.to }]
-          : []),
+// The languages offered for a code block. A block can have any other: its tag is only text.
+export const CODE_BLOCKS = [
+  { tag: "js", language: "JavaScript" },
+  { tag: "ts", language: "TypeScript" },
+  { tag: "json", language: "JSON" },
+  { tag: "yaml", language: "YAML" },
+  { tag: "sql", language: "SQL" },
+  { tag: "bash", language: "Bash" },
+] as const satisfies readonly { tag: string; language: string }[];
+
+const findFencedCode = (state: EditorState) =>
+  findNodeAround(state, state.selection.main, ["FencedCode"]);
+
+// Makes the selected lines a code block, or gives the block at the cursor another language. No tag is a plain block.
+export function setCodeBlock(tag: string): Command {
+  return (view) => {
+    const { state } = view;
+    const { doc, selection } = state;
+    const openMark = findFencedCode(state)?.getChild("CodeMark");
+    if (openMark) {
+      const { to } = doc.lineAt(openMark.to);
+      dispatchChanges(view, { from: openMark.to, to, insert: tag });
+      return true;
+    }
+    const from = doc.lineAt(selection.main.from).from;
+    const to = doc.lineAt(selection.main.to).to;
+    const firstLine = `\`\`\`${tag}\n`;
+    const changes = state.changes([
+      { from, insert: firstLine },
+      { from: to, insert: "\n```" },
     ]);
+    view.dispatch({
+      changes,
+      selection: {
+        anchor:
+          changes.mapPos(selection.main.from, from === to ? -1 : 1) +
+          (from === to ? firstLine.length : 0),
+        head:
+          changes.mapPos(selection.main.to, -1) +
+          (from === to ? firstLine.length : 0),
+      },
+      scrollIntoView: true,
+      userEvent: "input",
+    });
     return true;
-  }
-  const from = doc.lineAt(selection.main.from).from;
-  const to = doc.lineAt(selection.main.to).to;
-  const changes = state.changes([
-    { from, insert: "```\n" },
-    { from: to, insert: "\n```" },
+  };
+}
+
+// The code stays, as plain text.
+export const removeCodeBlock: Command = (view) => {
+  const { state } = view;
+  const { doc } = state;
+  const block = findFencedCode(state);
+  if (!block) return false;
+  const firstLine = doc.lineAt(block.from);
+  const lastLine = doc.lineAt(block.to);
+  const isClosed = block.getChildren("CodeMark").length > 1;
+  dispatchChanges(view, [
+    { from: block.from, to: Math.min(firstLine.to + 1, doc.length) },
+    ...(isClosed && lastLine.number > firstLine.number + 1
+      ? [{ from: lastLine.from - 1, to: lastLine.to }]
+      : isClosed
+        ? [{ from: lastLine.from, to: lastLine.to }]
+        : []),
   ]);
-  view.dispatch({
-    changes,
-    selection: {
-      anchor:
-        changes.mapPos(selection.main.from, from === to ? -1 : 1) +
-        (from === to ? "```\n".length : 0),
-      head:
-        changes.mapPos(selection.main.to, -1) +
-        (from === to ? "```\n".length : 0),
-    },
-    scrollIntoView: true,
-    userEvent: "input",
-  });
   return true;
 };
 
@@ -407,7 +435,6 @@ export const FORMATTING = {
   taskDone: { key: "Mod-Alt-Enter", run: toggleTaskDone },
   link: { run: editLink },
   quote: { run: toggleQuote },
-  codeBlock: { run: toggleCodeBlock },
   horizontalRule: { run: insertBlock("---\n#{}") },
   table: {
     run: insertBlock(

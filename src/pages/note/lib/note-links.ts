@@ -1,3 +1,5 @@
+import { createElement } from "react";
+import { createRoot } from "react-dom/client";
 import type {
   CompletionContext,
   CompletionResult,
@@ -15,12 +17,20 @@ import {
   type ViewUpdate,
   WidgetType,
 } from "@uiw/react-codemirror";
+import {
+  FolderIcon,
+  type LucideIcon,
+  PinIcon,
+  StickyNoteIcon,
+} from "lucide-react";
 
+import { ItemIcon } from "~/components/notes/item-icon";
 import {
   createNoteLink,
-  getLinkPath,
   type LinkContext,
+  type LinkPart,
   listLinkOptions,
+  listLinkParts,
   NOTE_LINK,
   unescapeLinkTitle,
 } from "~/lib/notes/note-links";
@@ -33,9 +43,30 @@ export const noteLinksFacet = Facet.define<NoteLinks, NoteLinks | null>({
   combine: ([noteLinks]) => noteLinks ?? null,
 });
 
+type LinkedItem = NonNullable<LinkPart["item"]>;
+
+const DEFAULT_ICONS = {
+  note: StickyNoteIcon,
+  folder: FolderIcon,
+  pinnedFolder: PinIcon,
+} as const satisfies Record<LinkedItem["type"], LucideIcon>;
+
+const createLinkedItem = (name: string, item: LinkedItem) => {
+  const element = document.createElement("span");
+  element.className = "cm-note-link-item";
+  const icon = document.createElement("span");
+  icon.className = "cm-note-link-icon";
+  // Never unmounted: an icon has no effects to clean up, so its root goes away with the element.
+  createRoot(icon).render(
+    createElement(ItemIcon, { item, DefaultIcon: DEFAULT_ICONS[item.type] }),
+  );
+  element.append(icon, name);
+  return element;
+};
+
 class NoteLinkWidget extends WidgetType {
   readonly id: Note["id"];
-  readonly path: string;
+  readonly path: readonly LinkPart[];
   readonly isDeleted: boolean;
 
   constructor({
@@ -52,22 +83,25 @@ class NoteLinkWidget extends WidgetType {
   eq(other: NoteLinkWidget) {
     return (
       this.id === other.id &&
-      this.path === other.path &&
+      JSON.stringify(this.path) === JSON.stringify(other.path) &&
       this.isDeleted === other.isDeleted
     );
   }
 
   toDOM(view: EditorView) {
-    const text = `@${this.path}`;
+    const content = this.path.flatMap(({ name, item }, index) => [
+      index === 0 ? "@" : "/",
+      item ? createLinkedItem(name, item) : name,
+    ]);
     if (this.isDeleted) {
       const deletedLink = document.createElement("del");
       deletedLink.className = "cm-note-link-deleted";
-      deletedLink.textContent = text;
+      deletedLink.append(...content);
       return deletedLink;
     }
     const link = document.createElement("a");
     link.className = "cm-note-link";
-    link.textContent = text;
+    link.append(...content);
     link.href = `/note/${this.id}`;
     link.onclick = (event) => {
       // The browser opens these in a new tab or window.
@@ -89,8 +123,8 @@ const linkDecorator = new MatchDecorator({
         id,
         path:
           context && target
-            ? getLinkPath({ context, target })
-            : unescapeLinkTitle(title),
+            ? listLinkParts({ context, target })
+            : [{ name: unescapeLinkTitle(title) }],
         isDeleted: context !== null && !target,
       }),
     });

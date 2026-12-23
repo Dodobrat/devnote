@@ -39,13 +39,16 @@ import { getFolderElementId } from "./use-show-folder";
 // How long a drag stays on a closed folder before it opens.
 const OPEN_FOLDER_DELAY_MS = 600;
 
-// Padding instead of a margin: the item stays as wide as the sidebar, so there is no gap beside it to drop on.
+// In rem, as every `depth` here. Padding instead of a margin: the item stays as wide as the sidebar, so there is no gap beside it to drop on.
 export const getIndent = (depth: number) => ({
   paddingInlineStart: `${0.5 + depth}rem`,
 });
 
 // The room of a folder's chevron, so the icons of its notes and folders are in one line.
 const CHEVRON_WIDTH = 1.25;
+
+// How much further in than the folder its contents are.
+const FOLDER_INDENT = 0.5;
 
 type FolderContentsProps = { folderId: string; depth: number };
 
@@ -165,7 +168,7 @@ function TreeFolder({ folder, depth }: TreeFolderProps) {
       </TreeRow>
       {isOpen && (
         <FolderMenu name={name} depth={depth}>
-          <FolderContents folderId={id} depth={depth + 1} />
+          <FolderContents folderId={id} depth={depth + FOLDER_INDENT} />
         </FolderMenu>
       )}
     </li>
@@ -182,7 +185,7 @@ export function FolderMenu({
     <SidebarMenu
       aria-label={name}
       // The line goes down from the middle of the folder's first icon, over the background of the items.
-      className="relative before:pointer-events-none before:absolute before:inset-y-0 before:left-(--folder-line) before:z-10 before:w-px before:bg-sidebar-border"
+      className="relative pt-1 before:pointer-events-none before:absolute before:inset-y-0 before:left-(--folder-line) before:z-10 before:w-px before:bg-sidebar-border"
       style={{ "--folder-line": `${1 + depth}rem` } as React.CSSProperties}
     >
       {children}

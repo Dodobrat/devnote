@@ -15,8 +15,10 @@
   }
 
   & .cm-editor .cm-scroller {
-    /* Room for the marks of a heading, which hang beside the text. */
-    padding: 1rem 1.5rem;
+    /* Room for the toolbar, which is over the text, and for the marks of a heading, which hang beside it. */
+    padding: 3.75rem 1.5rem 1rem;
+    /* The toolbar has it too, so both are as wide with a scrollbar as without. */
+    scrollbar-gutter: stable;
     font-family: var(--font-mono);
   }
 
@@ -184,6 +186,23 @@
     cursor: pointer;
   }
 
+  /* The icon is in the padding of the name, so no line breaks between the two. */
+  & .cm-editor .cm-note-link-item {
+    position: relative;
+    padding-inline-start: 1.4em;
+  }
+
+  & .cm-editor .cm-note-link-icon {
+    position: absolute;
+    top: 0.1em;
+    left: 0.2em;
+
+    & svg {
+      width: 1em;
+      height: 1em;
+    }
+  }
+
   & .cm-editor .cm-note-link-deleted {
     color: var(--muted-foreground);
     text-decoration: line-through;
@@ -191,16 +210,18 @@
 
   /* Selection and search. */
 
-  & .cm-editor .cm-selectionLayer .cm-selectionBackground {
-    background: var(--muted);
+  /* The same without the focus, which a menu of the toolbar takes. */
+  & .cm-editor .cm-scroller .cm-selectionLayer .cm-selectionBackground {
+    background: color-mix(in oklab, var(--selection) 40%, transparent);
   }
 
-  & .cm-editor.cm-focused .cm-selectionLayer .cm-selectionBackground {
-    background: color-mix(in oklab, var(--selection) 60%, transparent);
+  /* CodeMirror hides the browser's own selection but not its text color, which is for the background of index.css. */
+  & .cm-editor .cm-content ::selection {
+    color: currentColor;
   }
 
   & .cm-editor .cm-selectionMatch {
-    background: color-mix(in oklab, var(--selection) 40%, transparent);
+    background: color-mix(in oklab, var(--selection) 20%, transparent);
   }
 
   & .cm-editor .cm-searchMatch {
@@ -210,6 +231,15 @@
 
   & .cm-editor .cm-searchMatch-selected {
     background: color-mix(in oklab, var(--search-match) 80%, transparent);
+  }
+
+  /* Below the toolbar, and then the text is not under it. */
+  & .cm-editor .cm-panels-top {
+    margin-top: 3rem;
+  }
+
+  & .cm-editor:has(.cm-panels-top) .cm-scroller {
+    padding-top: 1rem;
   }
 
   & .cm-editor .cm-panels {

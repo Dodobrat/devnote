@@ -8,18 +8,10 @@ import {
 import type { Extension } from "@uiw/react-codemirror";
 import type { TFunction } from "i18next";
 
+import { CODE_BLOCKS } from "./formatting";
 import { completeNoteLink, FOLDER_COMPLETION } from "./note-links";
 
 const HEADING_LEVELS = [1, 2, 3, 4, 5, 6];
-
-const CODE_BLOCKS = [
-  { tag: "js", language: "JavaScript" },
-  { tag: "ts", language: "TypeScript" },
-  { tag: "json", language: "JSON" },
-  { tag: "yaml", language: "YAML" },
-  { tag: "sql", language: "SQL" },
-  { tag: "bash", language: "Bash" },
-];
 
 const TYPED_WORD = /\S*$/;
 

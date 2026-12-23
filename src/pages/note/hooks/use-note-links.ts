@@ -12,7 +12,13 @@ import { noteLinksFacet } from "../lib/note-links";
 
 // Only what a link shows: the result stays the same object when a text is saved, so the editor is not configured again.
 const toLinkTargets = (notes: Note[]): LinkTarget[] =>
-  notes.map(({ id, title, folderId }) => ({ id, title, folderId }));
+  notes.map(({ id, title, folderId, icon, color }) => ({
+    id,
+    title,
+    folderId,
+    icon,
+    color,
+  }));
 
 // Gives the editor the notes to link to. `folderId` is the folder of the note being edited.
 export function useNoteLinks(folderId: string): Extension {

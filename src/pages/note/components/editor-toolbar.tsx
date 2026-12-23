@@ -4,6 +4,7 @@ import { Toolbar } from "@base-ui/react/toolbar";
 import type { EditorView } from "@uiw/react-codemirror";
 import { cn } from "cn";
 import type { ParseKeysWithoutVariables } from "i18next";
+import { useAtomValue } from "jotai";
 import {
   BoldIcon,
   ChevronDownIcon,
@@ -26,8 +27,10 @@ import { Button } from "~/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
@@ -38,12 +41,17 @@ import {
 } from "~/components/ui/tooltip";
 import { getShortcutLabel } from "~/lib/keyboard";
 import { imageTypeSchema } from "~/schemas/notes/images";
+import { containedWidthAtom } from "~/store/atoms";
 
 import {
+  CODE_BLOCKS,
   type Format,
   FORMATTING,
   type FormattingAction,
   HEADING_LEVELS,
+  type HeadingLevel,
+  removeCodeBlock,
+  setCodeBlock,
 } from "../lib/formatting";
 import { noteImagesFacet } from "../lib/note-images";
 
@@ -75,7 +83,6 @@ const TOGGLE_GROUPS = [
       Icon: ListOrderedIcon,
     },
     { action: "quote", label: "formatQuote", Icon: TextQuoteIcon },
-    { action: "codeBlock", label: "formatCodeBlock", Icon: SquareCodeIcon },
   ],
 ] as const satisfies readonly (readonly (ToolbarItem & { action: Format })[])[];
 
@@ -84,13 +91,25 @@ const INSERTS = [
   { action: "horizontalRule", label: "formatRule", Icon: MinusIcon },
 ] as const satisfies readonly ToolbarItem[];
 
+// As the headings are in the text (`styles/code-editor.css`).
+const HEADING_CLASSES = {
+  1: "text-4xl/tight font-bold",
+  2: "text-2xl/tight font-bold",
+  3: "text-xl/tight font-bold",
+  4: "text-base/tight font-bold",
+  5: "text-base/tight",
+  6: "text-base/tight",
+} as const satisfies Record<HeadingLevel, string>;
+
 type EditorToolbarProps = {
   view: EditorView | null;
   activeFormats: readonly Format[];
 };
 
+// A panel over the top of the text, as wide as the text is.
 export function EditorToolbar({ view, activeFormats }: EditorToolbarProps) {
   const { t } = useTranslation();
+  const isContainedWidth = useAtomValue(containedWidthAtom);
 
   const run = (action: FormattingAction) => {
     if (!view) return;
@@ -99,37 +118,52 @@ export function EditorToolbar({ view, activeFormats }: EditorToolbarProps) {
   };
 
   return (
-    <Toolbar.Root
-      aria-label={t("editorToolbar")}
-      className="mx-4 flex shrink-0 scrollbar-none items-center gap-0.5 overflow-x-auto border-b py-1"
-      // The text keeps the focus and its selection, and a phone its keyboard.
-      onMouseDown={(event) => event.preventDefault()}
-    >
-      <TextStyleMenu view={view} activeFormats={activeFormats} onRun={run} />
-      {TOGGLE_GROUPS.map((items) => (
-        <Toolbar.Group key={items[0].action} className="flex gap-0.5">
+    // The same padding, scrollbar gutter and font (for `ch`) as the text has.
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-10 scrollbar-gutter-stable overflow-hidden px-6 pb-4 font-mono">
+      <div
+        className={cn(
+          "mx-auto max-w-full transition-[max-width]",
+          isContainedWidth && "max-w-[80ch]",
+        )}
+      >
+        <Toolbar.Root
+          aria-label={t("editorToolbar")}
+          className="pointer-events-auto flex scrollbar-none items-center gap-0.5 overflow-x-auto rounded-lg border bg-popover p-1 font-sans text-popover-foreground shadow-md"
+          // The text keeps the focus and its selection, and a phone its keyboard.
+          onMouseDown={(event) => event.preventDefault()}
+        >
+          <TextStyleMenu
+            view={view}
+            activeFormats={activeFormats}
+            onRun={run}
+          />
+          {TOGGLE_GROUPS.map((items) => (
+            <Toolbar.Group key={items[0].action} className="flex gap-0.5">
+              <ToolbarSeparator />
+              {items.map(({ action, ...item }) => (
+                <ToolbarButton
+                  key={action}
+                  {...item}
+                  action={action}
+                  aria-pressed={activeFormats.includes(action)}
+                  onClick={() => run(action)}
+                />
+              ))}
+            </Toolbar.Group>
+          ))}
           <ToolbarSeparator />
-          {items.map(({ action, ...item }) => (
+          <CodeBlockMenu view={view} activeFormats={activeFormats} />
+          <ImageButton view={view} />
+          {INSERTS.map((item) => (
             <ToolbarButton
-              key={action}
+              key={item.action}
               {...item}
-              action={action}
-              aria-pressed={activeFormats.includes(action)}
-              onClick={() => run(action)}
+              onClick={() => run(item.action)}
             />
           ))}
-        </Toolbar.Group>
-      ))}
-      <ToolbarSeparator />
-      <ImageButton view={view} />
-      {INSERTS.map((item) => (
-        <ToolbarButton
-          key={item.action}
-          {...item}
-          onClick={() => run(item.action)}
-        />
-      ))}
-    </Toolbar.Root>
+        </Toolbar.Root>
+      </div>
+    </div>
   );
 }
 
@@ -167,7 +201,7 @@ function TextStyleMenu({
         {getLabel(activeLevel)}
         <ChevronDownIcon />
       </Toolbar.Button>
-      <DropdownMenuContent className="w-56" finalFocus={() => view?.contentDOM}>
+      <DropdownMenuContent className="w-88" finalFocus={() => view?.contentDOM}>
         <DropdownMenuRadioGroup value={activeLevel ?? 0}>
           {[undefined, ...HEADING_LEVELS].map((level) => {
             const action = level ? (`heading${level}` as const) : "text";
@@ -179,7 +213,14 @@ function TextStyleMenu({
                 // Picking the heading it is would turn it off.
                 onClick={() => level !== activeLevel && onRun(action)}
               >
-                {getLabel(level)}
+                <span
+                  className={cn(
+                    "font-mono",
+                    level ? HEADING_CLASSES[level] : "text-base/tight",
+                  )}
+                >
+                  {getLabel(level)}
+                </span>
                 <DropdownMenuShortcut className="tracking-normal">
                   {getShortcutLabel(FORMATTING[action].key)}
                 </DropdownMenuShortcut>
@@ -187,6 +228,49 @@ function TextStyleMenu({
             );
           })}
         </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+// A new code block in one of the languages the completions have, or another language for the block at the cursor.
+function CodeBlockMenu({ view, activeFormats }: EditorToolbarProps) {
+  const { t } = useTranslation();
+  const isInCodeBlock = activeFormats.includes("codeBlock");
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <ToolbarButton
+            label="formatCodeBlock"
+            Icon={SquareCodeIcon}
+            className={cn(isInCodeBlock && "bg-muted")}
+          />
+        }
+      />
+      <DropdownMenuContent className="w-48" finalFocus={() => view?.contentDOM}>
+        {[{ tag: "", language: t("formatCodeBlockPlain") }, ...CODE_BLOCKS].map(
+          ({ tag, language }) => (
+            <DropdownMenuItem
+              key={tag}
+              onClick={() => view && setCodeBlock(tag)(view)}
+            >
+              {language}
+              <DropdownMenuShortcut className="font-mono tracking-normal">
+                {tag}
+              </DropdownMenuShortcut>
+            </DropdownMenuItem>
+          ),
+        )}
+        {isInCodeBlock && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => view && removeCodeBlock(view)}>
+              {t("formatCodeBlockRemove")}
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
