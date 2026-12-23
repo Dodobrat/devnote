@@ -131,18 +131,65 @@ class CodeOutputWidget extends WidgetType {
     return JSON.stringify(this.outputs) === JSON.stringify(other.outputs);
   }
 
-  toDOM() {
-    const dom = document.createElement("span");
-    dom.className = "cm-code-output";
-    for (const { kind, text } of this.outputs) {
+  createRows() {
+    return this.outputs.map(({ kind, text }) => {
       const row = document.createElement("span");
       row.dataset.kind = kind;
       row.textContent = text;
-      dom.append(row);
-    }
+      return row;
+    });
+  }
+
+  toDOM() {
+    const dom = document.createElement("span");
+    dom.className = "cm-code-output";
+    const output = document.createElement("span");
+    const line = document.createElement("span");
+    const popover = document.createElement("div");
+    popover.popover = "auto";
+    // It scrolls, also with the keys.
+    popover.tabIndex = 0;
+    popover.role = "group";
+    popover.ariaLabel = t("codeOutput");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "⋯";
+    button.ariaLabel = t("codeOutputShow");
+    button.title = t("codeOutputShow");
+    button.popoverTargetElement = popover;
+    // The text keeps the focus and its selection.
+    button.onmousedown = (event) => event.preventDefault();
+    output.append(line, button, popover);
+    dom.append(output);
+    this.updateDOM(dom);
     return dom;
   }
+
+  // Not drawn again, as that would close its popover each time the code logs something.
+  updateDOM(dom: HTMLElement) {
+    const [line, , popover] = dom.children[0].children;
+    // The spaces are for screen readers, which would read the rows as one word.
+    line.replaceChildren(...this.createRows().flatMap((row) => [row, " "]));
+    popover.replaceChildren(...this.createRows());
+    // Observed again to be measured again: a line that is cut off keeps its size when its text changes.
+    cutOffObserver.unobserve(line);
+    cutOffObserver.observe(line);
+    return true;
+  }
+
+  destroy(dom: HTMLElement) {
+    cutOffObserver.unobserve(dom.children[0].children[0]);
+  }
 }
+
+// CSS cannot tell if a text is cut off.
+const cutOffObserver = new ResizeObserver((entries) => {
+  for (const { target } of entries)
+    target.toggleAttribute(
+      "data-cut-off",
+      target.scrollWidth > target.clientWidth,
+    );
+});
 
 const codeRunner = ViewPlugin.fromClass(
   class {

@@ -9,7 +9,7 @@
 - Templates: start a new note from a meeting, a bug report, a decision record or a to-do list, with the new button next to the save button, or from the command palette
 - Your own templates: every note in the new `Templates` folder of the sidebar is one. Write it there, move a note to it, or pick `Save as template` in the menu of a note, which leaves the note where it is
 - Copy to a folder (experimental, so try it with an empty folder first), in the settings: every note is kept as an `.md` file in a folder on your computer, such as one in a git repository, in the same folders and with its images. Links between notes work there too. It is a copy: a change to a file does not come back to the app. Only in browsers that can write to a folder, such as Chrome and Edge. Brave has it turned off at first
-- Run JavaScript blocks in a note: press `Shift + Enter` in one, or the play button on top of it. The value of each line and what it logs show after the line, and are never saved in the note. The code cannot get to your notes, and is stopped after 10 seconds
+- Run JavaScript blocks in a note: press `Shift + Enter` in one, or the play button on top of it. The value of each line and what it logs show after the line, with a button to see all of it when it does not fit, and are never saved in the note. The code cannot get to your notes, and is stopped after 10 seconds
 - Add a JavaScript block to run with `Cmd/Ctrl + Shift + Enter`, or its button in the toolbar. Selected text becomes the code
 - The app asks the browser to keep your notes when the disk is almost full. Some browsers ask you first
 

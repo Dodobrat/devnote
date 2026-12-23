@@ -293,33 +293,96 @@
     background: color-mix(in oklab, var(--foreground) 4%, transparent);
   }
 
-  /* What a line of code gave when it ran (code-runner/code-results.ts), after the line. One below the other when there are more. */
+  /* What a line of code gave when it ran (code-runner/code-results.ts), after the line. Itself it is only the least room for it: with less left, it goes to the next line. */
   & .cm-editor .cm-code-output {
-    display: inline-grid;
-    overflow-y: auto;
-    max-width: 100%;
-    max-height: 10lh;
+    display: inline-block;
+    width: 8ch;
+    height: 1lh;
+    vertical-align: top;
+  }
+
+  /* Absolute without a place of its own, it starts where the code ends and is at most as wide as what is left of the line. */
+  & .cm-editor .cm-code-output > span {
+    position: absolute;
+    display: grid;
+    grid-template-columns: minmax(0, auto) auto;
+    justify-content: start;
+    margin-inline-end: 0.75rem;
     padding-inline-start: 2ch;
     color: var(--muted-foreground);
-    vertical-align: top;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
 
-    & > ::before {
+    & > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      & > :not(:first-child) {
+        margin-inline-start: 1ch;
+      }
+    }
+
+    & > span > :first-child:not([data-kind="status"])::before,
+    & > [popover] > :not([data-kind="status"])::before {
       content: "→ ";
       content: "→ " / "";
     }
 
-    & > [data-kind="error"] {
+    & [data-kind="error"] {
       color: var(--destructive);
     }
 
     /* Most code is done before this would be read. */
-    & > [data-kind="status"] {
+    & [data-kind="status"] {
       animation: cm-code-status 0s 300ms backwards;
+    }
 
-      &::before {
-        content: none;
+    /* Hidden, it keeps its place: the line would change its size with it, and be measured again. */
+    & > button {
+      visibility: hidden;
+      margin-inline-start: 0.5ch;
+      padding-inline: 0.75ch;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+
+      &:is(:hover, :focus-visible, :has(+ :popover-open)) {
+        background: var(--muted);
+      }
+    }
+
+    & > [data-cut-off] + button {
+      visibility: visible;
+    }
+
+    /* An error can be in the part that is cut off. */
+    &:has([data-kind="error"]) > button {
+      color: var(--destructive);
+    }
+
+    & > [popover] {
+      overflow-y: auto;
+      max-width: min(40rem, 100vw - 2rem);
+      max-height: min(20rem, 45svh);
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--popover);
+      color: var(--popover-foreground);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+
+      /* Without this it is in the middle of the screen. */
+      @supports (position-area: block-end) {
+        inset: auto;
+        margin: 0.25rem 0;
+        position-area: block-end span-inline-start;
+        position-try-fallbacks:
+          flip-block,
+          flip-inline,
+          flip-block flip-inline;
+      }
+
+      & > * {
+        display: block;
       }
     }
   }

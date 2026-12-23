@@ -346,6 +346,8 @@ Paste or drop an image to add it
   codeRun: "Run code",
   codeRunning: "Running…",
   codeRunEmpty: "Done, nothing to show",
+  codeOutput: "Output",
+  codeOutputShow: "Show the full output",
   codeRunTimeout: "Stopped after {{seconds}} seconds",
   linkEdit: "Edit link",
   imageLayout: "Image layout",

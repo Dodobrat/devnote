@@ -106,6 +106,7 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 - `code-worker.js` is loaded as text, so it is plain JavaScript without imports, and nothing compiles it.
 - Which line a value belongs to is written in the code before it runs (`markLines`), from its syntax tree. Code with a syntax error runs as it is
   written, for the browser to say what is wrong.
+- What a line of code gives stays after it, on the same line, and is cut off where that ends. Only then a button shows all of it in a popover.
 - Every run starts from nothing: blocks share no variables. The results are only in the state of the editor, and are gone when their block changes.
 
 ## CodeMirror
