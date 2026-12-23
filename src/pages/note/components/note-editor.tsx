@@ -1,17 +1,21 @@
 import { useTranslation } from "react-i18next";
-import { PencilIcon } from "lucide-react";
+import { PencilIcon, StickyNoteIcon } from "lucide-react";
 
 import { MutationError } from "~/components/mutation-error";
 import { FolderPath } from "~/components/notes/folder-path";
+import { ItemIcon } from "~/components/notes/item-icon";
 import { PageHeaderBar } from "~/components/route/page-header";
 import { useDocumentTitle } from "~/hooks/use-document-title";
+import type { Appearance } from "~/schemas/notes/appearance";
 
 import { CodeEditor } from "./code-editor";
 
+const NO_APPEARANCE = { icon: null, color: null } as const satisfies Appearance;
+
 type NoteEditorProps = {
   title: string;
-  // Before the title.
-  icon?: React.ReactNode;
+  // Of the icon before the title. A new note has none yet.
+  appearance?: Appearance;
   // Makes the title a button. Without it the title cannot be edited: a new note gets one when it is saved.
   onEditTitle?: () => void;
   actions: React.ReactNode;
@@ -21,7 +25,7 @@ type NoteEditorProps = {
 // The page of a note: its bar, then the editor over the rest of the screen.
 export function NoteEditor({
   title,
-  icon,
+  appearance = NO_APPEARANCE,
   onEditTitle,
   folderId,
   actions,
@@ -34,10 +38,11 @@ export function NoteEditor({
   return (
     <div className="flex h-[calc(100svh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col">
       <PageHeaderBar>
-        <div className="grid grow overflow-hidden">
-          <FolderPath folderId={folderId} />
-          <h1 className="flex min-w-0 items-center gap-1.5 text-lg leading-tight font-extrabold [&>svg]:size-5 [&>svg]:shrink-0">
-            {icon}
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted [&>svg]:size-5">
+          <ItemIcon item={appearance} DefaultIcon={StickyNoteIcon} />
+        </div>
+        <div className="grid grow gap-0.5 overflow-hidden">
+          <h1 className="flex min-w-0 text-base leading-tight font-semibold">
             {onEditTitle ? (
               <button
                 type="button"
@@ -53,8 +58,9 @@ export function NoteEditor({
               <span className="truncate">{title}</span>
             )}
           </h1>
+          <FolderPath folderId={folderId} />
         </div>
-        <div className="flex items-center">{actions}</div>
+        <div className="flex items-center gap-2">{actions}</div>
       </PageHeaderBar>
       <div className="px-4 not-empty:pb-2">
         <MutationError error={saveError} title={t("editorSaveFailed")} />

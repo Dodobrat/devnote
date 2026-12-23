@@ -26,7 +26,7 @@ export function PageHeaderBar({ children }: React.PropsWithChildren) {
             <SidebarTrigger
               variant="outline"
               // Mirrored: its icon is a panel on the left.
-              className={cn(isSidebarRight && "order-2 -scale-x-100")}
+              className={cn("size-9", isSidebarRight && "order-2 -scale-x-100")}
             />
           }
         />

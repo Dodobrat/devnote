@@ -344,6 +344,8 @@ export const en = {
     "Keep lines at about 80 characters on big screens",
   settingsShortcutsDescription: "See the shortcuts of the app and the editor",
   settingsShortcutsShow: "Show shortcuts",
+  settingsChangelogDescription: "See what is new in the app",
+  settingsChangelogShow: "Show changelog",
   settingsInstallButton: "Install button",
   settingsInstallButtonDescription:
     "Show the button that installs the app, when the browser offers it",

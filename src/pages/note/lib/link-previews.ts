@@ -24,6 +24,10 @@ import { noteLinks, noteLinksFacet } from "./note-links";
 // As long as the tooltips of the app wait.
 const HOVER_TIME_MS = 500;
 
+// CodeMirror takes the pointer to be on a preview from this far outside it. Any closer to its link, and the preview would stay open
+// over the bottom of the other links in the line.
+const PREVIEW_OFFSET = { x: 0, y: 4 } as const;
+
 // Below the whole link. By default a preview is below its start, over the rest of a link that wraps.
 const getLinkCoords = (view: EditorView, from: number, to: number) => {
   const start = view.domAtPos(from);
@@ -113,6 +117,7 @@ export const linkPreviews: Extension = hoverTooltip(
         return {
           ...preview,
           dom,
+          offset: PREVIEW_OFFSET,
           getCoords: () => getLinkCoords(view, from, to),
         };
       },

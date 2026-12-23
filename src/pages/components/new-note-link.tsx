@@ -18,8 +18,9 @@ export function NewNoteLink() {
         render={
           <ButtonLink
             to="/note/new"
-            variant="outline"
+            variant="ghost"
             size="icon"
+            className="size-7 text-muted-foreground"
             aria-label={t("navNewNote")}
           />
         }

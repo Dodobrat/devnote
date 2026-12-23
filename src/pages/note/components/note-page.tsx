@@ -8,11 +8,9 @@ import {
 } from "@tanstack/react-query";
 import { getRouteApi, useLocation } from "@tanstack/react-router";
 import { useAtomValue } from "jotai";
-import { StickyNoteIcon } from "lucide-react";
 
 import { notesApi } from "~/api/notes/notes";
 import { EditNoteTitleDialog } from "~/components/notes/edit-note-title-dialog";
-import { ItemIcon } from "~/components/notes/item-icon";
 import { NoteActionsMenu } from "~/components/notes/note-actions-menu";
 import { RouteNotFound } from "~/components/route/not-found";
 import { PageHeader, PageHeaderBar } from "~/components/route/page-header";
@@ -90,17 +88,13 @@ function SavedNote({ note }: { note: Note }) {
     <>
       <NoteEditor
         title={note.title}
-        icon={
-          (note.icon || note.color) && (
-            <ItemIcon item={note} DefaultIcon={StickyNoteIcon} />
-          )
-        }
+        appearance={note}
         onEditTitle={() => setIsTitleDialogOpen(true)}
         folderId={note.folderId}
         actions={
           <>
             <SaveNoteButton isDirty={isDirty} onSave={save} />
-            <NoteActionsMenu note={note} align="end" />
+            <NoteActionsMenu note={note} variant="outline" align="end" />
           </>
         }
         saveError={saveMutation.error}
@@ -127,7 +121,8 @@ function SavedNote({ note }: { note: Note }) {
 export function NotePagePending() {
   return (
     <PageHeaderBar>
-      <Skeleton className="h-6 w-48" />
+      <Skeleton className="size-9" />
+      <Skeleton className="h-5 w-48" />
     </PageHeaderBar>
   );
 }

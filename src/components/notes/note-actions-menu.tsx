@@ -17,13 +17,17 @@ import { type NoteDialog, NoteDialogs } from "./note-dialogs";
 
 type NoteActionsMenuProps = {
   note: Note;
-  className?: string;
-} & Pick<React.ComponentProps<typeof DropdownMenuContent>, "side" | "align">;
+} & Pick<
+  React.ComponentProps<typeof IconMenuTrigger>,
+  "variant" | "className"
+> &
+  Pick<React.ComponentProps<typeof DropdownMenuContent>, "side" | "align">;
 
 export function NoteActionsMenu({
   note,
   side,
   align,
+  variant = "ghost",
   className,
 }: NoteActionsMenuProps) {
   const { t } = useTranslation();
@@ -35,7 +39,7 @@ export function NoteActionsMenu({
       <DropdownMenu>
         <IconMenuTrigger
           label={t("noteActions")}
-          variant="ghost"
+          variant={variant}
           className={className}
         >
           <EllipsisVerticalIcon />

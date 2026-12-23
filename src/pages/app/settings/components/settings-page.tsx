@@ -11,6 +11,7 @@ import {
   SunIcon,
 } from "lucide-react";
 
+import { ButtonLink } from "~/components/button-link";
 import { PageContent } from "~/components/route/page-content";
 import { PageHeader } from "~/components/route/page-header";
 import { ShortcutsDialog } from "~/components/shortcuts-dialog";
@@ -96,6 +97,7 @@ export function SettingsPage() {
               description={t("settingsInstallButtonDescription")}
               atom={installButtonAtom}
             />
+            <ChangelogSetting />
           </SettingsGroup>
         </div>
       </PageContent>
@@ -136,6 +138,25 @@ function ShortcutsSetting() {
         {t("settingsShortcutsShow")}
       </Button>
       <ShortcutsDialog open={isOpen} onOpenChange={setIsOpen} />
+    </Field>
+  );
+}
+
+function ChangelogSetting() {
+  const { t } = useTranslation();
+
+  return (
+    <Field
+      orientation="horizontal"
+      className="p-4 has-[>[data-slot=field-content]]:items-center"
+    >
+      <FieldContent>
+        <FieldTitle>{t("navChangelog")}</FieldTitle>
+        <FieldDescription>{t("settingsChangelogDescription")}</FieldDescription>
+      </FieldContent>
+      <ButtonLink to="/app/changelog" variant="outline">
+        {t("settingsChangelogShow")}
+      </ButtonLink>
     </Field>
   );
 }

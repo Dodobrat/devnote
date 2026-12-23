@@ -22,7 +22,6 @@ export function SaveNoteButton({
     <IconActionButton
       id={SAVE_NOTE_BUTTON_ID}
       label={t("editorSave")}
-      variant="ghost"
       className="relative"
       disabled={disabled}
       onClick={onSave}
@@ -31,7 +30,7 @@ export function SaveNoteButton({
       <span
         aria-hidden
         className={cn(
-          "absolute top-1 right-1 size-2.5 rounded-full bg-primary transition-transform",
+          "absolute -top-1 -right-1 size-2.5 rounded-full bg-primary ring-2 ring-background transition-transform",
           !isDirty && "scale-0",
         )}
       />

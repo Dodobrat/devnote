@@ -29,6 +29,7 @@ import { notesSearchAtom } from "~/store/atoms";
 
 import { NewFolderDialog } from "./folder-name-dialog";
 import { FoundItemsTree } from "./found-items-tree";
+import { NewNoteLink } from "./new-note-link";
 import { NotesBulkMenu } from "./notes-bulk-menu";
 import { NotesTree } from "./notes-tree";
 import { useShowFolder } from "./use-show-folder";
@@ -44,7 +45,7 @@ export function SidebarNotes() {
 
   return (
     <>
-      <SidebarGroup className="gap-1 pb-0">
+      <SidebarGroup className="-mb-1 gap-1 pb-0">
         <div className="relative">
           <SidebarInput
             id={NOTES_SEARCH_ID}
@@ -69,6 +70,7 @@ export function SidebarNotes() {
           <SidebarGroupLabel render={<h2 />} className="grow">
             {t("notesTitle")}
           </SidebarGroupLabel>
+          <NewNoteLink />
           <IconActionButton
             label={t("foldersNew")}
             variant="ghost"

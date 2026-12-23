@@ -20,7 +20,7 @@
 - The end of a long note scrolls up from the edge of the screen, and the line you write stays above it
 - Deleting notes lists the notes that link to them
 - Folders in the sidebar: create, nest, rename and delete them, and drag notes and folders where you want them
-- Icons and colors for notes and folders, from `Icon and color` in their menu. Those of the open note are also next to its title
+- Icons and colors for notes and folders, from `Icon and color` in their menu. Those of the open note are also next to its title, which has a new design
 - Pinned notes are in a folder of their own, always the first one
 - The sidebar works with the arrow keys, and `Alt + Up` / `Alt + Down` moves a note or a folder
 - The search of the sidebar and the command palette also finds folders, and highlights the text it found in amber, as the search of the editor does
@@ -33,7 +33,7 @@
 - Export: a button to select or deselect all notes
 - Drag the edge of the sidebar to resize it, or focus it and use the arrow keys
 - Setting to have the sidebar on the left or on the right
-- Click the title of an open note to edit it, and see the folders it is in above it, with their icons and colors. A pen shows next to the title on hover
+- Click the title of an open note to edit it, and see the folders it is in below it, with their icons and colors. A pen shows next to the title on hover
 - The button that toggles the sidebar has a tooltip with its shortcut
 - Setting to hide the install button
 - The logo of the loading screen flashes its cursor, then moves to its place in the sidebar
@@ -46,7 +46,7 @@
 - `Cmd/Ctrl + K` makes a link while you write in the editor, and opens the command palette everywhere else. `Cmd/Ctrl + Shift + P` opens it from anywhere
 - New font (Inter), and roomier buttons, fields and dialogs
 - Simplified the sidebar notes list to a single compact design
-- More room for notes in the sidebar: a new note is the button next to the logo, the search is as wide as the sidebar, and the changelog and the settings are at the bottom
+- More room for notes in the sidebar: the buttons for a new note and a new folder are next to each other, the search is as wide as the sidebar, and the settings are at the bottom. The changelog is in the settings
 - Bulk export and delete: checked notes are blue for an export and red for a delete, and the buttons are shorter
 - Contained width fits 80 characters in a line instead of 65
 - Dialogs on mobile instead of drawers

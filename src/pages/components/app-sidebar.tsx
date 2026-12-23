@@ -16,16 +16,15 @@ import { isSearchNotesKey } from "~/lib/keyboard";
 import { notesSelectionAtom, sidebarSideAtom } from "~/store/atoms";
 
 import { InstallButton } from "./install-button";
-import { NewNoteLink } from "./new-note-link";
 import { NotesSelectionFooter } from "./notes-selection-footer";
 import { SidebarBrand } from "./sidebar-brand";
-import { SidebarLinks } from "./sidebar-links";
 import {
   NOTES_SEARCH_ID,
   SidebarNotes,
   SidebarNotesSkeleton,
 } from "./sidebar-notes";
 import { SidebarResizeRail } from "./sidebar-resize-rail";
+import { SidebarSettingsLink } from "./sidebar-settings-link";
 import { useFocusNotesSearch } from "./use-focus-notes-search";
 
 const isTyping = (target: Element) =>
@@ -78,14 +77,11 @@ export function AppSidebar() {
           {t("sidebarSkipToContent")}
         </a>
       )}
-      <SidebarHeader>
-        <div className="flex items-center gap-2">
-          <SidebarBrand />
-          <NewNoteLink />
-        </div>
+      <SidebarHeader className="border-b">
+        <SidebarBrand />
         <InstallButton />
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="gap-0">
         <SectionErrorBoundary>
           <AnimatedSuspense fallback={<SidebarNotesSkeleton />}>
             <SidebarNotes />
@@ -93,7 +89,7 @@ export function AppSidebar() {
         </SectionErrorBoundary>
       </SidebarContent>
       {selection && <NotesSelectionFooter selection={selection} />}
-      <SidebarLinks />
+      <SidebarSettingsLink />
       <SidebarResizeRail />
     </Sidebar>
   );
