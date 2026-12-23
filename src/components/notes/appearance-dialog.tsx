@@ -4,9 +4,9 @@ import { CircleIcon, FolderIcon, StickyNoteIcon } from "lucide-react";
 
 import { foldersApi } from "~/api/notes/folders";
 import { notesApi } from "~/api/notes/notes";
-import { DialogBody } from "~/components/dialog-body";
-import { IconActionButton } from "~/components/icon-action-button";
-import { MutationError } from "~/components/mutation-error";
+import { IconActionButton } from "~/components/buttons/icon-action-button";
+import { DialogBody } from "~/components/dialogs/dialog-body";
+import { MutationError } from "~/components/feedback/mutation-error";
 import {
   Dialog,
   DialogContent,

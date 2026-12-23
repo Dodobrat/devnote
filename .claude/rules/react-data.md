@@ -62,7 +62,7 @@ paths:
 - Read with `useSuspenseQuery(fooQueryOptions())` under `<AnimatedSuspense>` with a skeleton. `useQuery` only where Suspense does
   not fit (a search that keeps its last results), with a comment saying why.
 - Mutations are inline in the component: `useMutation({ mutationFn: notesApi.update })`, and `onSuccess` invalidates what
-  changed. One that several places need with the same consequences is a hook (`hooks/use-delete-notes.ts`).
+  changed. One that several places need with the same consequences is a hook (`hooks/notes/use-delete-notes.ts`).
 - A `mutationFn` is an `api/` member or one call to a `lib/` function that chains requests (`importNotes`).
 - Requests go out from a query or a mutation function only, never from an effect or a bare handler.
 - Show errors with `normalizeError(error, t)`, through `QueryError`, `MutationError` or `SectionErrorBoundary`.

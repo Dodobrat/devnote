@@ -1,4 +1,5 @@
-import type { ParseKeysWithoutVariables } from "i18next";
+import type { ParseKeysWithoutVariables, TFunction } from "i18next";
+import { ZodError } from "zod";
 
 type StorageErrorKey = Extract<
   ParseKeysWithoutVariables,
@@ -14,4 +15,18 @@ export class StorageError extends Error {
     this.name = "StorageError";
     this.translationKey = translationKey;
   }
+}
+
+export function normalizeError(error: unknown, t: TFunction): string {
+  if (error instanceof StorageError) return t(error.translationKey);
+  if (error instanceof ZodError) return t("errorInvalidData");
+
+  const message =
+    typeof error === "string"
+      ? error
+      : error instanceof Error
+        ? error.message
+        : "";
+
+  return message || t("error");
 }

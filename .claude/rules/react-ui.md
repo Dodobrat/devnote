@@ -17,7 +17,8 @@ paths:
   `npm run lint:tw-canonical -- --fix` and `npm run rules:fix`, and review the diff. It is built on Base UI, not Radix: `render`
   instead of `asChild`.
 - UI of one route stays in `pages/<route-path>/components/`. It moves to `components/` when a second route needs it, not before;
-  what belongs to a domain goes in `components/<domain>/` (`notes/`).
+  what belongs to a domain goes in `components/<domain>/` (`notes/`), anything else in the folder of its kind (`buttons/`,
+  `dialogs/`, `feedback/`, `shortcuts/`).
 - A component never defines another one inside itself: it would remount on every render.
 - Props extend the underlying element (`React.ComponentProps<typeof Input>`), spread `...rest`, and merge classes with `cn()`
   from `cn`. `ref` is a normal prop in React 19; no `forwardRef`. Read context with `use()`.

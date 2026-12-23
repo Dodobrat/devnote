@@ -49,7 +49,7 @@
     border-left: 2px solid var(--foreground);
   }
 
-  /* Markdown drawn as what it stands for (lib/markdown-preview.ts). */
+  /* Markdown drawn as what it stands for (markdown/preview-decorations.ts). */
 
   & .cm-editor .cm-line {
     position: relative;
@@ -89,7 +89,7 @@
     white-space: pre;
   }
 
-  /* The number of a line (lib/line-numbers.ts), in the same place as the mark of a heading, which hides it. No `top`: it is beside
+  /* The number of a line (line-numbers.ts), in the same place as the mark of a heading, which hides it. No `top`: it is beside
      the first text of its line, below the bar of a code block. */
   & .cm-editor .cm-line[data-line]:not(:has(.cm-heading-mark))::before {
     content: attr(data-line);
@@ -369,7 +369,7 @@
     color: var(--foreground);
   }
 
-  /* Previews of links (lib/link-previews.ts). */
+  /* Previews of links (links/link-previews.ts). */
 
   & .cm-editor .cm-tooltip-hover {
     overflow: hidden;
@@ -424,7 +424,7 @@
     }
   }
 
-  /* The layouts of the selected image (components/image-toolbar.tsx). */
+  /* The layouts of the selected image (images/image-toolbar.tsx). */
 
   & .cm-editor .cm-image-toolbar {
     border: 1px solid var(--border);

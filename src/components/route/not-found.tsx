@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import { ButtonLink } from "~/components/button-link";
+import { ButtonLink } from "~/components/buttons/button-link";
 import {
   Empty,
   EmptyDescription,

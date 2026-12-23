@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useBlocker } from "@tanstack/react-router";
 
-import { ConfirmDialog } from "~/components/confirm-dialog";
+import { ConfirmDialog } from "~/components/dialogs/confirm-dialog";
 
 type UnsavedChangesGuardProps = {
   isDirty: boolean;

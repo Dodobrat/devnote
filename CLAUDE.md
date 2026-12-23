@@ -44,8 +44,9 @@ queries/     query key factories + queryOptions() builders. Mirrors api/
 schemas/     zod schemas + z.infer types. No React
 routes/      TanStack Router files. Thin: beforeLoad/loader + component. Folders group the routes
 pages/       the UI of the routes, the path mirrors the route: pages/<route-path>/{components,hooks,lib}/
-components/  UI used by two or more routes. ui/ is generated shadcn, form/ the form system, route/ the page shell
-hooks/       hooks used by two or more routes
+components/  UI used by two or more routes, grouped by what it is: buttons/, dialogs/, feedback/ (loading and errors), shortcuts/,
+             notes/, brand/. ui/ is generated shadcn, form/ the form system, route/ the page shell
+hooks/       hooks used by two or more routes. notes/ has those of the notes domain
 lib/         pure logic, no components
 constants/   values only, one file per concern
 store/       Jotai atoms, their storage keys, and utils.ts to make a persisted one
@@ -56,7 +57,12 @@ main.tsx     the entry: the router, the query client and the providers
 
 A lower layer never imports a higher one: `schemas` → `api` → `queries` → `routes`/`pages`. A page folder never imports
 another page folder's code; what two pages share moves to the shared folders. `pages/components/` is the root layout's own:
-sidebar and command palette. Routes in one folder that are one feature share one page folder (`pages/note/`).
+`sidebar/`, `notes-tree/` (the notes and folders in it) and `command-palette/`, with what they share beside these folders.
+Routes in one folder that are one feature share one page folder (`pages/note/`).
+
+A part of a page that has several files gets a folder named after it, with its components, hooks and logic together, instead of
+spreading them over `components/`, `hooks/` and `lib/`: `pages/note/editor/` (`react-editor.md`), `pages/components/sidebar/`. A file
+is split when it has parts that are understood on their own, not for its length, and a helper with one user stays in its file.
 
 No `index.ts` barrels anywhere: import the file itself, so only what is used is loaded. No `utils/`, `helpers/`, `services/` or
 `types/` folders.

@@ -3,10 +3,10 @@ import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { StickyNoteIcon, XIcon } from "lucide-react";
 
-import { DialogBody } from "~/components/dialog-body";
-import { IconActionButton } from "~/components/icon-action-button";
-import { MutationError } from "~/components/mutation-error";
-import { PendingButton } from "~/components/pending-button";
+import { IconActionButton } from "~/components/buttons/icon-action-button";
+import { PendingButton } from "~/components/buttons/pending-button";
+import { DialogBody } from "~/components/dialogs/dialog-body";
+import { MutationError } from "~/components/feedback/mutation-error";
 import {
   Dialog,
   DialogContent,

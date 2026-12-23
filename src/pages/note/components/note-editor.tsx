@@ -1,14 +1,14 @@
 import { useTranslation } from "react-i18next";
 import { PencilIcon, StickyNoteIcon } from "lucide-react";
 
-import { MutationError } from "~/components/mutation-error";
+import { MutationError } from "~/components/feedback/mutation-error";
 import { FolderPath } from "~/components/notes/folder-path";
 import { ItemIcon } from "~/components/notes/item-icon";
 import { PageHeaderBar } from "~/components/route/page-header";
 import { useDocumentTitle } from "~/hooks/use-document-title";
 import type { Appearance } from "~/schemas/notes/appearance";
 
-import { CodeEditor } from "./code-editor";
+import { CodeEditor } from "../editor/code-editor";
 
 const NO_APPEARANCE = { icon: null, color: null } as const satisfies Appearance;
 

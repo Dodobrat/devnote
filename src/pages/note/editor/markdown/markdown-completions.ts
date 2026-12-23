@@ -1,0 +1,186 @@
+import {
+  autocompletion,
+  type Completion,
+  type CompletionContext,
+  type CompletionResult,
+  snippet,
+} from "@codemirror/autocomplete";
+import type { Extension } from "@uiw/react-codemirror";
+import type { TFunction } from "i18next";
+
+import { CODE_BLOCKS } from "../formatting/code-blocks";
+import { completeNoteLink, FOLDER_COMPLETION } from "../links/note-links";
+
+const HEADING_LEVELS = [1, 2, 3, 4, 5, 6];
+
+const TYPED_WORD = /\S*$/;
+
+type Snippet = { label: string; apply: string; detail: string };
+
+const createSnippets = (t: TFunction) => {
+  const table = (separator: string) =>
+    `| #{Header 1} | #{Header 2} |\n|${separator}|${separator}|\n| #{Cell 1} | #{Cell 2} |`;
+
+  return [
+    {
+      name: t("completionHeadings"),
+      snippets: HEADING_LEVELS.map((level) => ({
+        label: `${"#".repeat(level)} Heading ${level}`,
+        apply: `${"#".repeat(level)} #{heading}`,
+        detail: t("completionHeading", { level }),
+      })),
+    },
+    {
+      name: t("completionLists"),
+      snippets: [
+        {
+          label: "- Unordered list",
+          apply: "- #{item}",
+          detail: t("completionBulletItem"),
+        },
+        {
+          label: "* Unordered list",
+          apply: "* #{item}",
+          detail: t("completionBulletItem"),
+        },
+        {
+          label: "1. Ordered list",
+          apply: "1. #{item}",
+          detail: t("completionNumberedItem"),
+        },
+        {
+          label: "- [ ] Task list",
+          apply: "- [ ] #{task}",
+          detail: t("completionTask"),
+        },
+        {
+          label: "- [x] Task list checked",
+          apply: "- [x] #{task}",
+          detail: t("completionTaskDone"),
+        },
+        {
+          label: "- [-] Task list in progress",
+          apply: "- [-] #{task}",
+          detail: t("completionTaskStarted"),
+        },
+      ],
+    },
+    {
+      name: t("completionFormatting"),
+      snippets: [
+        {
+          label: "*Italic text*",
+          apply: "*#{italic}*",
+          detail: t("completionItalic"),
+        },
+        {
+          label: "**Bold text**",
+          apply: "**#{bold}**",
+          detail: t("completionBold"),
+        },
+        {
+          label: "~~Strikethrough~~",
+          apply: "~~#{strikethrough}~~",
+          detail: t("completionStrikethrough"),
+        },
+        {
+          label: "`Inline code`",
+          apply: "`#{code}`",
+          detail: t("completionInlineCode"),
+        },
+        {
+          label: "==Highlighted text==",
+          apply: "==#{highlighted}==",
+          detail: t("completionHighlight"),
+        },
+      ],
+    },
+    {
+      name: t("completionCode"),
+      snippets: [
+        {
+          label: "```",
+          apply: "```\n#{code}\n```",
+          detail: t("completionCodeBlock"),
+        },
+        ...CODE_BLOCKS.map(({ tag, language }) => ({
+          label: `\`\`\`${tag}`,
+          apply: `\`\`\`${tag}\n#{code}\n\`\`\``,
+          detail: t("completionCodeBlockOf", { language }),
+        })),
+      ],
+    },
+    {
+      name: t("completionLinks"),
+      snippets: [
+        {
+          label: "[Link](url)",
+          apply: "[#{link text}](#{url})",
+          detail: t("completionLink"),
+        },
+        {
+          label: "![Image](url)",
+          apply: "![#{alt text}](#{url})",
+          detail: t("completionImage"),
+        },
+      ],
+    },
+    {
+      name: t("completionOther"),
+      snippets: [
+        {
+          label: "> Blockquote",
+          apply: "> #{text}",
+          detail: t("completionBlockquote"),
+        },
+        {
+          label: "--- Horizontal rule",
+          apply: "---",
+          detail: t("completionRule"),
+        },
+        { label: "| Table", apply: table("-"), detail: t("completionTable") },
+        {
+          label: "|:- Left Aligned Table",
+          apply: table(":-"),
+          detail: t("completionTableLeft"),
+        },
+        {
+          label: "|-: Right Aligned Table",
+          apply: table("-:"),
+          detail: t("completionTableRight"),
+        },
+        {
+          label: "|:-: Center Aligned Table",
+          apply: table(":-:"),
+          detail: t("completionTableCenter"),
+        },
+      ],
+    },
+  ] satisfies { name: string; snippets: Snippet[] }[];
+};
+
+// Links to other notes, and snippets for the elements of markdown. All of them are offered each time: CodeMirror filters by the typed word.
+export function markdownCompletions(t: TFunction): Extension {
+  const options = createSnippets(t).flatMap(({ name, snippets }, rank) =>
+    snippets.map(({ apply, ...completion }): Completion => ({
+      ...completion,
+      apply: snippet(apply),
+      section: { name, rank },
+    })),
+  );
+
+  const complete = ({ state, pos }: CompletionContext): CompletionResult => {
+    const line = state.doc.lineAt(pos);
+    const word =
+      TYPED_WORD.exec(line.text.slice(0, pos - line.from))?.[0] ?? "";
+    return { from: pos - word.length, options };
+  };
+
+  return autocompletion({
+    override: [completeNoteLink, complete],
+    activateOnTyping: true,
+    activateOnCompletion: ({ type }) => type === FOLDER_COMPLETION,
+    filterStrict: true,
+    icons: false,
+  });
+}

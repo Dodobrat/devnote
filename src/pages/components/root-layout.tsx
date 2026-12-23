@@ -17,8 +17,8 @@ import { useApplyTheme } from "~/hooks/use-theme";
 import { isNewNoteKey } from "~/lib/keyboard";
 import { sidebarSideAtom, sidebarWidthAtom } from "~/store/atoms";
 
-import { AppSidebar } from "./app-sidebar";
-import { CommandPalette } from "./command-palette";
+import { CommandPalette } from "./command-palette/command-palette";
+import { AppSidebar } from "./sidebar/app-sidebar";
 
 export function RootLayout() {
   const navigate = useNavigate();

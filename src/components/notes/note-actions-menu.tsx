@@ -2,14 +2,14 @@ import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { EllipsisVerticalIcon } from "lucide-react";
 
-import { IconMenuTrigger } from "~/components/icon-menu-trigger";
+import { IconMenuTrigger } from "~/components/buttons/icon-menu-trigger";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from "~/components/ui/dropdown-menu";
-import { useNoteActions } from "~/hooks/use-note-actions";
+import { useNoteActions } from "~/hooks/notes/use-note-actions";
 import type { Note } from "~/schemas/notes/notes";
 
 import { NoteDetails } from "./note-details";

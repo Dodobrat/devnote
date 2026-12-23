@@ -1,4 +1,4 @@
-import { PendingButton } from "~/components/pending-button";
+import { PendingButton } from "~/components/buttons/pending-button";
 
 import { useFormContext } from "../contexts";
 

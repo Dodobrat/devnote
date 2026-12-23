@@ -2,10 +2,10 @@ import { useTranslation } from "react-i18next";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { CheckIcon, FolderIcon } from "lucide-react";
 
-import { AnimatedSuspense } from "~/components/animated-suspense";
-import { DialogBody } from "~/components/dialog-body";
-import { MutationError } from "~/components/mutation-error";
-import { SectionErrorBoundary } from "~/components/section-error-boundary";
+import { DialogBody } from "~/components/dialogs/dialog-body";
+import { AnimatedSuspense } from "~/components/feedback/animated-suspense";
+import { MutationError } from "~/components/feedback/mutation-error";
+import { SectionErrorBoundary } from "~/components/feedback/section-error-boundary";
 import { Button } from "~/components/ui/button";
 import {
   Dialog,
@@ -16,7 +16,7 @@ import {
 } from "~/components/ui/dialog";
 import { Skeleton } from "~/components/ui/skeleton";
 import { PINNED_FOLDER_ID, ROOT_FOLDER_ID } from "~/constants/folders";
-import { useMoveTreeItem } from "~/hooks/use-move-tree-item";
+import { useMoveTreeItem } from "~/hooks/notes/use-move-tree-item";
 import {
   buildNoteTree,
   findSiblings,

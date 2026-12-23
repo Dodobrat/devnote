@@ -1,0 +1,185 @@
+import { useRef } from "react";
+import { useTranslation } from "react-i18next";
+import { Toolbar } from "@base-ui/react/toolbar";
+import type { EditorView } from "@uiw/react-codemirror";
+import { cn } from "cn";
+import { useAtomValue } from "jotai";
+import {
+  BoldIcon,
+  CodeIcon,
+  HashIcon,
+  ImageIcon,
+  ItalicIcon,
+  LinkIcon,
+  ListIcon,
+  ListOrderedIcon,
+  ListTodoIcon,
+  MinusIcon,
+  StrikethroughIcon,
+  TableIcon,
+  TextQuoteIcon,
+} from "lucide-react";
+
+import { imageTypeSchema } from "~/schemas/notes/images";
+import { containedWidthAtom } from "~/store/atoms";
+
+import type { CodeEditor } from "../code-editor";
+import {
+  type Format,
+  FORMATTING,
+  type FormattingAction,
+} from "../formatting/formatting";
+import { noteImagesFacet } from "../images/note-images";
+import { CodeBlockMenu } from "./code-block-menu";
+import { TextStyleMenu } from "./text-style-menu";
+import {
+  ToolbarButton,
+  type ToolbarItem,
+  ToolbarSeparator,
+} from "./toolbar-button";
+
+// The formats that are on or off at the cursor.
+const TOGGLE_GROUPS = [
+  [
+    { action: "bold", label: "formatBold", Icon: BoldIcon },
+    { action: "italic", label: "formatItalic", Icon: ItalicIcon },
+    {
+      action: "strikethrough",
+      label: "formatStrikethrough",
+      Icon: StrikethroughIcon,
+    },
+    { action: "inlineCode", label: "formatInlineCode", Icon: CodeIcon },
+    { action: "link", label: "formatLink", Icon: LinkIcon },
+  ],
+  [
+    { action: "taskList", label: "formatTaskList", Icon: ListTodoIcon },
+    { action: "bulletList", label: "formatBulletList", Icon: ListIcon },
+    {
+      action: "numberedList",
+      label: "formatNumberedList",
+      Icon: ListOrderedIcon,
+    },
+    { action: "quote", label: "formatQuote", Icon: TextQuoteIcon },
+  ],
+] as const satisfies readonly (readonly (ToolbarItem & { action: Format })[])[];
+
+const INSERTS = [
+  { action: "table", label: "formatTable", Icon: TableIcon },
+  { action: "horizontalRule", label: "formatRule", Icon: MinusIcon },
+] as const satisfies readonly ToolbarItem[];
+
+type EditorToolbarProps = {
+  view: EditorView | null;
+  activeFormats: readonly Format[];
+};
+
+// A panel over the top of the text, as wide as the text is.
+export function EditorToolbar({
+  view,
+  activeFormats,
+  hasLineNumbers,
+  onLineNumbersChange,
+}: EditorToolbarProps &
+  Pick<
+    React.ComponentProps<typeof CodeEditor>,
+    "hasLineNumbers" | "onLineNumbersChange"
+  >) {
+  const { t } = useTranslation();
+  const isContainedWidth = useAtomValue(containedWidthAtom);
+
+  const run = (action: FormattingAction) => {
+    if (!view) return;
+    FORMATTING[action].run(view);
+    view.focus();
+  };
+
+  return (
+    // The same padding, scrollbar gutter and font (for `ch`) as the text has.
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-10 scrollbar-gutter-stable overflow-hidden pr-6 pb-4 pl-10 font-mono">
+      <div
+        className={cn(
+          "mx-auto max-w-full transition-[max-width]",
+          isContainedWidth && "max-w-[80ch]",
+        )}
+      >
+        <Toolbar.Root
+          aria-label={t("editorToolbar")}
+          className="pointer-events-auto overflow-hidden rounded-lg border bg-popover font-sans text-popover-foreground shadow-md"
+          // The text keeps the focus and its selection, and a phone its keyboard.
+          onMouseDown={(event) => event.preventDefault()}
+        >
+          {/* What scrolls is in the box, not the box itself: the edges that fade would fade its border too. */}
+          <div className="flex scroll-fade-x scroll-px-10 scrollbar-none items-center gap-0.5 overflow-x-auto p-1">
+            <TextStyleMenu
+              view={view}
+              activeFormats={activeFormats}
+              onRun={run}
+            />
+            {TOGGLE_GROUPS.map((items) => (
+              <Toolbar.Group key={items[0].action} className="flex gap-0.5">
+                <ToolbarSeparator />
+                {items.map(({ action, ...item }) => (
+                  <ToolbarButton
+                    key={action}
+                    {...item}
+                    action={action}
+                    aria-pressed={activeFormats.includes(action)}
+                    onClick={() => run(action)}
+                  />
+                ))}
+              </Toolbar.Group>
+            ))}
+            <ToolbarSeparator />
+            <CodeBlockMenu view={view} activeFormats={activeFormats} />
+            <ImageButton view={view} />
+            {INSERTS.map((item) => (
+              <ToolbarButton
+                key={item.action}
+                {...item}
+                onClick={() => run(item.action)}
+              />
+            ))}
+            <ToolbarSeparator />
+            <ToolbarButton
+              label="editorLineNumbers"
+              Icon={HashIcon}
+              aria-pressed={hasLineNumbers}
+              onClick={() => onLineNumbersChange(!hasLineNumbers)}
+            />
+          </div>
+        </Toolbar.Root>
+      </div>
+    </div>
+  );
+}
+
+function ImageButton({ view }: Pick<EditorToolbarProps, "view">) {
+  const { t } = useTranslation();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  return (
+    <>
+      <ToolbarButton
+        label="formatImage"
+        Icon={ImageIcon}
+        onClick={() => inputRef.current?.click()}
+      />
+      <input
+        ref={inputRef}
+        type="file"
+        hidden
+        multiple
+        accept={imageTypeSchema.options.join(",")}
+        aria-label={t("formatImage")}
+        onChange={(event) => {
+          const files = [...(event.target.files ?? [])];
+          // Lets the same file be picked again.
+          event.target.value = "";
+          if (!view || files.length === 0) return;
+          view.state.facet(noteImagesFacet)?.addImages({ view, files });
+          view.focus();
+        }}
+      />
+    </>
+  );
+}

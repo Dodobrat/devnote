@@ -2,10 +2,10 @@ import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { notesApi } from "~/api/notes/notes";
-import { DialogBody } from "~/components/dialog-body";
+import { DialogBody } from "~/components/dialogs/dialog-body";
+import { MutationError } from "~/components/feedback/mutation-error";
 import { createDefaultFormValidation } from "~/components/form/config";
 import { useAppForm } from "~/components/form/utils";
-import { MutationError } from "~/components/mutation-error";
 import {
   Dialog,
   DialogContent,

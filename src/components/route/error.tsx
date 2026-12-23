@@ -3,7 +3,7 @@ import { useQueryErrorResetBoundary } from "@tanstack/react-query";
 import { type ErrorComponentProps, useRouter } from "@tanstack/react-router";
 import { RotateCcwIcon } from "lucide-react";
 
-import { ButtonLink } from "~/components/button-link";
+import { ButtonLink } from "~/components/buttons/button-link";
 import { Button } from "~/components/ui/button";
 import {
   Empty,
@@ -11,7 +11,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "~/components/ui/empty";
-import { normalizeError } from "~/lib/normalize-error";
+import { normalizeError } from "~/lib/errors";
 
 export function RouteError({ error, reset }: ErrorComponentProps) {
   const { t } = useTranslation();

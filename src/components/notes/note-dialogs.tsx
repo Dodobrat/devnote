@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
-import { ConfirmDialog } from "~/components/confirm-dialog";
-import { useDeleteNotes } from "~/hooks/use-delete-notes";
+import { ConfirmDialog } from "~/components/dialogs/confirm-dialog";
+import { useDeleteNotes } from "~/hooks/notes/use-delete-notes";
 import type { Note } from "~/schemas/notes/notes";
 
 import { AppearanceDialog } from "./appearance-dialog";
