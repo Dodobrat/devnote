@@ -25,6 +25,8 @@
 - Code blocks are boxes with their language on top. Click it to pick another one, or the button next to it to copy the code
 - `Ctrl + Space` shows the suggestions of the editor
 - Line numbers, with the last button of the toolbar. Each note remembers if it shows them
+- Go to a line with `Cmd/Ctrl + Alt + G`: type its number, `+5` or `-5` to move from the cursor, or `50%` for the middle of the note
+- The search of the editor is as wide as the toolbar and looks like it
 - The edges of the toolbar fade where there is more of it to scroll to
 - Inline code stands out more from the text around it
 - The end of a long note scrolls up from the edge of the screen, and the line you write stays above it

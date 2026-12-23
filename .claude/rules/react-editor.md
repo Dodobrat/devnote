@@ -9,9 +9,10 @@ paths:
 `pages/note/components/` has the pages and what is around the editor, `pages/note/hooks/` the draft and its autosave. The editor
 itself is `pages/note/editor/`, and the paths below start there unless they name a top folder of `src/`:
 
-- `code-editor.tsx` puts it together. What has no folder of its own is beside it: themes, key bindings, line numbers, the search
-  panel, and `syntax-tree.ts`, which finds nodes in the parsed text.
+- `code-editor.tsx` puts it together. What has no folder of its own is beside it: themes, key bindings, line numbers, and
+  `syntax-tree.ts`, which finds nodes in the parsed text.
 - `toolbar/`: the toolbar over the text and its menus.
+- `panels/`: the search and go to line, between the toolbar and the text. `editor-panel.tsx` has what they share.
 - `formatting/`: the commands that change the text. `formatting.ts` is the table of them, the other files have one kind each.
 - `markdown/`: the language, its completions, and how it is drawn.
 - `links/` and `images/`: all there is about each, with the hook that gives them the stored notes and images.
@@ -100,6 +101,6 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 - Look in CodeMirror's own keymaps before adding a key binding: `basicSetup` has most of them. A shortcut of the editor is a
   `keymap` entry; one of the app is handled on the document (`lib/keyboard.ts`). When both have the same keys, the editor's is
   turned off in `key-bindings.ts`.
-- The search panel, the menu of a code block and the toolbar of an image are React roots of their own inside the editor. CodeMirror
+- The panels, the menu of a code block and the toolbar of an image are React roots of their own inside the editor. CodeMirror
   owns their state: they read it from the view, dispatch changes to it, and render on its updates. App providers do not reach them.
 - The look is in `styles/code-editor.css`, with the theme's tokens. `editor-themes.ts` only has the styles of the syntax.

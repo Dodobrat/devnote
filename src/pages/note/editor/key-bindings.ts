@@ -52,11 +52,6 @@ export const editorKeyBindings: Extension = [
     },
     { key: "Mod-l", run: selectNextLine, preventDefault: true },
   ]),
-  // Over the default ones: the app's own shortcut for a new note, and the "go to line" panel, which has no styles.
-  Prec.high(
-    keymap.of([
-      { key: "Mod-Enter", run: doNothing },
-      { key: "Mod-Alt-g", run: doNothing, preventDefault: true },
-    ]),
-  ),
+  // Over the default one: the app's own shortcut for a new note.
+  Prec.high(keymap.of([{ key: "Mod-Enter", run: doNothing }])),
 ];

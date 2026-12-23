@@ -30,7 +30,8 @@ import { markdownCompletions } from "./markdown/markdown-completions";
 import { markdownLanguageSupport } from "./markdown/markdown-language";
 import { markdownPreview } from "./markdown/markdown-preview";
 import { startedTasks } from "./markdown/tasks";
-import { searchPanel } from "./search-panel";
+import { goToLinePanel } from "./panels/go-to-line-panel";
+import { searchPanel } from "./panels/search-panel";
 import { EditorToolbar } from "./toolbar/editor-toolbar";
 import { useEditorText } from "./use-editor-text";
 
@@ -138,6 +139,7 @@ export function CodeEditor({
           imageToolbar,
           hasLineNumbers ? lineNumbers : [],
           searchPanel,
+          goToLinePanel,
           editorScrollMargins,
           editorKeyBindings,
           formattingKeyBindings,

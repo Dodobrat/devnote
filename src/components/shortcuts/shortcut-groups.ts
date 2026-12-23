@@ -118,6 +118,7 @@ export const SHORTCUT_GROUPS = [
         keys: [getShortcutLabel(isApple ? "Mod-Shift-z" : "Mod-y")],
       },
       { label: "editorSearch", keys: [getShortcutLabel("Mod-f")] },
+      { label: "editorGoToLine", keys: [getShortcutLabel("Mod-Alt-g")] },
       {
         label: "shortcutsCompletions",
         keys: [getShortcutLabel("Ctrl-Space")],
