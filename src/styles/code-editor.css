@@ -471,9 +471,18 @@
       :not(.cm-table-row):has(+ .cm-table-row),
       :not(.cm-quote):has(+ .cm-quote)
     )::after {
-    content: "";
+    /* A space too wide to fit beside the image, so it goes below it. With `clear` all of this would, and the room would be a part of
+       the line above it: here it is the height of this, which hides the highlight of the active line. */
+    content: "\a0";
     display: block;
-    clear: both;
+    overflow: clip;
+    contain: inline-size;
+    line-height: 0;
+    letter-spacing: 100vw;
+  }
+
+  & .cm-editor .cm-activeLine::after {
+    background: var(--background);
   }
 
   /* A drawing is stored in the colors of the light theme. This is how Excalidraw itself makes the dark ones. */
