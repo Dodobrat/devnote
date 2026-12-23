@@ -3,7 +3,7 @@
 ### Added
 
 - The editor shows markdown as rich text: headings, bold, lists, quotes, links and more. Its marks show only around the cursor, and the note stays plain markdown
-- A toolbar with every format, and shortcuts for them: `Cmd/Ctrl + B`, `I` and `E`, `Shift + X` for strikethrough, `Alt + 1` to `6` for headings and `Shift + 7` to `9` for lists
+- A toolbar with every format, and shortcuts for them: `Cmd/Ctrl + B` for bold, `I` for italic, `K` for a link, `Shift + X` for strikethrough, `Shift + E` for inline code, `Alt + 1` to `6` for headings and `Shift + 7` to `9` for lists
 - The toolbar floats over the text and is as wide as it, its headings look as they do in the note, and its code block button lists the languages
 - Tasks have a checkbox to click, or press `Cmd/Ctrl + Alt + Enter` on their line
 - Images in notes: paste, drop or pick them. Click one to select it, double-click it or press `Alt + Enter` to edit its description
@@ -20,6 +20,7 @@
 - The search of the sidebar and the command palette also finds folders, and highlights the text it found
 - What the search of the sidebar finds is shown in its folders
 - The command palette has every action of the app and of the open note, and shows the folders of the notes it finds
+- A list of the keyboard shortcuts, in the settings and in the command palette
 - Buttons to expand and collapse all folders
 - `/` goes to the search of the sidebar
 - Bulk export and delete: click a folder to select every note in it
@@ -36,6 +37,7 @@
 ### Refactor
 
 - `Cmd/Ctrl + B` makes text bold while you write in the editor, and toggles the sidebar everywhere else
+- `Cmd/Ctrl + K` makes a link while you write in the editor, and opens the command palette everywhere else. `Cmd/Ctrl + Shift + P` opens it from anywhere
 - New font (Inter), and roomier buttons, fields and dialogs
 - Simplified the sidebar notes list to a single compact design
 - More room for notes in the sidebar: a new note is the `+` next to the logo, the changelog and the settings are at the bottom

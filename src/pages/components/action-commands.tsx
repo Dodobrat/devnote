@@ -8,6 +8,7 @@ import {
   FolderPlusIcon,
   FoldHorizontalIcon,
   FoldVerticalIcon,
+  KeyboardIcon,
   LaptopMinimalIcon,
   type LucideIcon,
   MoonIcon,
@@ -71,6 +72,7 @@ type ActionCommandsProps = {
   onOpenNoteDialog: (dialog: NoteDialog) => void;
   onNewFolder: () => void;
   onImport: () => void;
+  onShowShortcuts: () => void;
 };
 
 export function ActionCommands({
@@ -79,6 +81,7 @@ export function ActionCommands({
   onOpenNoteDialog,
   onNewFolder,
   onImport,
+  onShowShortcuts,
 }: ActionCommandsProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -228,6 +231,11 @@ export function ActionCommands({
         heading={t("commandApp")}
         onDone={onDone}
         actions={[
+          {
+            label: t("shortcutsTitle"),
+            Icon: KeyboardIcon,
+            run: onShowShortcuts,
+          },
           {
             label: t("commandToggleAutosave"),
             Icon: SaveIcon,

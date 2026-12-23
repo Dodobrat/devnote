@@ -11,6 +11,8 @@ import {
   Prec,
 } from "@uiw/react-codemirror";
 
+import { FORMATTING_KEYS } from "~/constants/keyboard";
+
 type SyntaxNode = ReturnType<ReturnType<typeof syntaxTree>["resolve"]>;
 type TextRange = { from: number; to: number };
 
@@ -412,28 +414,35 @@ const toggleTaskDone: Command = (view) => {
 
 type FormattingCommand = { key?: string; run: Command };
 
-// The keys are those of rich text editors. None of them is one that CodeMirror has for editing code, but Mod-i: it
-// selects the parent syntax, which says little in a text.
 export const FORMATTING = {
-  bold: { key: "Mod-b", run: toggleInlineFormat("bold") },
-  italic: { key: "Mod-i", run: toggleInlineFormat("italic") },
+  bold: { key: FORMATTING_KEYS.bold, run: toggleInlineFormat("bold") },
+  italic: { key: FORMATTING_KEYS.italic, run: toggleInlineFormat("italic") },
   strikethrough: {
-    key: "Mod-Shift-x",
+    key: FORMATTING_KEYS.strikethrough,
     run: toggleInlineFormat("strikethrough"),
   },
-  inlineCode: { key: "Mod-e", run: toggleInlineFormat("inlineCode") },
-  text: { key: "Mod-Alt-0", run: setLineFormat(null) },
-  heading1: { key: "Mod-Alt-1", run: setLineFormat("heading1") },
-  heading2: { key: "Mod-Alt-2", run: setLineFormat("heading2") },
-  heading3: { key: "Mod-Alt-3", run: setLineFormat("heading3") },
-  heading4: { key: "Mod-Alt-4", run: setLineFormat("heading4") },
-  heading5: { key: "Mod-Alt-5", run: setLineFormat("heading5") },
-  heading6: { key: "Mod-Alt-6", run: setLineFormat("heading6") },
-  numberedList: { key: "Mod-Shift-7", run: setLineFormat("numberedList") },
-  bulletList: { key: "Mod-Shift-8", run: setLineFormat("bulletList") },
-  taskList: { key: "Mod-Shift-9", run: setLineFormat("taskList") },
-  taskDone: { key: "Mod-Alt-Enter", run: toggleTaskDone },
-  link: { run: editLink },
+  inlineCode: {
+    key: FORMATTING_KEYS.inlineCode,
+    run: toggleInlineFormat("inlineCode"),
+  },
+  text: { key: FORMATTING_KEYS.text, run: setLineFormat(null) },
+  heading1: { key: FORMATTING_KEYS.heading1, run: setLineFormat("heading1") },
+  heading2: { key: FORMATTING_KEYS.heading2, run: setLineFormat("heading2") },
+  heading3: { key: FORMATTING_KEYS.heading3, run: setLineFormat("heading3") },
+  heading4: { key: FORMATTING_KEYS.heading4, run: setLineFormat("heading4") },
+  heading5: { key: FORMATTING_KEYS.heading5, run: setLineFormat("heading5") },
+  heading6: { key: FORMATTING_KEYS.heading6, run: setLineFormat("heading6") },
+  numberedList: {
+    key: FORMATTING_KEYS.numberedList,
+    run: setLineFormat("numberedList"),
+  },
+  bulletList: {
+    key: FORMATTING_KEYS.bulletList,
+    run: setLineFormat("bulletList"),
+  },
+  taskList: { key: FORMATTING_KEYS.taskList, run: setLineFormat("taskList") },
+  taskDone: { key: FORMATTING_KEYS.taskDone, run: toggleTaskDone },
+  link: { key: FORMATTING_KEYS.link, run: editLink },
   quote: { run: toggleQuote },
   horizontalRule: { run: insertBlock("---\n#{}") },
   table: {
@@ -444,7 +453,7 @@ export const FORMATTING = {
 } as const satisfies Record<string, FormattingCommand>;
 export type FormattingAction = keyof typeof FORMATTING;
 
-// Over CodeMirror's own keys. The app has some of these too (the sidebar, a new note), so the event stops here.
+// Over CodeMirror's own keys. The app has some of these too (the sidebar, the command palette), so the event stops here.
 export const formattingKeyBindings: Extension = Prec.high(
   keymap.of(
     Object.values<FormattingCommand>(FORMATTING).flatMap(({ key, run }) =>

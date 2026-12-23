@@ -52,7 +52,7 @@ paths:
 - Event listeners are removed with an `AbortController` (`addEventListener(type, fn, { signal })`, then `abort()`), never
   `removeEventListener`. A `keydown` on the document goes through `useDocumentKeyDown`.
 - An app shortcut is a predicate in `lib/keyboard.ts`, and a letter in it is matched with `isLetterKey`, never `event.key` alone,
-  so it also works on a Cyrillic layout.
+  so it also works on a Cyrillic layout. Every shortcut, also one of the editor, is listed in `components/shortcuts-dialog.tsx`.
 - Random ids come from `uuid()` in `lib/utils.ts`, never `crypto.randomUUID()` directly: browsers only expose it in a secure
   context, so it is missing when the dev server is opened over a LAN address.
 

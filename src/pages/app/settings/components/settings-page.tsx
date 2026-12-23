@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ParseKeysWithoutVariables } from "i18next";
 import { useAtom } from "jotai";
@@ -13,6 +13,8 @@ import {
 
 import { PageContent } from "~/components/route/page-content";
 import { PageHeader } from "~/components/route/page-header";
+import { ShortcutsDialog } from "~/components/shortcuts-dialog";
+import { Button } from "~/components/ui/button";
 import {
   Field,
   FieldContent,
@@ -88,6 +90,7 @@ export function SettingsPage() {
             />
           </SettingsGroup>
           <SettingsGroup title={t("settingsApp")}>
+            <ShortcutsSetting />
             <SwitchSetting
               title={t("settingsInstallButton")}
               description={t("settingsInstallButtonDescription")}
@@ -113,6 +116,27 @@ function SettingsGroup({
         {children}
       </FieldGroup>
     </section>
+  );
+}
+
+function ShortcutsSetting() {
+  const { t } = useTranslation();
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <Field
+      orientation="horizontal"
+      className="p-4 has-[>[data-slot=field-content]]:items-center"
+    >
+      <FieldContent>
+        <FieldTitle>{t("shortcutsTitle")}</FieldTitle>
+        <FieldDescription>{t("settingsShortcutsDescription")}</FieldDescription>
+      </FieldContent>
+      <Button variant="outline" onClick={() => setIsOpen(true)}>
+        {t("settingsShortcutsShow")}
+      </Button>
+      <ShortcutsDialog open={isOpen} onOpenChange={setIsOpen} />
+    </Field>
   );
 }
 

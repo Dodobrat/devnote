@@ -16,6 +16,7 @@ import { FolderPath } from "~/components/notes/folder-path";
 import { ItemIcon } from "~/components/notes/item-icon";
 import { type NoteDialog, NoteDialogs } from "~/components/notes/note-dialogs";
 import { ShortcutKey } from "~/components/shortcut-key";
+import { ShortcutsDialog } from "~/components/shortcuts-dialog";
 import {
   Command,
   CommandDialog,
@@ -58,6 +59,7 @@ export function CommandPalette() {
   // What an action opened: the palette is closed by then.
   const [isNewFolderOpen, setIsNewFolderOpen] = useState(false);
   const [isImportOpen, setIsImportOpen] = useState(false);
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   // With the note it is for, so it never shows for another one that opens meanwhile.
   const [noteDialog, setNoteDialog] = useState<{
     noteId: Note["id"];
@@ -116,6 +118,7 @@ export function CommandPalette() {
                 }
                 onNewFolder={() => setIsNewFolderOpen(true)}
                 onImport={() => setIsImportOpen(true)}
+                onShowShortcuts={() => setIsShortcutsOpen(true)}
               />
             )}
             {isNotes && <FoundCommands prompt={prompt} onDone={close} />}
@@ -128,6 +131,10 @@ export function CommandPalette() {
         onClose={() => setIsNewFolderOpen(false)}
       />
       <ImportNotesDialog open={isImportOpen} onOpenChange={setIsImportOpen} />
+      <ShortcutsDialog
+        open={isShortcutsOpen}
+        onOpenChange={setIsShortcutsOpen}
+      />
       {note && (
         <NoteDialogs
           key={note.id}

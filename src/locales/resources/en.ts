@@ -77,6 +77,29 @@ export const en = {
   commandSidebarRight: "Move the sidebar to the right",
   commandToggleInstallButton: "Toggle install button",
 
+  // Keyboard shortcuts
+  shortcutsTitle: "Keyboard shortcuts",
+  shortcutsDescription:
+    "In the text of a note, the shortcuts for formatting and editing come first.",
+  shortcutsActions: "Open command palette with actions",
+  shortcutsNotesList: "Notes in the sidebar",
+  shortcutsBrowse: "Go to the previous or next one",
+  shortcutsToggleFolder: "Open or close a folder",
+  shortcutsMoveItem: "Move a note or folder",
+  shortcutsHeadings: "Headings 1 to 6",
+  shortcutsTaskDone: "Check or uncheck a task",
+  shortcutsEditing: "Editing",
+  shortcutsUndo: "Undo",
+  shortcutsRedo: "Redo",
+  shortcutsOpenAtCursor: "Open a link to a note, or edit an image",
+  shortcutsIndent: "Indent more or less",
+  shortcutsSelectLine: "Select line",
+  shortcutsSelectNext: "Select next match",
+  shortcutsMoveLine: "Move line",
+  shortcutsCopyLine: "Copy line",
+  shortcutsDeleteLine: "Delete line",
+  shortcutsAddCursor: "Add a cursor above or below",
+
   // Notes list
   notesTitle: "Notes",
   notesSearch: "Search notes",
@@ -307,6 +330,8 @@ export const en = {
   settingsContainedWidth: "Contained width",
   settingsContainedWidthDescription:
     "Keep lines at about 80 characters on big screens",
+  settingsShortcutsDescription: "See the shortcuts of the app and the editor",
+  settingsShortcutsShow: "Show shortcuts",
   settingsInstallButton: "Install button",
   settingsInstallButtonDescription:
     "Show the button that installs the app, when the browser offers it",

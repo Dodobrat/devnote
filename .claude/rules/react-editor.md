@@ -31,8 +31,9 @@ paths:
 - Text must not move when the cursor goes through it. A mark is always drawn as something of the same width (bullets, quotes),
   hangs in the margin (headings), or shows only while the cursor is in its own word (bold and the like). The address of a link and
   the markdown of an image show only when the selection is inside them. Nothing changes the height of a line.
-- What the toolbar and the keys do is one table, `FORMATTING` (`lib/formatting.ts`). Its keys stop the event: Mod-b is bold in the
-  text and the sidebar everywhere else. Code blocks are beside it (`setCodeBlock`), as they take a language; the toolbar and the
+- What the toolbar and the keys do is one table, `FORMATTING` (`lib/formatting.ts`), with its keys in `FORMATTING_KEYS`
+  (`constants/keyboard.ts`). They stop the event: in the text Mod-b is bold and Mod-k a link, everywhere else they are the
+  sidebar and the command palette. Code blocks are beside it (`setCodeBlock`), as they take a language; the toolbar and the
   completions offer the same ones (`CODE_BLOCKS`).
 - The toolbar is a panel over the top of the text. The padding of `.cm-scroller` makes room for it, and is also how far from the
   top a line that is scrolled to stops.

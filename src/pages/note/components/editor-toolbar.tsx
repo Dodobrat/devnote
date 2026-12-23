@@ -245,8 +245,10 @@ function CodeBlockMenu({ view, activeFormats }: EditorToolbarProps) {
           <ToolbarButton
             label="formatCodeBlock"
             Icon={SquareCodeIcon}
-            className={cn(isInCodeBlock && "bg-muted")}
-          />
+            className={cn("w-auto gap-0.5 px-1.5", isInCodeBlock && "bg-muted")}
+          >
+            <ChevronDownIcon className="size-3" />
+          </ToolbarButton>
         }
       />
       <DropdownMenuContent className="w-48" finalFocus={() => view?.contentDOM}>
@@ -312,6 +314,7 @@ function ToolbarButton({
   label,
   Icon,
   className,
+  children,
   ...props
 }: Omit<ToolbarItem, "action"> &
   Partial<Pick<ToolbarItem, "action">> &
@@ -340,6 +343,7 @@ function ToolbarButton({
         }
       >
         <Icon />
+        {children}
       </TooltipTrigger>
       <TooltipContent side="bottom">
         {t(label)}
