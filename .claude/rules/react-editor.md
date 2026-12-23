@@ -92,6 +92,8 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
   image itself in the text: every autosave writes all of it, and the list reads the text of every note.
 - How an image is in its line (`IMAGE_LAYOUTS`) is the fragment of its address, `/image/<id>#full`: the text stays valid markdown, and
   other apps ignore it. Read and write addresses with `parseImageAddress` and `createImageAddress`.
+- An image on the left or right is a CSS float, so the lines after it go around it. What is as wide as the text (code, tables, quotes, rules)
+  starts below it, and the line before makes the room for that: CodeMirror goes wrong with a gap between two lines, so never `clear` a line.
 - An `<img>` tag is drawn the same, with the same buttons: `images/find-image.ts` finds both kinds, and no other code reads the
   parts of one. Of its attributes only `src`, `alt`, `width` and `height` count. No other tag is drawn.
   While its text is edited, the image is hidden.

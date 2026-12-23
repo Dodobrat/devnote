@@ -44,6 +44,7 @@ const createMark = (className: string) => Decoration.mark({ class: className });
 const LINES = {
   quote: createLineDecoration("cm-quote"),
   rule: createLineDecoration("cm-rule"),
+  editedRule: createLineDecoration("cm-edited-rule"),
   code: createLineDecoration("cm-code-line"),
   codeStart: createLineDecoration("cm-code-start"),
   codeEnd: createLineDecoration("cm-code-end"),
@@ -308,7 +309,8 @@ export function createPreview({
       QuoteMark: ({ from, to }) => addMark(MARKS.quote, from, to),
       HorizontalRule: ({ from }) => {
         const line = doc.lineAt(from);
-        if (!hasCursorIn(line)) decorations.push(LINES.rule.range(line.from));
+        const rule = hasCursorIn(line) ? LINES.editedRule : LINES.rule;
+        decorations.push(rule.range(line.from));
       },
       FencedCode: addCodeBlock,
       Table: addTable,

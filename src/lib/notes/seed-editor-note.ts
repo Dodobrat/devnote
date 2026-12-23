@@ -146,6 +146,18 @@ Text in the middle ![In the middle](/image/${imageId}#middle)
 
 Text at the top ![At the top](/image/${imageId}#top)
 
+![On the left](/image/${imageId}#left) Text beside an image on the left.
+
+It can have several lines, and they go on below the image when there are more of them than fit beside it.
+
+---
+
+![On the right](/image/${imageId}#right) Text beside an image on the right.
+
+It can have several lines too.
+
+---
+
 ![Centered](/image/${imageId}#center)
 
 ![Full width](/image/${imageId}#full)

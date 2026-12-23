@@ -17,6 +17,8 @@ import {
   AlignCenterHorizontalIcon,
   AlignEndHorizontalIcon,
   AlignHorizontalJustifyCenterIcon,
+  AlignHorizontalJustifyEndIcon,
+  AlignHorizontalJustifyStartIcon,
   AlignStartHorizontalIcon,
   type LucideIcon,
   MoveHorizontalIcon,
@@ -42,6 +44,8 @@ const LAYOUTS = {
   top: { label: "imageLayoutTop", Icon: AlignStartHorizontalIcon },
   middle: { label: "imageLayoutMiddle", Icon: AlignCenterHorizontalIcon },
   bottom: { label: "imageLayoutBottom", Icon: AlignEndHorizontalIcon },
+  left: { label: "imageLayoutLeft", Icon: AlignHorizontalJustifyStartIcon },
+  right: { label: "imageLayoutRight", Icon: AlignHorizontalJustifyEndIcon },
   center: {
     label: "imageLayoutCenter",
     Icon: AlignHorizontalJustifyCenterIcon,

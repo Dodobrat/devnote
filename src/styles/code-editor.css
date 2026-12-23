@@ -442,6 +442,38 @@
     &[data-layout="full"] img {
       width: 100%;
     }
+
+    /* The lines after it go around it too. Over them, or they would get the clicks on it. */
+    &:is([data-layout="left"], [data-layout="right"]) {
+      position: relative;
+      z-index: 1;
+      max-width: 50%;
+      margin-block: 0.25rem;
+    }
+
+    &[data-layout="left"] {
+      float: left;
+      margin-inline-end: 1rem;
+    }
+
+    &[data-layout="right"] {
+      float: right;
+      margin-inline-start: 1rem;
+    }
+  }
+
+  /* What is as wide as the text starts below an image at a side. The line before it makes the room: CodeMirror does not know of
+     any between two lines, which `clear` on the second one would leave. */
+  &
+    .cm-editor
+    .cm-line:is(
+      :has(+ :is(.cm-code-start, .cm-rule, .cm-edited-rule)),
+      :not(.cm-table-row):has(+ .cm-table-row),
+      :not(.cm-quote):has(+ .cm-quote)
+    )::after {
+    content: "";
+    display: block;
+    clear: both;
   }
 
   /* A drawing is stored in the colors of the light theme. This is how Excalidraw itself makes the dark ones. */

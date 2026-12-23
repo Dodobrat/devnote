@@ -24,11 +24,14 @@ export function getImageId(address: string) {
   return match?.[0] === address ? match[1] : undefined;
 }
 
-// How an image is in its line: with the text beside it at its top, middle or bottom, or alone in it.
+// How an image is in its line: with the text beside it at its top, middle or bottom, at a side with the text and the lines
+// after it around it, or alone in it.
 export const IMAGE_LAYOUTS = [
   "top",
   "middle",
   "bottom",
+  "left",
+  "right",
   "center",
   "full",
 ] as const;

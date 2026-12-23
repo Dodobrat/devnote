@@ -62,6 +62,16 @@ export class ImageWidget extends WidgetType {
     return true;
   }
 
+  // The cursor beside an image at a side is where its line is written. CodeMirror would draw it at the edge of the image, as high as
+  // that is. It has such a buffer next to an image wherever no text is.
+  coordsAt(dom: HTMLElement) {
+    if (this.layout !== "left" && this.layout !== "right") return null;
+    const buffer = [dom.nextElementSibling, dom.previousElementSibling].find(
+      (sibling) => sibling?.classList.contains("cm-widgetBuffer"),
+    );
+    return buffer?.getBoundingClientRect() ?? null;
+  }
+
   toDOM(view: EditorView) {
     const wrapper = document.createElement("span");
     wrapper.className = "cm-image";
