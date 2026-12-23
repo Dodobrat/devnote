@@ -130,12 +130,7 @@ export function EditorToolbar({
 
   return (
     // The same padding, scrollbar gutter and font (for `ch`) as the text has.
-    <div
-      className={cn(
-        "pointer-events-none absolute inset-x-0 top-0 z-10 scrollbar-gutter-stable overflow-hidden px-6 pb-4 font-mono",
-        hasLineNumbers && "pl-10",
-      )}
-    >
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-10 scrollbar-gutter-stable overflow-hidden pr-6 pb-4 pl-10 font-mono">
       <div
         className={cn(
           "mx-auto max-w-full transition-[max-width]",

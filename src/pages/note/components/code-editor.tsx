@@ -105,7 +105,6 @@ export function CodeEditor({
         className={cn(
           "code-editor",
           isContainedWidth && "code-editor-contained",
-          hasLineNumbers && "code-editor-numbered",
         )}
         {...editorText}
         onUpdate={({ state }) => {

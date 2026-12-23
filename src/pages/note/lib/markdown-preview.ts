@@ -425,11 +425,25 @@ const deleteHeadingMark: Command = (view) => {
   return true;
 };
 
+const TASK_MARK_BEFORE_CURSOR =
+  /^[ \t>]*(?:[-*+]|\d+[.)])[ \t]+\[[ xX]\][ \t]$/;
+
+// After a checkbox: deletes only that. The command of the markdown language would put spaces in its place.
+const deleteTaskMark: Command = (view) => {
+  const { doc, selection } = view.state;
+  const isAfterTaskMark = selection.ranges.every(({ empty, head }) => {
+    const { from } = doc.lineAt(head);
+    return empty && TASK_MARK_BEFORE_CURSOR.test(doc.sliceString(from, head));
+  });
+  return isAfterTaskMark && deleteCharBackward(view);
+};
+
 export const markdownPreview: Extension = [
   previewPlugin,
   Prec.highest(
     keymap.of([
       { key: "Backspace", run: deleteHeadingMark },
+      { key: "Backspace", run: deleteTaskMark },
       { key: "Backspace", run: deleteOverLinkMarks("backward") },
       { key: "Delete", run: deleteOverLinkMarks("forward") },
     ]),

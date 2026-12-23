@@ -97,7 +97,9 @@ const createEditButton = (view: EditorView, from: number, to: number) => {
 export const linkPreviews: Extension = hoverTooltip(
   (view, pos, side): Tooltip | null | Promise<Tooltip | null> => {
     const { state } = view;
-    const link = findLink({ state, pos, side });
+    // The icon after an address alone in the text is at its end, and CodeMirror asks for what comes after it.
+    const link =
+      findLink({ state, pos, side }) ?? findLink({ state, pos, side: -1 });
     if (!link) return null;
     const { from, to, address } = link;
     // A link to a note by its title is not edited, only deleted.

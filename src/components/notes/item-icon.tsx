@@ -52,14 +52,15 @@ export const ITEM_ICONS = {
 >;
 
 // Each has a contrast of at least 3:1 with the sidebar and its highlighted items, in the light and the dark theme.
+// Important, as the selected item of a command list has a color for its icons.
 export const ITEM_COLORS = {
-  red: { className: "text-red-500", label: "appearanceColorRed" },
-  orange: { className: "text-orange-600", label: "appearanceColorOrange" },
-  green: { className: "text-emerald-600", label: "appearanceColorGreen" },
-  teal: { className: "text-cyan-600", label: "appearanceColorTeal" },
-  blue: { className: "text-blue-500", label: "appearanceColorBlue" },
-  violet: { className: "text-violet-500", label: "appearanceColorViolet" },
-  pink: { className: "text-pink-500", label: "appearanceColorPink" },
+  red: { className: "text-red-500!", label: "appearanceColorRed" },
+  orange: { className: "text-orange-600!", label: "appearanceColorOrange" },
+  green: { className: "text-emerald-600!", label: "appearanceColorGreen" },
+  teal: { className: "text-cyan-600!", label: "appearanceColorTeal" },
+  blue: { className: "text-blue-500!", label: "appearanceColorBlue" },
+  violet: { className: "text-violet-500!", label: "appearanceColorViolet" },
+  pink: { className: "text-pink-500!", label: "appearanceColorPink" },
 } as const satisfies Record<
   ItemColor,
   { className: string; label: ParseKeysWithoutVariables }

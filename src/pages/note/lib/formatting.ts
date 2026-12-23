@@ -13,7 +13,7 @@ import {
 
 import { FORMATTING_KEYS } from "~/constants/keyboard";
 
-import { findLink as findOpenableLink, getLinkParts } from "./hyperlinks";
+import { findLink as findLinkAt, getLinkParts } from "./hyperlinks";
 import { getTaskState, TASK_MARKS } from "./tasks";
 
 type SyntaxNode = ReturnType<ReturnType<typeof syntaxTree>["resolve"]>;
@@ -389,8 +389,8 @@ export function editLinkAddress({
   const url = link
     ? getLinkParts(link)?.url
     : // An address alone in the text.
-      (findOpenableLink({ state, pos, side: 1 }) ??
-      findOpenableLink({ state, pos, side: -1 }));
+      (findLinkAt({ state, pos, side: 1 }) ??
+      findLinkAt({ state, pos, side: -1 }));
   if (!url) return false;
   view.dispatch({
     selection: { anchor: url.from, head: url.to },

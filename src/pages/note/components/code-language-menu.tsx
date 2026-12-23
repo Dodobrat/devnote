@@ -21,7 +21,7 @@ import { CODE_BLOCKS, getBlockCode, setCodeLanguage } from "../lib/formatting";
 
 const roots = new WeakMap<HTMLElement, Root>();
 
-// At the end of the first line of a code block. A React root of its own, as the search panel is.
+// The bar on top of a code block, at the end of its first line. A React root of its own, as the search panel is.
 export class CodeLanguageWidget extends WidgetType {
   readonly tag: string;
 
@@ -35,8 +35,8 @@ export class CodeLanguageWidget extends WidgetType {
   }
 
   toDOM(view: EditorView) {
+    // Stays in the line, as CodeMirror draws a cursor at the end of the line where this is. Only what is in it is the bar.
     const dom = document.createElement("span");
-    dom.className = "cm-code-language";
     roots.set(dom, createRoot(dom));
     this.updateDOM(dom, view);
     return dom;
@@ -45,17 +45,19 @@ export class CodeLanguageWidget extends WidgetType {
   updateDOM(dom: HTMLElement, view: EditorView) {
     roots.get(dom)?.render(
       <TooltipProvider delay={TOOLTIP_DELAY_MS}>
-        <CodeLanguageMenu
-          tag={this.tag}
-          onChange={(tag) => {
-            const pos = view.posAtDOM(dom);
-            setCodeLanguage({ view, range: { from: pos, to: pos }, tag });
-          }}
-          finalFocus={() => view.contentDOM}
-        />
-        <CopyCodeButton
-          getCode={() => getBlockCode(view.state, view.posAtDOM(dom)) ?? ""}
-        />
+        <span className="cm-code-bar">
+          <CodeLanguageMenu
+            tag={this.tag}
+            onChange={(tag) => {
+              const pos = view.posAtDOM(dom);
+              setCodeLanguage({ view, range: { from: pos, to: pos }, tag });
+            }}
+            finalFocus={() => view.contentDOM}
+          />
+          <CopyCodeButton
+            getCode={() => getBlockCode(view.state, view.posAtDOM(dom)) ?? ""}
+          />
+        </span>
       </TooltipProvider>,
     );
     return true;
@@ -95,7 +97,7 @@ function CopyCodeButton({ getCode }: { getCode: () => string }) {
       <IconActionButton
         label={t("codeCopy")}
         variant="ghost"
-        className="h-5 w-6 text-muted-foreground [&_svg]:size-3.5"
+        className="size-6 text-muted-foreground [&_svg]:size-3.5"
         // The text keeps the focus and its selection.
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => void copy()}
@@ -134,7 +136,7 @@ function CodeLanguageMenu({
           <Button
             variant="ghost"
             size="xs"
-            className="h-5 font-sans text-muted-foreground"
+            className="font-sans text-muted-foreground"
             aria-label={t("codeLanguage", { language })}
           />
         }

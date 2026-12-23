@@ -134,18 +134,16 @@ const findBareLink = (
   return null;
 };
 
-// The link on this side of a position, if it can be opened: its address is safe, and is not of a deleted note.
-export function findLink({
-  state,
-  pos,
-  side,
-}: {
-  state: EditorState;
-  pos: number;
-  side: Side;
-}) {
-  const link =
-    findMarkdownLink(state, pos, side) ?? findBareLink(state, pos, side);
+type LinkSearch = { state: EditorState; pos: number; side: Side };
+
+// The link on this side of a position, whatever its address is.
+export const findLink = ({ state, pos, side }: LinkSearch) =>
+  findMarkdownLink(state, pos, side) ?? findBareLink(state, pos, side);
+
+// The same, only if it can be opened: its address is safe, and is not of a deleted note.
+function findOpenableLink(search: LinkSearch) {
+  const { state } = search;
+  const link = findLink(search);
   if (!link || !OPENABLE_ADDRESS.test(link.address)) return null;
   const noteId = getNoteId(link.address);
   const notes = state.facet(noteLinksFacet)?.notes;
@@ -179,7 +177,8 @@ const openLink = ({
 const openLinkAtCursor: Command = ({ state }) => {
   const pos = state.selection.main.head;
   const link =
-    findLink({ state, pos, side: 1 }) ?? findLink({ state, pos, side: -1 });
+    findOpenableLink({ state, pos, side: 1 }) ??
+    findOpenableLink({ state, pos, side: -1 });
   if (!link) return false;
   openLink({ state, address: link.address });
   return true;
@@ -190,7 +189,7 @@ const findLinkAtTarget = (view: EditorView, target: EventTarget | null) => {
     target instanceof Element && target.closest(`a.${LINK_CLASS}`);
   if (!element) return null;
   const pos = view.posAtDOM(element);
-  return { link: findLink({ state: view.state, pos, side: 1 }) };
+  return { link: findOpenableLink({ state: view.state, pos, side: 1 }) };
 };
 
 const linkClicks = ViewPlugin.fromClass(

@@ -46,8 +46,8 @@ paths:
 
 ## Links and their previews
 
-- `findLink` (`lib/hyperlinks.ts`) says what link is at a position and whether it can be opened. The click, `Alt-Enter` and the
-  preview all ask it, so an address that is not safe is never opened by one of them.
+- `findLink` (`lib/hyperlinks.ts`) says what link is at a position: every link has a preview with its address and the edit
+  button. The click and `Alt-Enter` ask `findOpenableLink`, so an address that is not safe is never opened by one of them.
 - An icon after a link says if it stays in the app or leaves it (`createLinkIcon`). An address with the app's own host stays.
 - A link is edited in the text: `editLinkAddress` selects its address, which shows it. The button in the preview and Mod-k do that,
   also for an address alone in the text. A click on a link that is partly selected puts the cursor there instead of opening it.
