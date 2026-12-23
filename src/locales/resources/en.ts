@@ -214,6 +214,23 @@ export const en = {
   trashDeleteTitle_other: "Delete {{count}} notes forever?",
   trashDeleteDescription: "This action cannot be undone.",
 
+  // Copy of the notes in a folder on disk
+  mirrorTitle: "Copy to a folder",
+  mirrorExperimental: "Experimental",
+  mirrorDescription:
+    "Keep a copy of every note in a folder on this computer, as .md files with their images. Try it with an empty folder first.",
+  mirrorUnsupported:
+    "This browser cannot write to a folder. Chrome and Edge on a computer can. Brave can too, once File System Access API is on in brave://flags.",
+  mirrorOn:
+    "Your notes are copied to {{name}}. Changes you make to the files there do not come to the app, and can be overwritten.",
+  mirrorLastCopy: "Last copied at {{time}}",
+  mirrorConnect: "Choose folder",
+  mirrorDisconnect: "Disconnect",
+  mirrorAllow: "Allow access",
+  mirrorPaused: "Your notes are not copied",
+  mirrorNeedsAccess: "The browser needs your permission for the folder again.",
+  mirrorFailed: "Failed to copy the notes to the folder",
+
   // Import dialog
   notesImportTitle: "Import notes",
   notesImportDescription: "Import .md files or a .zip archive",

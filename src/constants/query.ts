@@ -4,5 +4,8 @@ export const DEFAULT_STALE_TIME = 30_000;
 
 export const NOTES_PAGE_SIZE = 50;
 
+// How long after the last change the notes are copied to the folder on disk. An autosave is a change too.
+export const MIRROR_DEBOUNCE_MS = 2_000;
+
 // How long the editor waits for the user to stop typing before it saves by itself.
 export const AUTOSAVE_DEBOUNCE_MS = 500;

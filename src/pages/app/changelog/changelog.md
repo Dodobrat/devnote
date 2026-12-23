@@ -4,7 +4,10 @@
 
 - Trash: deleted notes stay in it for 30 days, with their images. Restore one and it goes back to its place in its folder. It is in the menu next to `Notes` and in the command palette
 - Undo, in the message that shows after notes are deleted
+- Copy to a folder (experimental, so try it with an empty folder first), in the settings: every note is kept as an `.md` file in a folder on your computer, such as one in a git repository, in the same folders and with its images. Links between notes work there too. It is a copy: a change to a file does not come back to the app. Only in browsers that can write to a folder, such as Chrome and Edge. Brave has it turned off at first
 - The app asks the browser to keep your notes when the disk is almost full. Some browsers ask you first
+
+[Go to settings](/app/settings)
 
 ---
 

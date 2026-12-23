@@ -12,6 +12,7 @@ import { StorageError } from "~/lib/errors";
 import { uuid } from "~/lib/utils";
 import { type Folder, FOLDER_NAME_MAX_LENGTH } from "~/schemas/notes/folders";
 import type { NoteImage } from "~/schemas/notes/images";
+import type { Mirror } from "~/schemas/notes/mirror";
 import type { Note } from "~/schemas/notes/notes";
 import type { TrashedNote } from "~/schemas/notes/trash";
 
@@ -39,6 +40,10 @@ interface NotesDatabase extends DBSchema {
     key: string;
     value: TrashedNote;
   };
+  mirror: {
+    key: string;
+    value: Mirror;
+  };
 }
 
 type StoreName = StoreNames<NotesDatabase>;
@@ -46,7 +51,7 @@ type StoreNameList = [StoreName, ...StoreName[]];
 
 // Users have their notes under this name and version: a change to the stores needs a new version and an upgrade step.
 const DATABASE_NAME = "devnotes-db";
-const DATABASE_VERSION = 9;
+const DATABASE_VERSION = 10;
 
 type UpgradeTransaction = IDBPTransaction<
   NotesDatabase,
@@ -176,6 +181,7 @@ const openDatabase = () =>
         }
         if (oldVersion < 7) db.createObjectStore("images", { keyPath: "id" });
         if (oldVersion < 9) db.createObjectStore("trash", { keyPath: "id" });
+        if (oldVersion < 10) db.createObjectStore("mirror");
         // Users from before version 5 still have a `tags` store: nothing reads it, but a store is never deleted.
         // `unwrap`, as the types of idb only know the indexes there are now.
         const storedNotes = unwrap(transaction.objectStore("notes"));

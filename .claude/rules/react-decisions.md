@@ -40,6 +40,17 @@ only as `react-data.md` says. What is read from local storage may be old, hand-e
 - What reads the text of every note to change or keep something reads those in the trash too: the titles in links, and the images
   in use. A restored note has to be as good as one never deleted.
 
+## The copy in a folder
+
+`lib/notes/mirror-notes.ts` keeps a copy of the notes in a folder the user picked, after every mutation. It goes one way: what is
+changed in the folder is never read back.
+
+- The folder can be a repository with files of the user. Only what is in the `files` of the `mirror` store was written by the app,
+  and only that is overwritten or deleted. A path is stored before its file is written.
+- That list is in the database and never in the folder: when the browser loses its data, an app without notes must not take
+  the files for its own and delete the last copy.
+- After an error nothing is deleted in that run.
+
 ## Drag and drop
 
 - A note or folder is in one folder (`folderId`, `parentId`). The top level and the pinned notes are folders too, but only their
