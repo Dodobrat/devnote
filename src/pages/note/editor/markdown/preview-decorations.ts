@@ -139,7 +139,8 @@ export function createPreview({
     atomicRanges.push(...hiddenRanges);
   };
 
-  // The image is always drawn. Its text shows before it only while the selection is in it, to edit the description.
+  // The text of an image shows only while the selection is in it, to edit the description. The image stays after its markdown, but
+  // not after a tag, which is long and would wrap around it.
   const addImage = (image: ImageInText) => {
     if (!isOnOneLine(image.from, image.to)) return;
     const widget = new ImageWidget({
@@ -154,7 +155,10 @@ export function createPreview({
       ({ from, to }) => image.from < from && to < image.to,
     );
     if (isTextShown) {
-      decorations.push(Decoration.widget({ widget, side: 1 }).range(image.to));
+      if (!image.isTag)
+        decorations.push(
+          Decoration.widget({ widget, side: 1 }).range(image.to),
+        );
       return;
     }
     const drawn = Decoration.replace({ widget }).range(image.from, image.to);

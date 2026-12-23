@@ -4,6 +4,7 @@ import { listNodes, type SyntaxNode, type TextRange } from "../syntax-tree";
 
 // An image in the text, written as markdown or as an `<img>` tag.
 export type ImageInText = TextRange & {
+  isTag: boolean;
   // As it is written in the text, and what it stands for: a tag can have `&amp;` in it.
   url: TextRange;
   address: string;
@@ -63,6 +64,7 @@ const parseImageTag = (tag: string, from: number): ImageInText | null => {
     after: '"',
   };
   return {
+    isTag: true,
     from,
     to: from + tag.length,
     url: { from: from + src.from, to: from + src.to },
@@ -86,6 +88,7 @@ const parseMarkdownImage = (
   const url = node.getChild("URL");
   if (!open || !close || !url) return null;
   return {
+    isTag: false,
     from: node.from,
     to: node.to,
     url: { from: url.from, to: url.to },
