@@ -159,12 +159,14 @@ export const notesApi = {
 
   unpin: (id: Note["id"]) => move({ id, folderId: ROOT_FOLDER_ID, index: 0 }),
 
+  // One that is already gone, deleted in another tab, does not keep the others from being deleted.
   delete: (ids: readonly Note["id"][]) =>
     writeNotes(async (transaction) => {
       const folderIds = new Set<Note["folderId"]>();
       for (const id of ids) {
-        const { folderId } = await getOrThrow(transaction, id);
-        folderIds.add(folderId);
+        const note = await transaction.objectStore("notes").get(id);
+        if (!note) continue;
+        folderIds.add(note.folderId);
         await transaction.objectStore("notes").delete(id);
       }
       for (const folderId of folderIds)

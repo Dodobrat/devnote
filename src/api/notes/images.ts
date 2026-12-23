@@ -10,7 +10,7 @@ import {
   noteImageSchema,
 } from "~/schemas/notes/images";
 
-// How long an image that no note shows is kept: it can be in a text that is not saved yet, or come back with an undo.
+// How long an image is kept once no note shows it: it can be in a text that is not saved yet, or come back with an undo.
 const UNUSED_IMAGE_DAYS = 7;
 
 export const imagesApi = {
@@ -25,6 +25,7 @@ export const imagesApi = {
           id: uuid(),
           createdAt: new Date(),
           blob,
+          unusedSince: null,
         } satisfies NoteImage);
         await transaction.objectStore("images").add(image);
         ids.push(image.id);
@@ -37,15 +38,23 @@ export const imagesApi = {
     return image ? noteImageSchema.parse(image) : null;
   },
 
+  // Counts from when an image was first found unused, not from when it was added: an old one can have been cut a moment ago.
   deleteUnused: () =>
     writeInTransaction(["images", "notes"], async (transaction) => {
       const notes = await transaction.objectStore("notes").getAll();
       const usedIds = new Set(notes.flatMap(({ note }) => listImageIds(note)));
-      const lastDate = subDays(new Date(), UNUSED_IMAGE_DAYS);
+      const now = new Date();
+      const lastDate = subDays(now, UNUSED_IMAGE_DAYS);
       let cursor = await transaction.objectStore("images").openCursor();
       while (cursor) {
-        const { id, createdAt } = cursor.value;
-        if (!usedIds.has(id) && createdAt < lastDate) await cursor.delete();
+        const image = cursor.value;
+        const { unusedSince } = image;
+        const isUsed = usedIds.has(image.id);
+        if (isUsed && unusedSince)
+          await cursor.update({ ...image, unusedSince: null });
+        else if (!isUsed && !unusedSince)
+          await cursor.update({ ...image, unusedSince: now });
+        else if (unusedSince && unusedSince < lastDate) await cursor.delete();
         cursor = await cursor.continue();
       }
     }),

@@ -90,7 +90,7 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
   parts of one. Of its attributes only `src`, `alt`, `width` and `height` count. No other tag is drawn.
   While its text is edited, the image is hidden.
 - Deleting an image from a text, or a note, does not delete it from the store: it can come back with an undo.
-  `imagesApi.deleteUnused` does that when the app starts, days later.
+  `imagesApi.deleteUnused` does that when the app starts, days after it first found the image unused (`unusedSince`).
 - An export has the images as files beside the notes, and an import reads them back under new ids.
 
 ## CodeMirror

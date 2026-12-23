@@ -11,6 +11,7 @@ import type { TFunction } from "i18next";
 import { insertFootnote } from "../footnotes/footnotes";
 import { CODE_BLOCKS } from "../formatting/code-blocks";
 import { completeNoteLink, FOLDER_COMPLETION } from "../links/note-links";
+import { findCodeBlock } from "../syntax-tree";
 
 const HEADING_LEVELS = [1, 2, 3, 4, 5, 6];
 
@@ -192,6 +193,13 @@ const createSnippets = (t: TFunction) => {
   ] satisfies { name: string; snippets: Snippet[] }[];
 };
 
+// Code is not markdown. The first line of a fenced block is no code yet: its language is still being typed there.
+const isInCode = ({ state, pos }: CompletionContext) => {
+  const block = findCodeBlock({ state, range: { from: pos, to: pos } });
+  if (!block) return false;
+  return block.type.is("CodeBlock") || state.doc.lineAt(block.from).to < pos;
+};
+
 // Links to other notes, and snippets for the elements of markdown. They open by themselves only after a typed mark, and with
 // the shortcut anywhere. All of them are offered each time: CodeMirror filters by the typed word.
 export function markdownCompletions(t: TFunction): Extension {
@@ -218,7 +226,9 @@ export function markdownCompletions(t: TFunction): Extension {
   };
 
   return autocompletion({
-    override: [completeNoteLink, complete],
+    override: [completeNoteLink, complete].map(
+      (source) => (context) => (isInCode(context) ? null : source(context)),
+    ),
     activateOnTyping: true,
     activateOnCompletion: ({ type }) => type === FOLDER_COMPLETION,
     filterStrict: true,

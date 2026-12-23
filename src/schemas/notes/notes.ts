@@ -6,13 +6,13 @@ import { appearanceSchema } from "./appearance";
 import { folderIdSchema } from "./folders";
 
 const TITLE_MIN_LENGTH = 2;
-const TITLE_MAX_LENGTH = 100;
+export const NOTE_TITLE_MAX_LENGTH = 100;
 
 export const noteTitleSchema = z
   .string()
   .trim()
   .min(TITLE_MIN_LENGTH, zodI18nKey("fieldTooShort"))
-  .max(TITLE_MAX_LENGTH, zodI18nKey("fieldTooLong"));
+  .max(NOTE_TITLE_MAX_LENGTH, zodI18nKey("fieldTooLong"));
 
 // A note as it is stored. The shape is what users already have in their browsers, so a change needs a database upgrade.
 export const noteSchema = z.object({

@@ -59,11 +59,6 @@ declare module "@tanstack/react-router" {
   interface Register {
     router: typeof router;
   }
-
-  interface HistoryState {
-    // Where the editor puts the cursor, when the note was just created from what is on the screen.
-    cursorPosition?: number;
-  }
 }
 
 const rootElement = document.getElementById("app");

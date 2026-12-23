@@ -18,5 +18,7 @@ export const noteImageSchema = z.object({
   id: z.uuid(),
   createdAt: z.date(),
   blob: z.instanceof(Blob),
+  // When the app first found that no note shows it. `null` while one does, and until the app has looked.
+  unusedSince: z.date().nullable(),
 });
 export type NoteImage = z.infer<typeof noteImageSchema>;

@@ -41,7 +41,7 @@ type StoreNameList = [StoreName, ...StoreName[]];
 
 // Users have their notes under this name and version: a change to the stores needs a new version and an upgrade step.
 const DATABASE_NAME = "devnotes-db";
-const DATABASE_VERSION = 7;
+const DATABASE_VERSION = 8;
 
 type UpgradeTransaction = IDBPTransaction<
   NotesDatabase,
@@ -136,6 +136,15 @@ const removeProtectedFlag = async (transaction: UpgradeTransaction) => {
   }
 };
 
+// Version 8 remembers since when no note shows an image.
+const addUnusedSince = async (transaction: UpgradeTransaction) => {
+  let cursor = await transaction.objectStore("images").openCursor();
+  while (cursor) {
+    await cursor.update({ ...cursor.value, unusedSince: null });
+    cursor = await cursor.continue();
+  }
+};
+
 const upgradeStoredItems = async (
   transaction: UpgradeTransaction,
   oldVersion: number,
@@ -144,6 +153,7 @@ const upgradeStoredItems = async (
   if (oldVersion < 4) await addAppearance(transaction);
   if (oldVersion < 5) await replaceTagsWithFolders(transaction);
   if (oldVersion < 6) await removeProtectedFlag(transaction);
+  if (oldVersion < 8) await addUnusedSince(transaction);
 };
 
 const openDatabase = () =>

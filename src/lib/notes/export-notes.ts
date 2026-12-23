@@ -6,18 +6,23 @@ import type { Note } from "~/schemas/notes/notes";
 
 import { listImageIds, replaceImageAddresses } from "./note-images";
 
-const toSnakeCase = (title: string) =>
-  title
+// A file name has room for 255 bytes, and a letter can take four.
+const FILE_NAME_MAX_LETTERS = 60;
+
+const toFileName = (title: string) => {
+  const name = title
     .trim()
     .toLowerCase()
     .replace(/\s+/g, "_")
-    .replace(/[^a-z0-9_]/g, "");
+    .replace(/[^\p{L}\p{M}\p{N}_]/gu, "");
+  return [...name].slice(0, FILE_NAME_MAX_LETTERS).join("");
+};
 
 // One name per note, in order. Notes can share a title, and two files with one name would leave only the last in the zip.
 export function getExportFileNames(notes: readonly Pick<Note, "title">[]) {
   const usedNames = new Set<string>();
   return notes.map(({ title }, index) => {
-    const baseName = toSnakeCase(title) || `note_${index + 1}`;
+    const baseName = toFileName(title) || `note_${index + 1}`;
     let name = baseName;
     for (let copy = 2; usedNames.has(name); copy++)
       name = `${baseName}_${copy}`;

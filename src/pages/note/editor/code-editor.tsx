@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import CodeMirror, { EditorView } from "@uiw/react-codemirror";
 import { cn } from "cn";
@@ -64,9 +64,8 @@ type CodeEditorProps = {
   folderId: string;
   hasLineNumbers: boolean;
   onLineNumbersChange: (hasLineNumbers: boolean) => void;
-  // The editor starts focused, with its cursor here.
-  initialCursor?: number;
-  viewRef?: React.RefObject<EditorView | null>;
+  // The editor is focused by then, with its cursor at the start.
+  onReady?: (view: EditorView) => void;
 };
 
 export function CodeEditor({
@@ -76,8 +75,7 @@ export function CodeEditor({
   folderId,
   hasLineNumbers,
   onLineNumbersChange,
-  initialCursor = 0,
-  viewRef,
+  onReady,
 }: CodeEditorProps) {
   const { t } = useTranslation();
   const { resolvedTheme } = useTheme();
@@ -86,6 +84,13 @@ export function CodeEditor({
   const storedImages = useNoteImages();
   const [view, setView] = useState<EditorView | null>(null);
   const editorText = useEditorText({ view, value, onChange });
+  const reportReady = useEffectEvent((readyView: EditorView) =>
+    onReady?.(readyView),
+  );
+  // Not in `onCreateEditor`: `@uiw/react-codemirror` puts its `value` back over a text that is changed there.
+  useEffect(() => {
+    if (view) reportReady(view);
+  }, [view]);
   const [activeFormats, setActiveFormats] = useState<Format[]>([]);
 
   // On the document: saving also works with the focus outside the editor.
@@ -142,13 +147,6 @@ export function CodeEditor({
         ]}
         onCreateEditor={(view) => {
           setView(view);
-          if (viewRef) viewRef.current = view;
-          view.dispatch({
-            selection: {
-              anchor: Math.min(initialCursor, view.state.doc.length),
-            },
-            scrollIntoView: true,
-          });
           view.focus();
         }}
       />

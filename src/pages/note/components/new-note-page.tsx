@@ -12,6 +12,7 @@ import { noteQueryKeys } from "~/queries/notes/notes";
 import { setFolderOpenAtom, setNoteNumberedAtom } from "~/store/atoms";
 
 import { useDraft } from "../hooks/use-draft";
+import { leaveSavedNewNote } from "../lib/saved-new-note";
 import { NoteEditor } from "./note-editor";
 import { SaveNoteButton } from "./save-note-button";
 import { UnsavedChangesGuard } from "./unsaved-changes-guard";
@@ -43,11 +44,11 @@ export function NewNotePage() {
         type: "success",
         title: t("noteCreated", { title: note.title }),
       });
+      if (viewRef.current)
+        leaveSavedNewNote({ noteId: note.id, view: viewRef.current });
       await navigate({
         to: "/note/$noteId",
         params: { noteId: note.id },
-        // The user goes on writing where they were.
-        state: { cursorPosition: viewRef.current?.state.selection.main.head },
         ignoreBlocker: true,
       });
     },
@@ -77,7 +78,9 @@ export function NewNotePage() {
         onSave={create}
         hasLineNumbers={hasLineNumbers}
         onLineNumbersChange={setHasLineNumbers}
-        viewRef={viewRef}
+        onReady={(view) => {
+          viewRef.current = view;
+        }}
       />
       <UnsavedChangesGuard isDirty={isDirty} />
     </>

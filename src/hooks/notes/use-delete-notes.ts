@@ -5,7 +5,11 @@ import { useRouter } from "@tanstack/react-router";
 import { notesApi } from "~/api/notes/notes";
 import { toast } from "~/components/ui/toast";
 import { noteQueryKeys } from "~/queries/notes/notes";
-import { jotaiStore, lastOpenedNoteAtom } from "~/store/atoms";
+import {
+  jotaiStore,
+  lastOpenedNoteAtom,
+  notesSelectionAtom,
+} from "~/store/atoms";
 
 // Deletes the notes and leaves the page of one of them, if it is open, without asking about its unsaved text.
 export function useDeleteNotes({ onDeleted }: { onDeleted?: () => void } = {}) {
@@ -24,6 +28,15 @@ export function useDeleteNotes({ onDeleted }: { onDeleted?: () => void } = {}) {
       // From the store: every note of the sidebar has this hook, and would render again whenever another note opens.
       if (ids.includes(jotaiStore.get(lastOpenedNoteAtom)))
         jotaiStore.set(lastOpenedNoteAtom, "");
+      // A note picked for a bulk action can also be deleted from its own menu.
+      jotaiStore.set(
+        notesSelectionAtom,
+        (selection) =>
+          selection && {
+            ...selection,
+            ids: selection.ids.difference(new Set(ids)),
+          },
+      );
       for (const id of ids)
         queryClient.removeQueries({ queryKey: noteQueryKeys.detail(id) });
       void queryClient.invalidateQueries({ queryKey: noteQueryKeys.all() });

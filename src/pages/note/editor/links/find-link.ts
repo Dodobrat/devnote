@@ -4,9 +4,10 @@ import type { EditorState } from "@uiw/react-codemirror";
 import type { SyntaxNode } from "../syntax-tree";
 
 // Web addresses, and paths of the app itself. Not the address of a markdown link, which `markdownPreview` hides, and not the
-// punctuation after an address: it belongs to the sentence.
+// punctuation after an address: it belongs to the sentence, except for a `)` that closes a `(` in the address. A path of the app is
+// not a part of a longer one, such as that of a file.
 export const BARE_LINK =
-  /(?<!\]\()(?:https?:\/\/[^\s<>\]]*[^\s<>\].,;!?)'"*~`]|\/(?:note\/(?:new|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})|app\/(?:changelog|settings)))/gi;
+  /(?<!\]\()(?:https?:\/\/[^\s<>\]]*(?:[^\s<>\].,;!?)'"*~`]|(?<=\/\/\S*\([^\s()]*)\))|(?<![\w.~/-])\/(?:note\/(?:new|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})|app\/(?:changelog|settings))(?![\w/-]|\.\w))/gi;
 
 // Addresses that are safe to open: a text can come from an imported file.
 export const OPENABLE_ADDRESS = /^(?:https?:\/\/|mailto:|\/(?:note|app)\/)/i;

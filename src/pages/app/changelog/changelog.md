@@ -78,6 +78,10 @@
 - A pending autosave could write into the next opened note
 - Exporting notes with the same title kept only one of them
 - Imported notes are named after their first line of text
+- A new note, and the file of an exported one, lost the letters of its title that are not in the English alphabet
+- A new note with a long first line was named after the time it was created
+- Text typed while a new note was being saved was lost
+- The suggestions of the editor opened in code blocks
 - Reopening the app after deleting the last opened note led to an error page
 
 ### Removed

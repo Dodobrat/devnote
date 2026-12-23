@@ -6,7 +6,7 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
-import { getRouteApi, useLocation } from "@tanstack/react-router";
+import { getRouteApi } from "@tanstack/react-router";
 import { useAtomValue, useSetAtom } from "jotai";
 
 import { notesApi } from "~/api/notes/notes";
@@ -29,6 +29,7 @@ import {
 
 import { useAutosave } from "../hooks/use-autosave";
 import { useDraft } from "../hooks/use-draft";
+import { continueSavedNewNote } from "../lib/saved-new-note";
 import { NoteEditor } from "./note-editor";
 import { SaveNoteButton } from "./save-note-button";
 import { UnsavedChangesGuard } from "./unsaved-changes-guard";
@@ -71,7 +72,6 @@ function SavedNote({ note }: { note: Note }) {
   const isAutosaveOn = useAtomValue(autosaveAtom);
   const hasLineNumbers = useAtomValue(numberedNotesAtom).includes(note.id);
   const setNoteNumbered = useSetAtom(setNoteNumberedAtom);
-  const { cursorPosition } = useLocation({ select: ({ state }) => state });
   const { draft, setDraft, isDirty, addSentText } = useDraft(note.note);
   const [isTitleDialogOpen, setIsTitleDialogOpen] = useState(false);
 
@@ -111,7 +111,7 @@ function SavedNote({ note }: { note: Note }) {
         onLineNumbersChange={(isNumbered) =>
           setNoteNumbered({ id: note.id, isNumbered })
         }
-        initialCursor={cursorPosition}
+        onReady={(view) => continueSavedNewNote({ noteId: note.id, view })}
       />
       <EditNoteTitleDialog
         note={note}
