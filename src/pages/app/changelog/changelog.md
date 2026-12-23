@@ -8,7 +8,7 @@
 - Tasks have a checkbox to click, or press `Cmd/Ctrl + Alt + Enter` on their line. Hovering the checkbox shows the task as done
 - Tasks in progress, written as `- [-]`: `Shift` and a click on the checkbox, or `Cmd/Ctrl + Alt + Shift + Enter`
 - Images in notes: paste, drop or pick them. Click one to select it, double-click it or press `Alt + Enter` to edit its description
-- A selected image has buttons for its place in the line: text at its top, middle or bottom, centered, or the full width with no text beside it. `Tab` goes to them
+- A selected image has buttons for its place in the line: text at its top, middle or bottom, centered, or the full width with no text beside it. `Tab` goes to them, and each has a tooltip
 - An export has the images of the notes, and an import of that `.zip` brings them back
 - Links between notes: type `@` and pick a note, or type its path, as in `@../Work/API/`. `../` goes one folder up
 - Links to notes show the icons and colors of the note and its folders
@@ -17,6 +17,7 @@
 - Hover a link to a note to see the note, and a link with a text to see its address and a button to edit it
 - An arrow after a link shows where it goes: up and out of the app, or to another page in it
 - Code blocks are boxes with their language on top. Click it to pick another one
+- The end of a long note scrolls up from the edge of the screen, and the line you write stays above it
 - Deleting notes lists the notes that link to them
 - Folders in the sidebar: create, nest, rename and delete them, and drag notes and folders where you want them
 - Icons and colors for notes and folders, from `Icon and color` in their menu. Those of the open note are also next to its title
@@ -26,13 +27,13 @@
 - What the search of the sidebar finds is shown in its folders
 - The command palette has every action of the app and of the open note, and shows the folders of the notes it finds
 - A list of the keyboard shortcuts, in the settings and in the command palette
-- Buttons to expand and collapse all folders
+- Expand and collapse all folders, from the menu next to `Notes`
 - `/` goes to the search of the sidebar
 - Bulk export and delete: click a folder to select every note in it
 - Export: a button to select or deselect all notes
 - Drag the edge of the sidebar to resize it, or focus it and use the arrow keys
 - Setting to have the sidebar on the left or on the right
-- Click the title of an open note to edit it, and see the folders it is in above it. A pen shows next to the title on hover
+- Click the title of an open note to edit it, and see the folders it is in above it, with their icons and colors. A pen shows next to the title on hover
 - The button that toggles the sidebar has a tooltip with its shortcut
 - Setting to hide the install button
 - The logo of the loading screen flashes its cursor, then moves to its place in the sidebar
@@ -45,7 +46,7 @@
 - `Cmd/Ctrl + K` makes a link while you write in the editor, and opens the command palette everywhere else. `Cmd/Ctrl + Shift + P` opens it from anywhere
 - New font (Inter), and roomier buttons, fields and dialogs
 - Simplified the sidebar notes list to a single compact design
-- More room for notes in the sidebar: a new note is the `+` next to the logo, the changelog and the settings are at the bottom
+- More room for notes in the sidebar: a new note is the button next to the logo, the search is as wide as the sidebar, and the changelog and the settings are at the bottom
 - Bulk export and delete: checked notes are blue for an export and red for a delete, and the buttons are shorter
 - Contained width fits 80 characters in a line instead of 65
 - Dialogs on mobile instead of drawers
@@ -58,6 +59,7 @@
 ### Fixes
 
 - Selected text in the editor was hard to read
+- A letter deleted at the moment of an autosave came back, and the cursor jumped to the start of the note
 - Typing after `>` in the command palette found no actions
 - The loading screen follows the chosen theme
 - With autosave disabled, going back to the browser tab could overwrite unsaved changes
@@ -70,6 +72,7 @@
 
 - Help page
 - The autosave text under the title of a note
+- The number of characters in the details of a note
 - Sidebar links variants
 - Editor preview, along with its shortcuts and the sync scroll setting
 - Sidebar notes variants

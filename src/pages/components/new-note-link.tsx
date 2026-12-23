@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { PlusIcon } from "lucide-react";
+import { StickyNotePlusIcon } from "lucide-react";
 
 import { ButtonLink } from "~/components/button-link";
 import {
@@ -16,10 +16,15 @@ export function NewNoteLink() {
     <Tooltip>
       <TooltipTrigger
         render={
-          <ButtonLink to="/note/new" size="icon" aria-label={t("navNewNote")} />
+          <ButtonLink
+            to="/note/new"
+            variant="outline"
+            size="icon"
+            aria-label={t("navNewNote")}
+          />
         }
       >
-        <PlusIcon />
+        <StickyNotePlusIcon />
       </TooltipTrigger>
       <TooltipContent>
         {t("navNewNote")}

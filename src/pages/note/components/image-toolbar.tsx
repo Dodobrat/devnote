@@ -1,5 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { useTranslation } from "react-i18next";
+import { Toggle } from "@base-ui/react/toggle";
+import { ToggleGroup } from "@base-ui/react/toggle-group";
 import {
   type Command,
   type EditorState,
@@ -21,9 +23,10 @@ import {
   PencilIcon,
 } from "lucide-react";
 
-import { Button } from "~/components/ui/button";
-import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
+import { IconActionButton } from "~/components/icon-action-button";
+import { TooltipProvider } from "~/components/ui/tooltip";
 import { KEYS } from "~/constants/keyboard";
+import { TOOLTIP_DELAY_MS } from "~/constants/tooltip";
 import { IMAGE_LAYOUTS, type ImageLayout } from "~/lib/notes/note-images";
 
 import {
@@ -55,7 +58,12 @@ const createImageToolbar = (view: EditorView): TooltipView => {
   const root = createRoot(dom);
   const render = (state: EditorState) => {
     const image = findSelectedImage(state);
-    if (image) root.render(<ImageToolbar view={view} layout={image.layout} />);
+    if (image)
+      root.render(
+        <TooltipProvider delay={TOOLTIP_DELAY_MS}>
+          <ImageToolbar view={view} layout={image.layout} />
+        </TooltipProvider>,
+      );
   };
   render(view.state);
   return {
@@ -116,14 +124,14 @@ function ImageToolbar({
       className="flex items-center gap-0.5 p-1 font-sans"
       // The text keeps the focus, and the image stays selected.
       onMouseDown={(event) => event.preventDefault()}
-      onKeyDown={(event) => {
+      // While it goes down: the tooltip of the focused button closes with Escape, and then stops it.
+      onKeyDownCapture={(event) => {
         if (event.key === KEYS.escape) view.focus();
       }}
     >
       <ToggleGroup
         aria-label={t("imageLayout")}
-        size="sm"
-        spacing={0.5}
+        className="flex gap-0.5"
         value={[layout]}
         onValueChange={([pressed]) => {
           // Nothing is pressed after a click on the current layout, which stays.
@@ -134,29 +142,33 @@ function ImageToolbar({
         {IMAGE_LAYOUTS.map((value) => {
           const { label, Icon } = LAYOUTS[value];
           return (
-            <ToggleGroupItem
+            <Toggle
               key={value}
               value={value}
-              aria-label={t(label)}
-              title={t(label)}
+              render={
+                <IconActionButton
+                  label={t(label)}
+                  variant="ghost"
+                  className="size-8 aria-pressed:bg-muted"
+                />
+              }
             >
               <Icon />
-            </ToggleGroupItem>
+            </Toggle>
           );
         })}
       </ToggleGroup>
-      <Button
-        size="icon-sm"
+      <IconActionButton
+        label={t("imageEditDescription")}
         variant="ghost"
-        aria-label={t("imageEditDescription")}
-        title={t("imageEditDescription")}
+        className="size-8"
         onClick={() => {
           editImageAtCursor(view);
           view.focus();
         }}
       >
         <PencilIcon />
-      </Button>
+      </IconActionButton>
     </div>
   );
 }

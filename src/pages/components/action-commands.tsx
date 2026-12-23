@@ -14,9 +14,9 @@ import {
   MoonIcon,
   PanelLeftIcon,
   PanelRightIcon,
-  PlusIcon,
   SaveIcon,
   SearchIcon,
+  StickyNotePlusIcon,
   SunIcon,
   Trash2Icon,
   UnfoldVerticalIcon,
@@ -142,7 +142,7 @@ export function ActionCommands({
         actions={[
           {
             label: t("navNewNote"),
-            Icon: PlusIcon,
+            Icon: StickyNotePlusIcon,
             run: () => void navigate({ to: "/note/new" }),
             shortcut: SHORTCUT_LABELS.newNote,
           },

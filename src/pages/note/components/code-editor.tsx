@@ -40,10 +40,15 @@ const BASIC_SETUP = {
   lintKeymap: false,
 } as const;
 
-// The toolbar is over the top of the text, which has its height as padding: a line that is scrolled to stops below it.
-const toolbarScrollMargin = EditorView.scrollMargins.of(({ scrollDOM }) => ({
-  top: parseFloat(getComputedStyle(scrollDOM).paddingTop),
-}));
+// Where a line that is scrolled to stops. At the top below the toolbar, which is over the text and has its height as padding, and
+// at the bottom before the edge of the screen. CodeMirror does not read `scroll-padding` by itself.
+const editorScrollMargins = EditorView.scrollMargins.of(({ scrollDOM }) => {
+  const { paddingTop, scrollPaddingBottom } = getComputedStyle(scrollDOM);
+  return {
+    top: parseFloat(paddingTop),
+    bottom: parseFloat(scrollPaddingBottom),
+  };
+});
 
 const hasSameItems = (one: readonly Format[], other: readonly Format[]) =>
   one.length === other.length && one.every((item) => other.includes(item));
@@ -113,7 +118,7 @@ export function CodeEditor({
           storedImages,
           imageToolbar,
           searchPanel,
-          toolbarScrollMargin,
+          editorScrollMargins,
           editorKeyBindings,
           formattingKeyBindings,
           markdownCompletions(t),

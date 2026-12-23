@@ -9,7 +9,8 @@ paths:
 - The two note pages (a note, a new one) are each a `NoteEditor` with their own way to save. What differs
   between them is in the page, never a check of the route inside a shared component.
 - `useDraft(savedText)` holds the text being edited, and is the only copy of stored data in state. Text saved elsewhere comes in
-  only while the user has no changes of their own. A page is keyed by the note's id, so no draft reaches another note.
+  only while the user has no changes of their own. A text the page itself sends to be saved goes to `addSentText`, so it is not
+  taken for one from elsewhere when it comes back. A page is keyed by the note's id, so no draft reaches another note.
 - Nothing may lose what was typed: a save that fails shows an error and keeps the draft, and `UnsavedChangesGuard` holds a
   navigation until the draft is saved (autosave on) or the user decides (off). Code that navigates away on purpose, after a
   create or a delete, passes `ignoreBlocker`.
@@ -38,7 +39,7 @@ paths:
   sidebar and the command palette. Code blocks are beside it (`setCodeBlock`), as they take a language; the toolbar and the
   completions offer the same ones (`CODE_BLOCKS`), and so does the menu in each block (`components/code-language-menu.tsx`).
 - The toolbar is a panel over the top of the text. The padding of `.cm-scroller` makes room for it, and is also how far from the
-  top a line that is scrolled to stops.
+  top a line that is scrolled to stops. At the bottom that is its `scroll-padding-bottom`.
 
 ## Links and their previews
 

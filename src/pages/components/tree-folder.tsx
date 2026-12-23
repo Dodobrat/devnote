@@ -44,11 +44,9 @@ export const getIndent = (depth: number) => ({
   paddingInlineStart: `${0.5 + depth}rem`,
 });
 
-// The room of a folder's chevron, so the icons of its notes and folders are in one line.
+// The room of a folder's chevron. What is in the folder is as much further in, so the icons of its notes and the chevrons of its
+// folders are in one line, under the folder's own icon.
 const CHEVRON_WIDTH = 1.25;
-
-// How much further in than the folder its contents are.
-const FOLDER_INDENT = 0.5;
 
 type FolderContentsProps = { folderId: string; depth: number };
 
@@ -78,7 +76,7 @@ export function FolderContents({ folderId, depth }: FolderContentsProps) {
       {notes.slice(0, notesLimit).map((note) => (
         <li key={note.id}>
           <TreeRow item={{ type: "note", id: note.id, name: note.title }}>
-            <NoteItem note={note} style={getIndent(depth + CHEVRON_WIDTH)} />
+            <NoteItem note={note} style={getIndent(depth)} />
           </TreeRow>
         </li>
       ))}
@@ -93,7 +91,7 @@ export function FolderContents({ folderId, depth }: FolderContentsProps) {
       {!isRoot && folders.length + notes.length === 0 && (
         <li
           className="py-1 text-xs text-muted-foreground"
-          style={getIndent(depth + CHEVRON_WIDTH)}
+          style={getIndent(depth)}
         >
           {t("foldersEmpty")}
         </li>
@@ -168,7 +166,7 @@ function TreeFolder({ folder, depth }: TreeFolderProps) {
       </TreeRow>
       {isOpen && (
         <FolderMenu name={name} depth={depth}>
-          <FolderContents folderId={id} depth={depth + FOLDER_INDENT} />
+          <FolderContents folderId={id} depth={depth + CHEVRON_WIDTH} />
         </FolderMenu>
       )}
     </li>

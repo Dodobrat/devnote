@@ -6,8 +6,8 @@ import { useAtom } from "jotai";
 import {
   FolderIcon,
   MilestoneIcon,
-  PlusIcon,
   StickyNoteIcon,
+  StickyNotePlusIcon,
   TerminalIcon,
 } from "lucide-react";
 
@@ -196,7 +196,7 @@ function PageCommands({ prompt, onDone }: CommandsProps & { prompt: string }) {
           keywords={["/note/new"]}
           onSelect={() => goTo("/note/new")}
         >
-          <PlusIcon />
+          <StickyNotePlusIcon />
           {t("navNewNote")}
           <CommandShortcut>{SHORTCUT_LABELS.newNote}</CommandShortcut>
         </CommandItem>

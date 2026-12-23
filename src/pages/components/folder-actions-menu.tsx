@@ -8,7 +8,7 @@ import {
   FolderPlusIcon,
   PaletteIcon,
   PencilIcon,
-  PlusIcon,
+  StickyNotePlusIcon,
   Trash2Icon,
 } from "lucide-react";
 
@@ -74,7 +74,7 @@ export function FolderActionsMenu({
           <DropdownMenuItem
             render={<Link to="/note/new" search={{ folderId: id }} />}
           >
-            <PlusIcon />
+            <StickyNotePlusIcon />
             {t("foldersNewNote")}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setOpenDialog("new")}>

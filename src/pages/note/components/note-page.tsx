@@ -68,13 +68,15 @@ function SavedNote({ note }: { note: Note }) {
   const queryClient = useQueryClient();
   const isAutosaveOn = useAtomValue(autosaveAtom);
   const { cursorPosition } = useLocation({ select: ({ state }) => state });
-  const { draft, setDraft, isDirty } = useDraft(note.note);
+  const { draft, setDraft, isDirty, addSentText } = useDraft(note.note);
   const [isTitleDialogOpen, setIsTitleDialogOpen] = useState(false);
 
   const saveMutation = useMutation({
-    mutationFn: notesApi.update,
+    mutationFn: (changes: Pick<Note, "id" | "note">) =>
+      notesApi.update(changes),
     // One save after the other, so an older text never lands on a newer one.
     scope: { id: `note:${note.id}` },
+    onMutate: ({ note: text }) => addSentText(text),
     onSuccess: (saved) => updateSavedNoteInCache({ queryClient, note: saved }),
   });
   const changes = { id: note.id, note: draft };

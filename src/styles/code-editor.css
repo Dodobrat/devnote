@@ -17,6 +17,8 @@
   & .cm-editor .cm-scroller {
     /* Room for the toolbar, which is over the text, and for the marks of a heading, which hang beside it. */
     padding: 3.75rem 1.5rem 1rem;
+    /* How far from the bottom the line being written stays. */
+    scroll-padding-bottom: min(8rem, 25%);
     /* The toolbar has it too, so both are as wide with a scrollbar as without. */
     scrollbar-gutter: stable;
     font-family: var(--font-mono);
@@ -24,7 +26,8 @@
 
   & .cm-editor .cm-content {
     max-width: 100%;
-    padding-block: 0;
+    /* The end of a long note can be scrolled up from the edge of the screen. */
+    padding-block: 0 50svh;
     transition: max-width 150ms;
   }
 
@@ -150,8 +153,9 @@
     background: color-mix(in oklab, var(--foreground) 8%, transparent);
   }
 
+  /* As much room as the line of the end mark leaves below the code. */
   & .cm-editor .cm-code-start + .cm-code-line:not(.cm-code-end) {
-    padding-block-start: 0.375rem;
+    padding-block-start: 1lh;
   }
 
   & .cm-editor .cm-code-end {
@@ -378,6 +382,10 @@
     & .cm-editor .cm-scroller {
       padding: 0.75rem 1rem;
       scrollbar-gutter: auto;
+    }
+
+    & .cm-editor .cm-content {
+      padding-block: 0;
     }
   }
 

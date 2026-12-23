@@ -5,13 +5,8 @@ import {
   useQuery,
   useSuspenseQuery,
 } from "@tanstack/react-query";
-import { useAtom, useSetAtom } from "jotai";
-import {
-  FolderPlusIcon,
-  FoldVerticalIcon,
-  SearchIcon,
-  UnfoldVerticalIcon,
-} from "lucide-react";
+import { useAtom } from "jotai";
+import { FolderPlusIcon, SearchIcon } from "lucide-react";
 
 import { IconActionButton } from "~/components/icon-action-button";
 import { QueryError } from "~/components/query-error";
@@ -25,12 +20,12 @@ import {
   SidebarMenuItem,
   SidebarMenuSkeleton,
 } from "~/components/ui/sidebar";
-import { PINNED_FOLDER_ID, ROOT_FOLDER_ID } from "~/constants/folders";
+import { ROOT_FOLDER_ID } from "~/constants/folders";
 import { SHORTCUT_LABELS } from "~/lib/keyboard";
 import { buildFoundTree, isTreeEmpty } from "~/lib/notes/note-tree";
 import { foldersQueryOptions } from "~/queries/notes/folders";
 import { noteSearchQueryOptions } from "~/queries/notes/notes";
-import { notesSearchAtom, openFoldersAtom } from "~/store/atoms";
+import { notesSearchAtom } from "~/store/atoms";
 
 import { NewFolderDialog } from "./folder-name-dialog";
 import { FoundItemsTree } from "./found-items-tree";
@@ -46,72 +41,49 @@ export function SidebarNotes() {
   const { t } = useTranslation();
   const [search, setSearch] = useAtom(notesSearchAtom);
   const [isNewFolderOpen, setIsNewFolderOpen] = useState(false);
-  const { data: folders } = useSuspenseQuery(foldersQueryOptions());
-  const setOpenFolders = useSetAtom(openFoldersAtom);
-  // A search shows only what it found, with every folder open.
-  const isTreeHidden = Boolean(search);
 
   return (
     <>
-      <SidebarGroup className="pb-0">
-        <div className="flex items-center justify-between">
+      <SidebarGroup className="gap-1 pb-0">
+        <div className="relative">
+          <SidebarInput
+            id={NOTES_SEARCH_ID}
+            aria-label={t("notesSearch")}
+            placeholder={t("notesSearch")}
+            className="h-9 pr-9 pl-8"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+          <SearchIcon
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 left-2 size-4 -translate-y-1/2 opacity-50"
+          />
+          <ShortcutKey
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2"
+          >
+            {SHORTCUT_LABELS.searchNotes}
+          </ShortcutKey>
+        </div>
+        <div className="flex items-center">
           <SidebarGroupLabel render={<h2 />} className="grow">
             {t("notesTitle")}
           </SidebarGroupLabel>
           <IconActionButton
-            label={t("foldersExpandAll")}
-            variant="ghost"
-            disabled={isTreeHidden}
-            onClick={() =>
-              setOpenFolders([PINNED_FOLDER_ID, ...folders.map(({ id }) => id)])
-            }
-          >
-            <UnfoldVerticalIcon />
-          </IconActionButton>
-          <IconActionButton
-            label={t("foldersCollapseAll")}
-            variant="ghost"
-            disabled={isTreeHidden}
-            onClick={() => setOpenFolders([])}
-          >
-            <FoldVerticalIcon />
-          </IconActionButton>
-          <IconActionButton
             label={t("foldersNew")}
             variant="ghost"
+            className="size-7 text-muted-foreground"
             onClick={() => setIsNewFolderOpen(true)}
           >
             <FolderPlusIcon />
           </IconActionButton>
+          <NotesBulkMenu />
           <NewFolderDialog
             parentId={ROOT_FOLDER_ID}
             open={isNewFolderOpen}
             onClose={() => setIsNewFolderOpen(false)}
           />
         </div>
-        <SidebarGroupContent className="flex items-center gap-2">
-          <div className="relative grow">
-            <SidebarInput
-              id={NOTES_SEARCH_ID}
-              aria-label={t("notesSearch")}
-              placeholder={t("notesSearch")}
-              className="h-9 pr-9 pl-8"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-            <SearchIcon
-              aria-hidden
-              className="pointer-events-none absolute top-1/2 left-2 size-4 -translate-y-1/2 opacity-50"
-            />
-            <ShortcutKey
-              aria-hidden
-              className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2"
-            >
-              {SHORTCUT_LABELS.searchNotes}
-            </ShortcutKey>
-          </div>
-          <NotesBulkMenu />
-        </SidebarGroupContent>
       </SidebarGroup>
 
       {search ? <FoundItems search={search} /> : <NotesTree />}

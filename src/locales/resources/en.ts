@@ -211,7 +211,6 @@ export const en = {
   noteActions: "Note actions",
   noteCreatedAt: "Created at",
   noteUpdatedAt: "Updated at",
-  noteCharacters: "Characters",
   noteEditTitle: "Edit Title",
   notePin: "Pin",
   noteUnpin: "Unpin",

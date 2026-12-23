@@ -9,6 +9,7 @@ import { useAtomValue } from "jotai";
 import { SidebarInset, SidebarProvider } from "~/components/ui/sidebar";
 import { Toaster } from "~/components/ui/toast";
 import { TooltipProvider } from "~/components/ui/tooltip";
+import { TOOLTIP_DELAY_MS } from "~/constants/tooltip";
 import { useConnectivityToasts } from "~/hooks/use-connectivity-toasts";
 import { useDocumentKeyDown } from "~/hooks/use-document-keydown";
 import { useServiceWorkerPrompt } from "~/hooks/use-service-worker-prompt";
@@ -18,9 +19,6 @@ import { sidebarSideAtom, sidebarWidthAtom } from "~/store/atoms";
 
 import { AppSidebar } from "./app-sidebar";
 import { CommandPalette } from "./command-palette";
-
-// Once one tooltip has shown, the next one shows at once.
-const TOOLTIP_DELAY_MS = 500;
 
 export function RootLayout() {
   const navigate = useNavigate();

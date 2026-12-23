@@ -3,7 +3,6 @@ import { format } from "date-fns";
 import {
   CalendarClockIcon,
   CalendarSyncIcon,
-  FileDigitIcon,
   type LucideIcon,
 } from "lucide-react";
 
@@ -23,9 +22,6 @@ export function NoteDetails({ note }: { note: Note }) {
           {formatDate(note.updatedAt)}
         </NoteDetail>
       )}
-      <NoteDetail Icon={FileDigitIcon} label={t("noteCharacters")}>
-        {note.note.length}
-      </NoteDetail>
     </dl>
   );
 }
