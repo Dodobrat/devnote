@@ -1,5 +1,5 @@
 import { snippet } from "@codemirror/autocomplete";
-import { syntaxTree } from "@codemirror/language";
+import { ensureSyntaxTree, syntaxTree } from "@codemirror/language";
 import {
   type ChangeSpec,
   type Command,
@@ -13,7 +13,7 @@ import {
 
 import { FORMATTING_KEYS } from "~/constants/keyboard";
 
-import { getLinkParts } from "./hyperlinks";
+import { findLink as findOpenableLink, getLinkParts } from "./hyperlinks";
 import { getTaskState, TASK_MARKS } from "./tasks";
 
 type SyntaxNode = ReturnType<ReturnType<typeof syntaxTree>["resolve"]>;
@@ -282,6 +282,8 @@ export const CODE_BLOCKS = [
   { tag: "bash", language: "Bash" },
 ] as const satisfies readonly { tag: string; language: string }[];
 
+const PARSE_TIMEOUT_MS = 1000;
+
 const findFencedCode = (
   state: EditorState,
   range: TextRange = state.selection.main,
@@ -304,6 +306,21 @@ export function setCodeLanguage({
   const to = from + (/^\s*\S*/.exec(info)?.[0].length ?? 0);
   view.dispatch({ changes: { from, to, insert: tag }, userEvent: "input" });
   return true;
+}
+
+// The code in the block at a position, without the marks of a quote that the block is in.
+export function getBlockCode(state: EditorState, pos: number) {
+  // To the end of the text: the tree there is may stop in the middle of a long block.
+  const tree =
+    ensureSyntaxTree(state, state.doc.length, PARSE_TIMEOUT_MS) ??
+    syntaxTree(state);
+  let node: SyntaxNode | null = tree.resolveInner(pos, -1);
+  while (node && !node.type.is("FencedCode")) node = node.parent;
+  if (!node) return null;
+  return node
+    .getChildren("CodeText")
+    .map(({ from, to }) => state.sliceDoc(from, to))
+    .join("");
 }
 
 // Makes the selected lines a code block, or gives the block at the cursor another language. No tag is a plain block.
@@ -366,8 +383,14 @@ export function editLinkAddress({
   view: EditorView;
   range: TextRange;
 }) {
-  const link = findLink(view.state, range);
-  const url = link && getLinkParts(link)?.url;
+  const { state } = view;
+  const link = findLink(state, range);
+  const pos = range.from;
+  const url = link
+    ? getLinkParts(link)?.url
+    : // An address alone in the text.
+      (findOpenableLink({ state, pos, side: 1 }) ??
+      findOpenableLink({ state, pos, side: -1 }));
   if (!url) return false;
   view.dispatch({
     selection: { anchor: url.from, head: url.to },
@@ -381,7 +404,12 @@ const editLink: Command = (view) => {
   const { state } = view;
   const { main } = state.selection;
   if (findCodeBlock(state, main)) return true;
-  if (editLinkAddress({ view, range: main })) return true;
+  // A selected address gets a text instead.
+  if (
+    (main.empty || findLink(state, main)) &&
+    editLinkAddress({ view, range: main })
+  )
+    return true;
   const { from, to } = trimRange(
     state,
     main.empty ? (state.wordAt(main.head) ?? main) : main,

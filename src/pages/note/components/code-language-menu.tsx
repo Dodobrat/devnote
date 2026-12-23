@@ -1,8 +1,10 @@
+import { useEffect, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { useTranslation } from "react-i18next";
 import { type EditorView, WidgetType } from "@uiw/react-codemirror";
-import { ChevronDownIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, CopyIcon } from "lucide-react";
 
+import { IconActionButton } from "~/components/icon-action-button";
 import { Button } from "~/components/ui/button";
 import {
   DropdownMenu,
@@ -11,8 +13,11 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
+import { toast } from "~/components/ui/toast";
+import { TooltipProvider } from "~/components/ui/tooltip";
+import { TOOLTIP_DELAY_MS } from "~/constants/tooltip";
 
-import { CODE_BLOCKS, setCodeLanguage } from "../lib/formatting";
+import { CODE_BLOCKS, getBlockCode, setCodeLanguage } from "../lib/formatting";
 
 const roots = new WeakMap<HTMLElement, Root>();
 
@@ -39,14 +44,19 @@ export class CodeLanguageWidget extends WidgetType {
 
   updateDOM(dom: HTMLElement, view: EditorView) {
     roots.get(dom)?.render(
-      <CodeLanguageMenu
-        tag={this.tag}
-        onChange={(tag) => {
-          const pos = view.posAtDOM(dom);
-          setCodeLanguage({ view, range: { from: pos, to: pos }, tag });
-        }}
-        finalFocus={() => view.contentDOM}
-      />,
+      <TooltipProvider delay={TOOLTIP_DELAY_MS}>
+        <CodeLanguageMenu
+          tag={this.tag}
+          onChange={(tag) => {
+            const pos = view.posAtDOM(dom);
+            setCodeLanguage({ view, range: { from: pos, to: pos }, tag });
+          }}
+          finalFocus={() => view.contentDOM}
+        />
+        <CopyCodeButton
+          getCode={() => getBlockCode(view.state, view.posAtDOM(dom)) ?? ""}
+        />
+      </TooltipProvider>,
     );
     return true;
   }
@@ -55,6 +65,48 @@ export class CodeLanguageWidget extends WidgetType {
     // Not during the render of React's that may have removed it.
     queueMicrotask(() => roots.get(dom)?.unmount());
   }
+}
+
+const COPIED_SHOWN_MS = 2000;
+
+function CopyCodeButton({ getCode }: { getCode: () => string }) {
+  const { t } = useTranslation();
+  // Counts the copies, so one more starts the time again.
+  const [copies, setCopies] = useState(0);
+  const isCopied = copies > 0;
+
+  useEffect(() => {
+    if (copies === 0) return;
+    const timeout = setTimeout(() => setCopies(0), COPIED_SHOWN_MS);
+    return () => clearTimeout(timeout);
+  }, [copies]);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(getCode());
+      setCopies((count) => count + 1);
+    } catch {
+      toast.add({ type: "error", title: t("codeCopyFailed") });
+    }
+  };
+
+  return (
+    <>
+      <IconActionButton
+        label={t("codeCopy")}
+        variant="ghost"
+        className="h-5 w-6 text-muted-foreground [&_svg]:size-3.5"
+        // The text keeps the focus and its selection.
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => void copy()}
+      >
+        {isCopied ? <CheckIcon /> : <CopyIcon />}
+      </IconActionButton>
+      <span role="status" className="sr-only">
+        {isCopied && t("codeCopied")}
+      </span>
+    </>
+  );
 }
 
 function CodeLanguageMenu({

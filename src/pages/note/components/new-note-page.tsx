@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
@@ -9,7 +9,7 @@ import { notesApi } from "~/api/notes/notes";
 import { toast } from "~/components/ui/toast";
 import { ROOT_FOLDER_ID } from "~/constants/folders";
 import { noteQueryKeys } from "~/queries/notes/notes";
-import { setFolderOpenAtom } from "~/store/atoms";
+import { setFolderOpenAtom, setNoteNumberedAtom } from "~/store/atoms";
 
 import { useDraft } from "../hooks/use-draft";
 import { NoteEditor } from "./note-editor";
@@ -26,6 +26,9 @@ export function NewNotePage() {
   const queryClient = useQueryClient();
   const { folderId = ROOT_FOLDER_ID } = routeApi.useSearch();
   const setFolderOpen = useSetAtom(setFolderOpenAtom);
+  const setNoteNumbered = useSetAtom(setNoteNumberedAtom);
+  // The note keeps it when it is saved and gets an id.
+  const [hasLineNumbers, setHasLineNumbers] = useState(false);
   const { draft, setDraft, isDirty } = useDraft("");
   const viewRef = useRef<EditorView>(null);
 
@@ -34,6 +37,7 @@ export function NewNotePage() {
     mutationFn: notesApi.create,
     onSuccess: async (note) => {
       setFolderOpen({ id: note.folderId, isOpen: true });
+      if (hasLineNumbers) setNoteNumbered({ id: note.id, isNumbered: true });
       void queryClient.invalidateQueries({ queryKey: noteQueryKeys.all() });
       toast.add({
         type: "success",
@@ -71,6 +75,8 @@ export function NewNotePage() {
         value={draft}
         onChange={setDraft}
         onSave={create}
+        hasLineNumbers={hasLineNumbers}
+        onLineNumbersChange={setHasLineNumbers}
         viewRef={viewRef}
       />
       <UnsavedChangesGuard isDirty={isDirty} />

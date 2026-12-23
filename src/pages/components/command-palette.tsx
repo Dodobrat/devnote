@@ -96,16 +96,19 @@ export function CommandPalette() {
         onOpenChangeComplete={(open) => {
           if (!open) setPrompt("");
         }}
-        className="max-w-lg"
+        className="max-w-2xl"
       >
         {/* The notes and folders come filtered. */}
-        <Command shouldFilter={!isNotes}>
+        <Command
+          shouldFilter={!isNotes}
+          className="**:data-[slot=command-input]:text-base **:data-[slot=command-item]:gap-3 **:data-[slot=command-item]:px-3 **:data-[slot=command-item]:py-2.5 **:data-[slot=command-item]:text-base **:data-[slot=input-group]:h-12!"
+        >
           <CommandInput
             value={prompt}
             onValueChange={setPrompt}
             placeholder={t("commandPlaceholder")}
           />
-          <CommandList>
+          <CommandList className="max-h-[min(28rem,50svh)]">
             <CommandEmpty>{t("commandEmpty")}</CommandEmpty>
             {!prompt && <Suggestions onPick={setPrompt} />}
             {isPages && <PageCommands prompt={prompt} onDone={close} />}

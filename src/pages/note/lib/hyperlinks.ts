@@ -6,7 +6,7 @@ import {
   Decoration,
   type DecorationSet,
   type EditorState,
-  EditorView,
+  type EditorView,
   type Extension,
   keymap,
   MatchDecorator,
@@ -185,27 +185,50 @@ const openLinkAtCursor: Command = ({ state }) => {
   return true;
 };
 
-const linkClicks = EditorView.domEventHandlers({
-  // The browser does not follow a link in a text that can be edited.
-  click: (event, view) => {
-    const { target } = event;
-    const element =
-      target instanceof Element && target.closest(`a.${LINK_CLASS}`);
-    if (!element) return false;
-    event.preventDefault();
-    const { state } = view;
-    // The end of a drag that selected text.
-    if (!state.selection.main.empty) return true;
-    const link = findLink({ state, pos: view.posAtDOM(element), side: 1 });
-    if (link)
-      openLink({
-        state,
-        address: link.address,
-        isNewTab: event.metaKey || event.ctrlKey,
-      });
-    return true;
+const findLinkAtTarget = (view: EditorView, target: EventTarget | null) => {
+  const element =
+    target instanceof Element && target.closest(`a.${LINK_CLASS}`);
+  if (!element) return null;
+  const pos = view.posAtDOM(element);
+  return { link: findLink({ state: view.state, pos, side: 1 }) };
+};
+
+const linkClicks = ViewPlugin.fromClass(
+  class {
+    // Whether the mouse was pressed on a link with a part of it selected, as its edit button leaves it. That click puts the cursor
+    // there. Known only before the press, which changes the selection.
+    isEditing = false;
   },
-});
+  {
+    eventObservers: {
+      mousedown({ target }, view) {
+        const link = findLinkAtTarget(view, target)?.link;
+        const { from, to, empty } = view.state.selection.main;
+        this.isEditing = Boolean(
+          link && !empty && link.from <= from && to <= link.to,
+        );
+      },
+    },
+    eventHandlers: {
+      // The browser does not follow a link in a text that can be edited.
+      click(event, view) {
+        const found = findLinkAtTarget(view, event.target);
+        if (!found) return false;
+        event.preventDefault();
+        const { state } = view;
+        // The end of a drag that selected text.
+        if (this.isEditing || !state.selection.main.empty) return true;
+        if (found.link)
+          openLink({
+            state,
+            address: found.link.address,
+            isNewTab: event.metaKey || event.ctrlKey,
+          });
+        return true;
+      },
+    },
+  },
+);
 
 const bareLinkDecorator = new MatchDecorator({
   regexp: BARE_LINK,

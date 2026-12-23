@@ -7,7 +7,7 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { getRouteApi, useLocation } from "@tanstack/react-router";
-import { useAtomValue } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
 
 import { notesApi } from "~/api/notes/notes";
 import { EditNoteTitleDialog } from "~/components/notes/edit-note-title-dialog";
@@ -21,7 +21,11 @@ import {
   notesQueryOptions,
 } from "~/queries/notes/notes";
 import type { Note } from "~/schemas/notes/notes";
-import { autosaveAtom } from "~/store/atoms";
+import {
+  autosaveAtom,
+  numberedNotesAtom,
+  setNoteNumberedAtom,
+} from "~/store/atoms";
 
 import { useAutosave } from "../hooks/use-autosave";
 import { useDraft } from "../hooks/use-draft";
@@ -65,6 +69,8 @@ export function NotePage() {
 function SavedNote({ note }: { note: Note }) {
   const queryClient = useQueryClient();
   const isAutosaveOn = useAtomValue(autosaveAtom);
+  const hasLineNumbers = useAtomValue(numberedNotesAtom).includes(note.id);
+  const setNoteNumbered = useSetAtom(setNoteNumberedAtom);
   const { cursorPosition } = useLocation({ select: ({ state }) => state });
   const { draft, setDraft, isDirty, addSentText } = useDraft(note.note);
   const [isTitleDialogOpen, setIsTitleDialogOpen] = useState(false);
@@ -101,6 +107,10 @@ function SavedNote({ note }: { note: Note }) {
         value={draft}
         onChange={setDraft}
         onSave={save}
+        hasLineNumbers={hasLineNumbers}
+        onLineNumbersChange={(isNumbered) =>
+          setNoteNumbered({ id: note.id, isNumbered })
+        }
         initialCursor={cursorPosition}
       />
       <EditNoteTitleDialog

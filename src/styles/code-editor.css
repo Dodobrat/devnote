@@ -84,6 +84,23 @@
     white-space: pre;
   }
 
+  /* The number of a line (lib/line-numbers.ts), in the same place as the mark of a heading, which hides it. No `top`: it is beside
+     the first text of its line, below the room above the code in a block. */
+  & .cm-editor .cm-line[data-line]:not(:has(.cm-heading-mark))::before {
+    content: attr(data-line);
+    /* Screen readers skip it, where the browser knows how. */
+    content: attr(data-line) / "";
+    position: absolute;
+    right: 100%;
+    margin-inline-end: 0.5rem;
+    color: var(--muted-foreground);
+    font-size: 0.65rem;
+    font-weight: 400;
+    /* As high as the line it is in. */
+    line-height: 1lh;
+    white-space: pre;
+  }
+
   & .cm-editor .cm-shown-mark {
     color: var(--muted-foreground);
     font-size: 0.8em;
@@ -95,8 +112,12 @@
   }
 
   & .cm-editor .cm-inline-code {
-    border-radius: var(--radius-sm);
-    background: color-mix(in oklab, var(--foreground) 8%, transparent);
+    border-radius: 0.125rem;
+    background: color-mix(in oklab, var(--foreground) 14%, transparent);
+    /* Drawn around it, as padding would move the text. */
+    box-shadow: 0 0 0 0.125rem
+      color-mix(in oklab, var(--foreground) 14%, transparent);
+    font-weight: 500;
   }
 
   & .cm-editor .cm-link-text {
@@ -444,4 +465,9 @@
 .code-editor-contained .cm-editor .cm-content {
   max-width: 80ch;
   margin-inline: auto;
+}
+
+/* Room for the line numbers. The toolbar has it too. */
+.code-editor-numbered .cm-editor .cm-scroller {
+  padding-inline-start: 2.5rem;
 }

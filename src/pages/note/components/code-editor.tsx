@@ -20,6 +20,7 @@ import {
 } from "../lib/formatting";
 import { hyperlinks } from "../lib/hyperlinks";
 import { editorKeyBindings } from "../lib/key-bindings";
+import { lineNumbers } from "../lib/line-numbers";
 import { linkPreviews } from "../lib/link-previews";
 import { markdownCompletions } from "../lib/markdown-completions";
 import { markdownLanguageSupport } from "../lib/markdown-language";
@@ -59,6 +60,8 @@ type CodeEditorProps = {
   onSave: () => void;
   // The folder of the note: its links to other notes are paths from there.
   folderId: string;
+  hasLineNumbers: boolean;
+  onLineNumbersChange: (hasLineNumbers: boolean) => void;
   // The editor starts focused, with its cursor here.
   initialCursor?: number;
   viewRef?: React.RefObject<EditorView | null>;
@@ -69,6 +72,8 @@ export function CodeEditor({
   onChange,
   onSave,
   folderId,
+  hasLineNumbers,
+  onLineNumbersChange,
   initialCursor = 0,
   viewRef,
 }: CodeEditorProps) {
@@ -90,11 +95,17 @@ export function CodeEditor({
 
   return (
     <div className="relative h-full">
-      <EditorToolbar view={view} activeFormats={activeFormats} />
+      <EditorToolbar
+        view={view}
+        activeFormats={activeFormats}
+        hasLineNumbers={hasLineNumbers}
+        onLineNumbersChange={onLineNumbersChange}
+      />
       <CodeMirror
         className={cn(
           "code-editor",
           isContainedWidth && "code-editor-contained",
+          hasLineNumbers && "code-editor-numbered",
         )}
         {...editorText}
         onUpdate={({ state }) => {
@@ -117,6 +128,7 @@ export function CodeEditor({
           noteImages,
           storedImages,
           imageToolbar,
+          hasLineNumbers ? lineNumbers : [],
           searchPanel,
           editorScrollMargins,
           editorKeyBindings,

@@ -8,6 +8,7 @@ import {
   containedWidthSchema,
   installButtonSchema,
   lastOpenedNoteSchema,
+  numberedNotesSchema,
   openFoldersSchema,
   sidebarOpenSchema,
   sidebarSideSchema,
@@ -30,6 +31,7 @@ const storeKeys = {
   autosave: "devnote.editor.autosave",
   lastOpenedNote: "devnote.editor.lastOpenedNote",
   containedWidth: "devnote.editor.containedWidth",
+  numberedNotes: "devnote.editor.numberedNotes",
 } as const;
 
 // Persisted atoms
@@ -92,7 +94,22 @@ export const lastOpenedNoteAtom = atomWithValidatedStorage(
   "",
 );
 
+// The ids of the notes that show line numbers.
+export const numberedNotesAtom = atomWithValidatedStorage(
+  storeKeys.numberedNotes,
+  numberedNotesSchema,
+  [],
+);
+
 // Setters
+
+export const setNoteNumberedAtom = atom(
+  null,
+  (get, set, { id, isNumbered }: { id: Note["id"]; isNumbered: boolean }) => {
+    const otherIds = get(numberedNotesAtom).filter((other) => other !== id);
+    set(numberedNotesAtom, isNumbered ? [...otherIds, id] : otherIds);
+  },
+);
 
 export const setFolderOpenAtom = atom(
   null,

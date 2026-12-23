@@ -266,9 +266,13 @@ export const en = {
   formatRule: "Horizontal rule",
   formatImage: "Image",
   editorImageFailed: "Failed to add the image",
+  editorLineNumbers: "Line numbers",
 
   // In the text of the editor
   codeLanguage: "Language: {{language}}",
+  codeCopy: "Copy code",
+  codeCopied: "Code copied to clipboard",
+  codeCopyFailed: "Failed to copy the code",
   linkEdit: "Edit link",
   imageLayout: "Image layout",
   imageLayoutTop: "Text at the top",

@@ -100,9 +100,8 @@ export const linkPreviews: Extension = hoverTooltip(
     const link = findLink({ state, pos, side });
     if (!link) return null;
     const { from, to, address } = link;
-    const text = state.sliceDoc(from, to);
-    // The address of these is not in sight. A link to a note by its title is not edited, only deleted.
-    const canEdit = text !== address && !isNoteLink(text);
+    // A link to a note by its title is not edited, only deleted.
+    const canEdit = !isNoteLink(state.sliceDoc(from, to));
     const createTooltip = (
       createPreview: (view: EditorView) => TooltipView,
     ): Tooltip => ({

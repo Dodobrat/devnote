@@ -18,3 +18,4 @@ export const openFoldersSchema = z.array(z.string());
 export const autosaveSchema = z.boolean();
 export const containedWidthSchema = z.boolean();
 export const lastOpenedNoteSchema = z.string();
+export const numberedNotesSchema = z.array(z.string());

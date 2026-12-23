@@ -14,9 +14,12 @@
 - Links to notes show the icons and colors of the note and its folders
 - A link to a note follows it when it is moved or renamed, and is struck through when it is deleted
 - Click a link to open it, or press `Alt + Enter` with the cursor next to it. A web page opens in a new tab
-- Hover a link to a note to see the note, and a link with a text to see its address and a button to edit it
+- Hover a link to a note to see the note, and any other link to see its address. Both have a button to edit the link, also when the address is all there is in the text
 - An arrow after a link shows where it goes: up and out of the app, or to another page in it
-- Code blocks are boxes with their language on top. Click it to pick another one
+- Code blocks are boxes with their language on top. Click it to pick another one, or the button next to it to copy the code
+- Line numbers, with the last button of the toolbar. Each note remembers if it shows them
+- The edges of the toolbar fade where there is more of it to scroll to
+- Inline code stands out more from the text around it
 - The end of a long note scrolls up from the edge of the screen, and the line you write stays above it
 - Deleting notes lists the notes that link to them
 - Folders in the sidebar: create, nest, rename and delete them, and drag notes and folders where you want them
@@ -25,7 +28,7 @@
 - The sidebar works with the arrow keys, and `Alt + Up` / `Alt + Down` moves a note or a folder
 - The search of the sidebar and the command palette also finds folders, and highlights the text it found in amber, as the search of the editor does
 - What the search of the sidebar finds is shown in its folders
-- The command palette has every action of the app and of the open note, and shows the folders of the notes it finds
+- The command palette is bigger, has every action of the app and of the open note, and shows the folders of the notes it finds
 - A list of the keyboard shortcuts, in the settings and in the command palette
 - Expand and collapse all folders, from the menu next to `Notes`
 - `/` goes to the search of the sidebar

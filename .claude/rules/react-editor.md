@@ -18,6 +18,9 @@ paths:
   was just typed.
 - An autosave does not invalidate the lists: `updateSavedNoteInCache` puts the saved note in the cache.
 
+- Line numbers are per note, in local storage (`numberedNotesAtom`). They hang in the margin as the marks of headings do, drawn by
+  `lib/line-numbers.ts` and not by CodeMirror's gutter, which would move the text.
+
 ## Links to notes
 
 - A link is stored as `[@Title](/note/<id>)` (`lib/notes/note-links.ts`), and the id is what counts. The editor shows it as a path
@@ -46,7 +49,8 @@ paths:
 - `findLink` (`lib/hyperlinks.ts`) says what link is at a position and whether it can be opened. The click, `Alt-Enter` and the
   preview all ask it, so an address that is not safe is never opened by one of them.
 - An icon after a link says if it stays in the app or leaves it (`createLinkIcon`). An address with the app's own host stays.
-- A link is edited in the text: `editLinkAddress` selects its address, which shows it. The button in the preview and Mod-k do that.
+- A link is edited in the text: `editLinkAddress` selects its address, which shows it. The button in the preview and Mod-k do that,
+  also for an address alone in the text. A click on a link that is partly selected puts the cursor there instead of opening it.
 - The preview of a note (`lib/link-previews.ts`) is an editor that cannot be edited, with the same extensions, and `inert`: a
   task checked in it would not be saved. A web page has none, only its address: that would need a server.
 

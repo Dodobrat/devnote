@@ -9,6 +9,7 @@ import {
   BoldIcon,
   ChevronDownIcon,
   CodeIcon,
+  HashIcon,
   ImageIcon,
   ItalicIcon,
   LinkIcon,
@@ -54,6 +55,7 @@ import {
   setCodeBlock,
 } from "../lib/formatting";
 import { noteImagesFacet } from "../lib/note-images";
+import type { CodeEditor } from "./code-editor";
 
 type ToolbarItem = {
   action: FormattingAction;
@@ -107,7 +109,16 @@ type EditorToolbarProps = {
 };
 
 // A panel over the top of the text, as wide as the text is.
-export function EditorToolbar({ view, activeFormats }: EditorToolbarProps) {
+export function EditorToolbar({
+  view,
+  activeFormats,
+  hasLineNumbers,
+  onLineNumbersChange,
+}: EditorToolbarProps &
+  Pick<
+    React.ComponentProps<typeof CodeEditor>,
+    "hasLineNumbers" | "onLineNumbersChange"
+  >) {
   const { t } = useTranslation();
   const isContainedWidth = useAtomValue(containedWidthAtom);
 
@@ -119,7 +130,12 @@ export function EditorToolbar({ view, activeFormats }: EditorToolbarProps) {
 
   return (
     // The same padding, scrollbar gutter and font (for `ch`) as the text has.
-    <div className="pointer-events-none absolute inset-x-0 top-0 z-10 scrollbar-gutter-stable overflow-hidden px-6 pb-4 font-mono">
+    <div
+      className={cn(
+        "pointer-events-none absolute inset-x-0 top-0 z-10 scrollbar-gutter-stable overflow-hidden px-6 pb-4 font-mono",
+        hasLineNumbers && "pl-10",
+      )}
+    >
       <div
         className={cn(
           "mx-auto max-w-full transition-[max-width]",
@@ -128,39 +144,49 @@ export function EditorToolbar({ view, activeFormats }: EditorToolbarProps) {
       >
         <Toolbar.Root
           aria-label={t("editorToolbar")}
-          className="pointer-events-auto flex scrollbar-none items-center gap-0.5 overflow-x-auto rounded-lg border bg-popover p-1 font-sans text-popover-foreground shadow-md"
+          className="pointer-events-auto overflow-hidden rounded-lg border bg-popover font-sans text-popover-foreground shadow-md"
           // The text keeps the focus and its selection, and a phone its keyboard.
           onMouseDown={(event) => event.preventDefault()}
         >
-          <TextStyleMenu
-            view={view}
-            activeFormats={activeFormats}
-            onRun={run}
-          />
-          {TOGGLE_GROUPS.map((items) => (
-            <Toolbar.Group key={items[0].action} className="flex gap-0.5">
-              <ToolbarSeparator />
-              {items.map(({ action, ...item }) => (
-                <ToolbarButton
-                  key={action}
-                  {...item}
-                  action={action}
-                  aria-pressed={activeFormats.includes(action)}
-                  onClick={() => run(action)}
-                />
-              ))}
-            </Toolbar.Group>
-          ))}
-          <ToolbarSeparator />
-          <CodeBlockMenu view={view} activeFormats={activeFormats} />
-          <ImageButton view={view} />
-          {INSERTS.map((item) => (
-            <ToolbarButton
-              key={item.action}
-              {...item}
-              onClick={() => run(item.action)}
+          {/* What scrolls is in the box, not the box itself: the edges that fade would fade its border too. */}
+          <div className="flex scroll-fade-x scroll-px-10 scrollbar-none items-center gap-0.5 overflow-x-auto p-1">
+            <TextStyleMenu
+              view={view}
+              activeFormats={activeFormats}
+              onRun={run}
             />
-          ))}
+            {TOGGLE_GROUPS.map((items) => (
+              <Toolbar.Group key={items[0].action} className="flex gap-0.5">
+                <ToolbarSeparator />
+                {items.map(({ action, ...item }) => (
+                  <ToolbarButton
+                    key={action}
+                    {...item}
+                    action={action}
+                    aria-pressed={activeFormats.includes(action)}
+                    onClick={() => run(action)}
+                  />
+                ))}
+              </Toolbar.Group>
+            ))}
+            <ToolbarSeparator />
+            <CodeBlockMenu view={view} activeFormats={activeFormats} />
+            <ImageButton view={view} />
+            {INSERTS.map((item) => (
+              <ToolbarButton
+                key={item.action}
+                {...item}
+                onClick={() => run(item.action)}
+              />
+            ))}
+            <ToolbarSeparator />
+            <ToolbarButton
+              label="editorLineNumbers"
+              Icon={HashIcon}
+              aria-pressed={hasLineNumbers}
+              onClick={() => onLineNumbersChange(!hasLineNumbers)}
+            />
+          </div>
         </Toolbar.Root>
       </div>
     </div>
