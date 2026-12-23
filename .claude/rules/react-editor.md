@@ -17,6 +17,7 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 - `markdown/`: the language, its completions, and how it is drawn.
 - `links/` and `images/`: all there is about each, with the hook that gives them the stored notes and images.
 - `footnotes/`: their syntax, the commands and the preview.
+- `code-runner/`: runs the JavaScript blocks and shows their results.
 
 - The two note pages (a note, a new one) are each a `NoteEditor` with their own way to save. What differs
   between them is in the page, never a check of the route inside a shared component.
@@ -95,6 +96,16 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 - Deleting an image from a text, or a note, does not delete it from the store: it can come back with an undo.
   `imagesApi.deleteUnused` does that when the app starts, days after it first found the image unused (`unusedSince`).
 - An export has the images as files beside the notes, and an import reads them back under new ids.
+
+## Running code
+
+- The code of a note can come from anywhere, so it never runs in the app's own origin, where it could read and delete the notes: `run-code.ts`
+  starts a worker in a frame with `sandbox="allow-scripts"`. Never add `allow-same-origin`. The worker is there for an endless loop not to
+  block the app, and is ended after `RUN_LIMIT_MS`.
+- `code-worker.js` is loaded as text, so it is plain JavaScript without imports, and nothing compiles it.
+- Which line a value belongs to is written in the code before it runs (`markLines`), from its syntax tree. Code with a syntax error runs as it is
+  written, for the browser to say what is wrong.
+- Every run starts from nothing: blocks share no variables. The results are only in the state of the editor, and are gone when their block changes.
 
 ## CodeMirror
 

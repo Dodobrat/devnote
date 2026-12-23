@@ -15,6 +15,7 @@ import {
   footnoteDefinitions,
 } from "../footnotes/footnote-syntax";
 import { FOOTNOTE_CLASS, getFootnoteLabel } from "../footnotes/footnotes";
+import { getCodeTag } from "../formatting/code-blocks";
 import { getCommentMarks } from "../formatting/comments";
 import { type ImageInText, listImages } from "../images/find-image";
 import { ImageWidget } from "../images/image-widget";
@@ -260,13 +261,9 @@ export function createPreview({
       }
 
       if (firstLine.to < visibleRange.from) return;
-      const info = node.getChild("CodeInfo");
-      const [tag] = info
-        ? doc.sliceString(info.from, info.to).split(/\s/, 1)
-        : [""];
       decorations.push(
         Decoration.widget({
-          widget: new CodeLanguageWidget(tag),
+          widget: new CodeLanguageWidget(getCodeTag(state, node)),
           side: 1,
         }).range(firstLine.to),
       );

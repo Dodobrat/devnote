@@ -100,7 +100,10 @@ A block without a language
 \`\`\`
 
 \`\`\`js
-const greet = (name) => \`Hello, \${name}!\`; // JavaScript
+// Run it with Shift + Enter
+const greet = (name) => \`Hello, \${name}!\`;
+greet("world");
+[1, 2, 3].forEach((number) => console.log(number, number ** 2));
 \`\`\`
 
 \`\`\`ts

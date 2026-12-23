@@ -9,6 +9,7 @@ import { useTheme } from "~/hooks/use-theme";
 import { isSaveKey } from "~/lib/keyboard";
 import { containedWidthAtom } from "~/store/atoms";
 
+import { codeResults } from "./code-runner/code-results";
 import { EDITOR_THEMES } from "./editor-themes";
 import { footnotePreviews } from "./footnotes/footnote-previews";
 import { footnotes } from "./footnotes/footnotes";
@@ -134,6 +135,7 @@ export function CodeEditor({
           footnotes,
           footnotePreviews,
           startedTasks,
+          codeResults,
           noteImages,
           storedImages,
           imageToolbar,

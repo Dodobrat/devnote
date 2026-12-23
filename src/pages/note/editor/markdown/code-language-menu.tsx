@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { useTranslation } from "react-i18next";
 import { type EditorView, WidgetType } from "@uiw/react-codemirror";
-import { CheckIcon, ChevronDownIcon, CopyIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, CopyIcon, PlayIcon } from "lucide-react";
 
 import { IconActionButton } from "~/components/buttons/icon-action-button";
 import { Button } from "~/components/ui/button";
@@ -15,8 +15,11 @@ import {
 } from "~/components/ui/dropdown-menu";
 import { toast } from "~/components/ui/toast";
 import { TooltipProvider } from "~/components/ui/tooltip";
+import { RUN_CODE_KEY } from "~/constants/keyboard";
 import { TOOLTIP_DELAY_MS } from "~/constants/tooltip";
+import { getShortcutLabel } from "~/lib/keyboard";
 
+import { isRunnable, runCodeBlock } from "../code-runner/code-results";
 import {
   CODE_BLOCKS,
   getBlockCode,
@@ -58,6 +61,11 @@ export class CodeLanguageWidget extends WidgetType {
             }}
             finalFocus={() => view.contentDOM}
           />
+          {isRunnable(this.tag) && (
+            <RunCodeButton
+              onRun={() => runCodeBlock(view, view.posAtDOM(dom))}
+            />
+          )}
           <CopyCodeButton
             getCode={() => getBlockCode(view.state, view.posAtDOM(dom)) ?? ""}
           />
@@ -71,6 +79,23 @@ export class CodeLanguageWidget extends WidgetType {
     // Not during the render of React's that may have removed it.
     queueMicrotask(() => roots.get(dom)?.unmount());
   }
+}
+
+function RunCodeButton({ onRun }: { onRun: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <IconActionButton
+      label={t("codeRun")}
+      shortcut={getShortcutLabel(RUN_CODE_KEY)}
+      variant="ghost"
+      className="size-6 text-muted-foreground [&_svg]:size-3.5"
+      // The text keeps the focus and its selection.
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={onRun}
+    >
+      <PlayIcon />
+    </IconActionButton>
+  );
 }
 
 const COPIED_SHOWN_MS = 2000;

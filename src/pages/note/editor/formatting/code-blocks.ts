@@ -6,7 +6,7 @@ import {
   type SyntaxNode,
   type TextRange,
 } from "../syntax-tree";
-import { dispatchChanges } from "./text-edits";
+import { dispatchChanges, insertBlock } from "./text-edits";
 
 // The languages offered for a code block. A block can have any other: its tag is only text.
 export const CODE_BLOCKS = [
@@ -42,12 +42,23 @@ export function setCodeLanguage({
   return true;
 }
 
-// The code in the block at a position, without the marks of a quote that the block is in.
-export function getBlockCode(state: EditorState, pos: number) {
+export function findBlockAt(state: EditorState, pos: number) {
   let node: SyntaxNode | null = parseWholeText(state).resolveInner(pos, -1);
   while (node && !node.type.is("FencedCode")) node = node.parent;
-  if (!node) return null;
-  return node
+  return node;
+}
+
+// The language of a block, as it is written after its first mark.
+export function getCodeTag(state: EditorState, block: SyntaxNode) {
+  const info = block.getChild("CodeInfo");
+  return info ? state.sliceDoc(info.from, info.to).split(/\s/, 1)[0] : "";
+}
+
+// The code in the block at a position, without the marks of a quote that the block is in.
+export function getBlockCode(state: EditorState, pos: number) {
+  const block = findBlockAt(state, pos);
+  if (!block) return null;
+  return block
     .getChildren("CodeText")
     .map(({ from, to }) => state.sliceDoc(from, to))
     .join("");
@@ -82,6 +93,17 @@ export function setCodeBlock(tag: string): Command {
     return true;
   };
 }
+
+// A new block below the line or the block of the cursor, which stay as they are. Only selected lines become the block.
+export const insertRunnableBlock: Command = (view) => {
+  const { state } = view;
+  const block = findFencedCode(state);
+  const isClosed = block && block.getChildren("CodeMark").length > 1;
+  if (block ? !isClosed : !state.selection.main.empty)
+    return setCodeBlock("js")(view);
+  if (block) view.dispatch({ selection: { anchor: block.to } });
+  return insertBlock("```js\n#{}\n```")(view);
+};
 
 // The code stays, as plain text.
 export const removeCodeBlock: Command = (view) => {

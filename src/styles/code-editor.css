@@ -288,6 +288,37 @@
     background: color-mix(in oklab, var(--foreground) 4%, transparent);
   }
 
+  /* What a line of code gave when it ran (code-runner/code-results.ts), after the line. One below the other when there are more. */
+  & .cm-editor .cm-code-output {
+    display: inline-grid;
+    overflow-y: auto;
+    max-width: 100%;
+    max-height: 10lh;
+    padding-inline-start: 2ch;
+    color: var(--muted-foreground);
+    vertical-align: top;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    & > ::before {
+      content: "→ ";
+      content: "→ " / "";
+    }
+
+    & > [data-kind="error"] {
+      color: var(--destructive);
+    }
+
+    /* Most code is done before this would be read. */
+    & > [data-kind="status"] {
+      animation: cm-code-status 0s 300ms backwards;
+
+      &::before {
+        content: none;
+      }
+    }
+  }
+
   & .cm-editor .cm-task {
     padding-inline-end: 0.75ch;
 
@@ -608,5 +639,11 @@
   /* The same place as without numbers, unless they do not fit there. */
   &.cm-numbered {
     margin-inline-start: max(1.5rem, (100% - 80ch) / 2);
+  }
+}
+
+@keyframes cm-code-status {
+  from {
+    visibility: hidden;
   }
 }

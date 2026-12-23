@@ -17,6 +17,7 @@ import {
   ListTodoIcon,
   MessageSquareTextIcon,
   MinusIcon,
+  SquarePlayIcon,
   StrikethroughIcon,
   SuperscriptIcon,
   TableIcon,
@@ -147,6 +148,13 @@ export function EditorToolbar({
             ))}
             <ToolbarSeparator />
             <CodeBlockMenu view={view} activeFormats={activeFormats} />
+            <ToolbarButton
+              action="runnableCode"
+              label="formatRunnableCode"
+              Icon={SquarePlayIcon}
+              heldModifiers={heldModifiers}
+              onClick={() => run("runnableCode")}
+            />
             <ImageButton view={view} />
             {INSERTS.map((item) => (
               <ToolbarButton

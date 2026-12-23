@@ -10,6 +10,7 @@ import { FORMATTING_KEYS } from "~/constants/keyboard";
 
 import { insertFootnote } from "../footnotes/footnotes";
 import { findCodeBlock, findNodeAround } from "../syntax-tree";
+import { insertRunnableBlock } from "./code-blocks";
 import { findCommentAround, toggleTextComment } from "./comments";
 import { editLink, findLinkAround } from "./edit-link";
 import {
@@ -72,6 +73,10 @@ export const FORMATTING = {
   quote: { key: FORMATTING_KEYS.quote, run: toggleQuote },
   comment: { key: FORMATTING_KEYS.comment, run: toggleTextComment },
   footnote: { key: FORMATTING_KEYS.footnote, run: insertFootnote },
+  runnableCode: {
+    key: FORMATTING_KEYS.runnableCode,
+    run: insertRunnableBlock,
+  },
   horizontalRule: { run: insertBlock("---\n#{}") },
   table: {
     run: insertBlock(
