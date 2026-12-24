@@ -1,3 +1,20 @@
+## 24 Dec 2026
+
+### Fixed
+
+- The app installed on an iPhone or iPad fills the whole screen, without an empty strip at the bottom
+- The top bar and the sidebar are no longer under the blur that iOS draws below the status bar
+- A long dialog no longer goes under the status bar of a phone
+- With the phone on its side, the sidebar and the messages are no longer under the notch
+
+### Changed
+
+- The setting for the install button, and its command, only show while the browser offers to install the app, so not once it is installed
+
+[Go to settings](/app/settings)
+
+---
+
 ## 23 Dec 2026
 
 ### Added

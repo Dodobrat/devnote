@@ -63,7 +63,7 @@ export function AppSidebar() {
   );
 
   return (
-    <Sidebar variant="floating" side={side}>
+    <Sidebar variant="floating" side={side} className="h-(--screen-height)">
       {/* On a phone the sidebar is a dialog, and closing it is the way to the content. */}
       {!isMobile && (
         <a

@@ -45,6 +45,7 @@ export function RootLayout() {
             } as React.CSSProperties
           }
           className={cn(
+            "min-h-(--screen-height)",
             // While it is resized the sidebar follows the pointer, without the animation it opens and closes with.
             "has-[[data-sidebar=rail]:active]:**:data-[slot=sidebar-container]:transition-none has-[[data-sidebar=rail]:active]:**:data-[slot=sidebar-gap]:transition-none",
             // Not another order in the document: the link that skips the sidebar stays the first one.
