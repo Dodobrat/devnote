@@ -1,6 +1,9 @@
 import type { VitePWAOptions } from "vite-plugin-pwa";
 
 export const pwaOptions: Partial<VitePWAOptions> = {
+  // The manifest in development too, so the app can be installed from the dev server. The plugin turns on the service worker with
+  // it, as an ES module: the dev server does not bundle `sw.ts`. Nothing is precached there.
+  devOptions: { enabled: true, type: "module" },
   strategies: "injectManifest",
   srcDir: "src",
   filename: "sw.ts",

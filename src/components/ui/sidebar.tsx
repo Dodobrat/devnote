@@ -167,7 +167,9 @@ function Sidebar({
             <SheetTitle>{t("sidebarTitle")}</SheetTitle>
             <SheetDescription>{t("sidebarDescription")}</SheetDescription>
           </SheetHeader>
-          <div className="flex h-full w-full flex-col py-safe">{children}</div>
+          <div className="flex h-full w-full flex-col py-safe in-data-[side=left]:pl-safe in-data-[side=right]:pr-safe">
+            {children}
+          </div>
         </SheetContent>
       </Sheet>
     );
@@ -198,7 +200,7 @@ function Sidebar({
         data-slot="sidebar-container"
         data-side={side}
         className={cn(
-          "fixed inset-y-0 z-10 flex h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:-left-(--sidebar-width) data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:-right-(--sidebar-width)",
+          "fixed inset-y-0 z-10 flex h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear data-[side=left]:left-safe data-[side=left]:group-data-[collapsible=offcanvas]:-left-(--sidebar-width) data-[side=right]:right-safe data-[side=right]:group-data-[collapsible=offcanvas]:-right-(--sidebar-width)",
           // Adjust the padding for floating and inset variants.
           variant === "floating" || variant === "inset"
             ? "px-2 py-safe-offset-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"

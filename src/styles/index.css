@@ -137,6 +137,26 @@
   --search-match: oklch(0.828 0.189 84.429);
 }
 
+/* What fills the screen is this high, not `100svh`. */
+:root {
+  --screen-height: 100svh;
+}
+
+/* The app installed on an iPhone or iPad: only WebKit there knows `-webkit-touch-callout`. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    :root {
+      /* iOS 26 makes the viewport too short by the status bar while the page is not taller than it, which leaves a strip
+         at the bottom (https://bugs.webkit.org/show_bug.cgi?id=301108). A page as high as the screen gets all of it. Where
+         the viewport is right, `100lvh` is the lower one, so nothing scrolls. Can go when the bug is fixed. */
+      --screen-height: min(100lvh, calc(100svh + env(safe-area-inset-top)));
+      /* iOS blurs the page under the status bar, and a bit below the safe area too. This is what `pt-safe` and the other
+         classes of tailwindcss-safe-area read, so all of them stay clear of the blur. */
+      --twsa-inset-top: calc(env(safe-area-inset-top) + 0.5rem);
+    }
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -154,7 +174,7 @@
   body,
   #app {
     height: -webkit-fill-available;
-    min-height: 100svh;
+    min-height: var(--screen-height);
   }
 
   /* Everything clickable shows the pointer; disabled ones keep the default. */

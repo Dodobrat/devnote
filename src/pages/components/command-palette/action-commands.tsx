@@ -248,14 +248,14 @@ export function ActionCommands({
             run: () => setIsAutosaveOn(!isAutosaveOn),
             isChecked: isAutosaveOn,
           },
-          {
-            label: t("commandToggleInstallButton"),
-            Icon: AppWindowMacIcon,
-            run: () => setIsInstallButtonOn(!isInstallButtonOn),
-            isChecked: isInstallButtonOn,
-          },
           ...(installPrompt
             ? [
+                {
+                  label: t("commandToggleInstallButton"),
+                  Icon: AppWindowMacIcon,
+                  run: () => setIsInstallButtonOn(!isInstallButtonOn),
+                  isChecked: isInstallButtonOn,
+                },
                 {
                   label: t("pwaInstall"),
                   Icon: AppWindowMacIcon,

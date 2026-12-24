@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useAtom } from "jotai";
+import { useAtom, useAtomValue } from "jotai";
 import {
   LaptopMinimalIcon,
   MoonIcon,
@@ -26,6 +26,7 @@ import {
   autosaveAtom,
   containedWidthAtom,
   installButtonAtom,
+  installPromptAtom,
   sidebarSideAtom,
 } from "~/store/atoms";
 
@@ -48,6 +49,7 @@ export function SettingsPage() {
   const { t } = useTranslation();
   const { theme, setTheme } = useTheme();
   const [sidebarSide, setSidebarSide] = useAtom(sidebarSideAtom);
+  const installPrompt = useAtomValue(installPromptAtom);
 
   return (
     <>
@@ -84,11 +86,14 @@ export function SettingsPage() {
           </SettingsGroup>
           <SettingsGroup title={t("settingsApp")}>
             <ShortcutsSetting />
-            <SwitchSetting
-              title={t("settingsInstallButton")}
-              description={t("settingsInstallButtonDescription")}
-              atom={installButtonAtom}
-            />
+            {/* Without an offer to install, as in the installed app, there is no button to show or hide. */}
+            {installPrompt && (
+              <SwitchSetting
+                title={t("settingsInstallButton")}
+                description={t("settingsInstallButtonDescription")}
+                atom={installButtonAtom}
+              />
+            )}
             <ChangelogSetting />
           </SettingsGroup>
         </div>

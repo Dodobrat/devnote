@@ -39,7 +39,7 @@ export function NoteEditor({
   useDocumentTitle(title);
 
   return (
-    <div className="flex h-[calc(100svh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col">
+    <div className="flex h-[calc(var(--screen-height)-var(--twsa-inset-top)-var(--twsa-inset-bottom))] flex-col">
       <PageHeaderBar>
         <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted [&>svg]:size-5">
           <ItemIcon item={appearance} DefaultIcon={StickyNoteIcon} />

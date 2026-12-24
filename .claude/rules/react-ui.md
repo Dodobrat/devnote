@@ -58,7 +58,8 @@ paths:
   the dialog popups are one). An element cannot query itself, and without a container above it the variant never applies. What is
   fixed to the screen has no container: size it with `max-w-*` or `clamp()`. Only `useIsMobile`, which picks the sidebar or its
   sheet, reads the screen's width. Media queries stay for what is not a size (`pointer`, `prefers-*`, `print`).
-- Fixed edges respect the safe area (`pt-safe`): the app is installed on phones.
+- Fixed edges respect the safe area (`pt-safe`): the app is installed on phones. In a `calc()` it is `var(--twsa-inset-top)`, not
+  `env()`, and the height of the screen is `var(--screen-height)`, not `100svh`: iOS needs corrections of both (`styles/index.css`).
 
 ## Loading, empty, error
 
