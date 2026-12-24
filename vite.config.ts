@@ -21,8 +21,28 @@ export default defineConfig({
     },
   },
   build: {
+    // For Excalidraw: its biggest file is one module, which cannot be split. Only drawings load it.
+    chunkSizeWarningLimit: 1850,
     rolldownOptions: {
       output: {
+        // Packages apart from the code of the app: a change in the app would otherwise rename nearly every file, and an update
+        // download all of them again (2 MB, now 0.15 MB).
+        codeSplitting: {
+          groups: [
+            {
+              name: "vendor",
+              // The helper of Vite for `import()` too: the page would load CodeMirror for it otherwise.
+              test: /node_modules|vite\/preload-helper/,
+              tags: ["$initial"],
+              priority: 1,
+              maxSize: 1_500_000,
+            },
+            {
+              name: "codemirror",
+              test: /node_modules\/(@uiw\/react-codemirror|@codemirror\/(lang-markdown|language-data|search))\//,
+            },
+          ],
+        },
         // The translations of Excalidraw, in a folder of their own for `pwa.config.ts` to leave them out. The other two files
         // there are not translations to the app: it needs them.
         chunkFileNames: ({ facadeModuleId }) =>
