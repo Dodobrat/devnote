@@ -2,6 +2,7 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import { useAtom } from "jotai";
@@ -23,9 +24,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "~/components/ui/tooltip";
-import { useDocumentKeyDown } from "~/hooks/use-document-keydown";
+import { APP_HOTKEYS } from "~/constants/keyboard";
 import { useIsMobile } from "~/hooks/use-mobile";
-import { isSidebarKey } from "~/lib/keyboard";
 import { sidebarOpenAtom } from "~/store/atoms";
 
 const SIDEBAR_WIDTH = "16rem";
@@ -70,11 +70,7 @@ function SidebarProvider({
   }, [isMobile, setOpen, setOpenMobile]);
 
   // Adds a keyboard shortcut to toggle the sidebar.
-  useDocumentKeyDown((event) => {
-    if (!isSidebarKey(event)) return;
-    event.preventDefault();
-    toggleSidebar();
-  });
+  useHotkey(APP_HOTKEYS.toggleSidebar, toggleSidebar);
 
   // We add a state so that we can do data-state="expanded" or "collapsed".
   // This makes it easier to style the sidebar with Tailwind classes.

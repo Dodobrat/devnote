@@ -1,12 +1,12 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import CodeMirror, { EditorView } from "@uiw/react-codemirror";
 import { cn } from "cn";
 import { useAtomValue } from "jotai";
 
-import { useDocumentKeyDown } from "~/hooks/use-document-keydown";
+import { APP_HOTKEYS } from "~/constants/keyboard";
 import { useTheme } from "~/hooks/use-theme";
-import { isSaveKey } from "~/lib/keyboard";
 import { containedWidthAtom } from "~/store/atoms";
 
 import { BoardDialog } from "./boards/board-dialog";
@@ -102,11 +102,7 @@ export function CodeEditor({
   const [activeFormats, setActiveFormats] = useState<Format[]>([]);
 
   // On the document: saving also works with the focus outside the editor.
-  useDocumentKeyDown((event) => {
-    if (!isSaveKey(event)) return;
-    event.preventDefault();
-    onSave();
-  });
+  useHotkey(APP_HOTKEYS.saveNote, () => onSave());
 
   return (
     <div className="relative h-full">

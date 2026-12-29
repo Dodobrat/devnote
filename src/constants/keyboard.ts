@@ -1,13 +1,18 @@
-// Letter shortcuts are matched with `isLetterKey`, so they work on any keyboard layout. All of them take Cmd (Apple) or
-// Ctrl.
-export const COMMAND_PALETTE_SHORTCUT_KEY = "k";
-// As in VS Code: the command palette to find a note, and with Shift on its actions.
-export const QUICK_OPEN_SHORTCUT_KEY = "p";
-export const ACTION_PALETTE_SHORTCUT_KEY = "p";
-// With Shift: the command palette on the text of the notes. Without it the editor searches in the open one.
-export const FIND_IN_NOTES_SHORTCUT_KEY = "f";
-export const SAVE_SHORTCUT_KEY = "s";
-export const SIDEBAR_SHORTCUT_KEY = "b";
+import type { HotkeyChord } from "@tanstack/react-hotkeys";
+
+// The shortcuts of the app, for `useHotkey`. Mod is Cmd on Apple devices and Ctrl elsewhere.
+export const APP_HOTKEYS = {
+  commandPalette: "Mod+K",
+  // As in VS Code: the command palette to find a note, and with Shift on its actions.
+  quickOpen: "Mod+P",
+  actionPalette: "Mod+Shift+P",
+  // The command palette on the text of the notes. Without Shift the editor searches in the open one.
+  findInNotes: "Mod+Shift+F",
+  newNote: "Mod+Enter",
+  saveNote: "Mod+S",
+  toggleSidebar: "Mod+B",
+  searchNotes: "/",
+} as const satisfies Record<string, HotkeyChord>;
 
 // The formats of the text, as keys of a CodeMirror keymap. Bold and italic are those of every editor, the others take Shift
 // and the headings Alt. The only ones that CodeMirror has too are Mod-i, which selects the parent syntax, and on Apple
@@ -48,7 +53,6 @@ export const RUN_CODE_KEY = "Shift-Enter";
 export const KEYS = {
   enter: "Enter",
   escape: "Escape",
-  slash: "/",
   arrowDown: "ArrowDown",
   arrowUp: "ArrowUp",
   arrowLeft: "ArrowLeft",

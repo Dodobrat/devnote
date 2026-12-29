@@ -130,8 +130,8 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 - Extensions are module-level constants. A new array or object on each render makes CodeMirror configure itself
   again, so only what needs `t` is made in the component.
 - Look in CodeMirror's own keymaps before adding a key binding: `basicSetup` has most of them. A shortcut of the editor is a
-  `keymap` entry; one of the app is handled on the document (`lib/keyboard.ts`). When both have the same keys, the editor's is
-  turned off in `key-bindings.ts`.
+  `keymap` entry; one of the app is a `useHotkey` on the document (`APP_HOTKEYS` in `constants/keyboard.ts`). When both have the
+  same keys, the editor's is turned off in `key-bindings.ts`.
 - The panels, the menu of a code block and the toolbar of an image are React roots of their own inside the editor. CodeMirror
   owns their state: they read it from the view, dispatch changes to it, and render on its updates. App providers do not reach them.
 - The look is in `styles/code-editor.css`, with the theme's tokens. `editor-themes.ts` only has the styles of the syntax.

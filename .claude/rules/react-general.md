@@ -50,9 +50,10 @@ paths:
 - `~/` for anything outside the current feature folder, relative inside it. Import order is enforced by `simple-import-sort`,
   formatting and Tailwind class order by Prettier: run `npm run rules:fix`, do not hand-order.
 - Event listeners are removed with an `AbortController` (`addEventListener(type, fn, { signal })`, then `abort()`), never
-  `removeEventListener`. A `keydown` on the document goes through `useDocumentKeyDown`.
-- An app shortcut is a predicate in `lib/keyboard.ts`, and a letter in it is matched with `isLetterKey`, never `event.key` alone,
-  so it also works on a Cyrillic layout. Every shortcut, also one of the editor, is listed in
+  `removeEventListener`.
+- An app shortcut is an entry in `APP_HOTKEYS` (`constants/keyboard.ts`), registered with `useHotkey` of TanStack Hotkeys, never a
+  `keydown` listener on the document: it also matches on a Cyrillic layout, and shows in the devtools. The keys of one widget (the arrows
+  in the tree, Enter in a field) stay in its `onKeyDown`. Every shortcut, also one of the editor, is listed in
   `components/shortcuts/shortcut-groups.ts`.
 - Random ids come from `uuid()` in `lib/utils.ts`, never `crypto.randomUUID()` directly: browsers only expose it in a secure
   context, so it is missing when the dev server is opened over a LAN address.

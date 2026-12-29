@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { useRouter } from "@tanstack/react-router";
 import { useAtomValue } from "jotai";
 
@@ -11,8 +12,7 @@ import {
   SidebarHeader,
   useSidebar,
 } from "~/components/ui/sidebar";
-import { useDocumentKeyDown } from "~/hooks/use-document-keydown";
-import { isSearchNotesKey } from "~/lib/keyboard";
+import { APP_HOTKEYS } from "~/constants/keyboard";
 import { notesSelectionAtom, sidebarSideAtom } from "~/store/atoms";
 
 import { InstallButton } from "./install-button";
@@ -22,10 +22,6 @@ import { SidebarNotes, SidebarNotesSkeleton } from "./sidebar-notes";
 import { SidebarResizeRail } from "./sidebar-resize-rail";
 import { SidebarSettingsLink } from "./sidebar-settings-link";
 import { NOTES_SEARCH_ID, useFocusNotesSearch } from "./use-focus-notes-search";
-
-const isTyping = (target: Element) =>
-  target.matches("input, textarea, select") ||
-  (target instanceof HTMLElement && target.isContentEditable);
 
 // An open dialog or menu keeps its keys, unless it is the one the search is in: the sidebar on a phone.
 const isInOtherPopup = (target: Element) => {
@@ -45,13 +41,17 @@ export function AppSidebar() {
   const selection = useAtomValue(notesSelectionAtom);
   const side = useAtomValue(sidebarSideAtom);
 
-  useDocumentKeyDown((event) => {
-    const { target } = event;
-    if (!isSearchNotesKey(event) || !(target instanceof Element)) return;
-    if (isTyping(target) || isInOtherPopup(target)) return;
-    event.preventDefault();
-    focusNotesSearch();
-  });
+  useHotkey(
+    APP_HOTKEYS.searchNotes,
+    (event) => {
+      if (event.target instanceof Element && isInOtherPopup(event.target))
+        return;
+      event.preventDefault();
+      focusNotesSearch();
+    },
+    // Only once it is known that the key is not for a popup.
+    { preventDefault: false },
+  );
 
   // On a phone the sidebar covers the page that was just opened.
   useEffect(
