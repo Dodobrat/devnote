@@ -31,6 +31,7 @@
 - A note or folder with damaged data no longer keeps the others from showing, or new ones from being saved. It is listed with what can be read of it
 - The menu next to `Notes` shows which of its pages is open
 - The path of a link typed after `@` only goes up with `../` as far as there are folders
+- The boxes around inline code no longer overlap when lines right below each other have one
 
 ---
 

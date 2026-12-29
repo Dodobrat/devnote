@@ -188,13 +188,12 @@
   }
 
   & .cm-editor .cm-inline-code {
-    border-radius: 0.125rem;
+    /* Room at its sides that does not move the text. None above and below, where it would reach the code of the next line. */
+    margin-inline: -0.125rem;
+    padding-inline: 0.125rem;
+    border-radius: 0.25rem;
     background: color-mix(in oklab, var(--foreground) 14%, transparent);
-    /* Both drawn around it, as padding and a border would move the text. */
-    box-shadow: 0 0 0 0.125rem
-      color-mix(in oklab, var(--foreground) 14%, transparent);
     outline: 1px solid color-mix(in oklab, var(--foreground) 30%, transparent);
-    outline-offset: 0.125rem;
     font-weight: 500;
   }
 
@@ -511,7 +510,7 @@
 
   /* The spaces of the font of a card are too narrow for what is drawn around the code. */
   & .cm-editor [data-task-board] .cm-inline-code {
-    margin-inline: 0.125rem;
+    margin-inline: 0;
   }
 
   /* What a click on the checkbox would do. No transparent line the rest of the time: selected text would show it. */
