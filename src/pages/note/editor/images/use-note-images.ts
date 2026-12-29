@@ -21,9 +21,9 @@ export function useNoteImages(): Extension {
     mutationFn: ({ files }: AddedImages) => imagesApi.create(files),
     onSuccess: async (ids, { view, files }) => {
       await Promise.all(
-        ids.map((id, index) => {
+        ids.map(async (id, index) => {
           const file = files[index];
-          return file && readImageSize({ id, file });
+          if (file) await readImageSize({ id, file });
         }),
       );
       // The user has left the note: an image that no note shows is deleted later.

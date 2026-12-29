@@ -23,7 +23,8 @@ export function useServiceWorkerPrompt() {
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState !== "visible") return;
         hasCheckedSinceLoad.current = true;
-        if (navigator.onLine) registration.update();
+        // One that fails is tried again the next time.
+        if (navigator.onLine) registration.update().catch(() => {});
       });
     },
     // Without this the plugin reloads the page whenever a new worker takes control, also one activated quietly or by
@@ -51,19 +52,20 @@ export function useServiceWorkerPrompt() {
       setNeedRefresh(false);
       return;
     }
+    const acceptUpdate = async () => {
+      isUpdateAccepted.current = true;
+      // Another tab may have activated the worker already; then only the reload is left.
+      const registration = await navigator.serviceWorker.getRegistration();
+      if (registration?.waiting) await updateServiceWorker();
+      else window.location.reload();
+    };
     toast.add({
       type: "info",
       title: t("pwaUpdateAvailable"),
       timeout: 0,
       actionProps: {
         children: t("pwaUpdateRefresh"),
-        async onClick() {
-          isUpdateAccepted.current = true;
-          // Another tab may have activated the worker already; then only the reload is left.
-          const registration = await navigator.serviceWorker.getRegistration();
-          if (registration?.waiting) await updateServiceWorker();
-          else window.location.reload();
-        },
+        onClick: () => void acceptUpdate(),
       },
     });
   }, [needRefresh, setNeedRefresh, updateServiceWorker, t]);

@@ -25,7 +25,9 @@ paths:
   go in one object (`move({ id, folderId, index })`).
 - Every write goes through `writeInTransaction`: all of it is stored or none. Inside, await only requests of that transaction:
   IndexedDB commits it as soon as it waits for anything else.
-- What is written is parsed with its schema first, and so is what is read.
+- What is written is parsed with its schema first, and so is what is read. Notes are read with `storedNoteSchema`, which repairs
+  what is wrong instead of throwing: one bad note must never hide the others or stop a change to them. So a write checks only the
+  note it is about, not those it renumbers.
 - A request the database has to refuse throws `StorageError("errorStorage...")` (`lib/errors.ts`), which carries the translation
   key. "Not there" that is a normal answer is `null` (`notesApi.get`).
 - The stores are a contract with what users already have. A new store, index or field is a new `DATABASE_VERSION` with an

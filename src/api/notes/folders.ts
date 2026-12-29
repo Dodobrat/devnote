@@ -16,7 +16,6 @@ import {
   type FolderUpdate,
   folderUpdateSchema,
 } from "~/schemas/notes/folders";
-import { noteSchema } from "~/schemas/notes/notes";
 
 import { byOrder, putInOrder, UNORDERED } from "./order";
 
@@ -150,7 +149,7 @@ export const foldersApi = {
             order: UNORDERED,
           })),
         ],
-        put: (note) => notesStore.put(noteSchema.parse(note)),
+        put: (note) => notesStore.put(note),
       });
     }),
 };

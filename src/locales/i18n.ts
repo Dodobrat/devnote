@@ -10,7 +10,7 @@ declare module "i18next" {
   }
 }
 
-i18n.use(initReactI18next).init({
+void i18n.use(initReactI18next).init({
   resources: { en: { translation: en } },
   lng: "en",
   fallbackLng: "en",

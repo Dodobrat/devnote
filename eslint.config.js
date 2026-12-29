@@ -117,6 +117,10 @@ export default defineConfig([
     },
     rules: {
       "@typescript-eslint/no-deprecated": "warn",
+      // A forgotten `await` hides an error, and in `api/` it can end a transaction too early.
+      "@typescript-eslint/await-thenable": "error",
+      "@typescript-eslint/no-floating-promises": "error",
+      "@typescript-eslint/no-misused-promises": "error",
     },
   },
   {
