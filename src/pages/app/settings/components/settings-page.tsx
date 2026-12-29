@@ -23,6 +23,7 @@ import type { SidebarSide, Theme } from "~/schemas/preferences";
 import {
   autosaveAtom,
   containedWidthAtom,
+  contentsAtom,
   installButtonAtom,
   installPromptAtom,
   lastBackupAtAtom,
@@ -82,6 +83,11 @@ export function SettingsPage() {
               title={t("settingsAutosave")}
               description={t("settingsAutosaveDescription")}
               atom={autosaveAtom}
+            />
+            <SwitchSetting
+              title={t("settingsContents")}
+              description={t("settingsContentsDescription")}
+              atom={contentsAtom}
             />
           </SettingsGroup>
           <SettingsGroup title={t("backupTitle")}>

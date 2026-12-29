@@ -7,6 +7,8 @@ import type {
   SymbolKey,
 } from "@tanstack/react-hotkeys";
 
+import { isApple } from "~/lib/utils";
+
 // The shortcuts of the app, for `useHotkey`. Mod is Cmd on Apple devices and Ctrl elsewhere.
 export const APP_HOTKEYS = {
   commandPalette: "Mod+K",
@@ -31,6 +33,8 @@ type EditorModifiers =
   | "Alt"
   | "Shift"
   | "Mod-Alt"
+  | "Ctrl-Alt"
+  | "Ctrl-Shift"
   | "Mod-Shift"
   | "Shift-Alt"
   | "Mod-Alt-Shift";
@@ -79,4 +83,10 @@ export const EDITOR_KEYS = {
   selectLine: "Mod-l",
   // A list of tasks as text or as a board. Takes the place of the bookmarks bar of a browser, or of its toolbar.
   taskView: "Mod-Shift-b",
+  // Those of CodeMirror on Apple devices. Elsewhere all of them is not on its Ctrl-Alt: that is AltGr on Windows, which many keyboards
+  // take to type a bracket.
+  collapseSection: isApple ? "Mod-Alt-[" : "Ctrl-Shift-[",
+  expandSection: isApple ? "Mod-Alt-]" : "Ctrl-Shift-]",
+  collapseAllSections: isApple ? "Ctrl-Alt-[" : "Shift-Alt-[",
+  expandAllSections: isApple ? "Ctrl-Alt-]" : "Shift-Alt-]",
 } as const satisfies Record<string, EditorKey>;

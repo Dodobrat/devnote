@@ -1,4 +1,7 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { cn } from "cn";
+import { useAtomValue } from "jotai";
 import { PencilIcon, StickyNoteIcon } from "lucide-react";
 
 import { MutationError } from "~/components/feedback/mutation-error";
@@ -7,8 +10,12 @@ import { ItemIcon } from "~/components/notes/item-icon";
 import { PageHeaderBar } from "~/components/route/page-header";
 import { useDocumentTitle } from "~/hooks/use-document-title";
 import type { Appearance } from "~/schemas/notes/appearance";
+import { containedWidthAtom, contentsAtom } from "~/store/atoms";
 
 import { CodeEditor } from "../editor/code-editor";
+import { ContentsMenu, ContentsPanel } from "../editor/headings/contents";
+import type { Outline } from "../editor/headings/sections";
+import { useSectionsRequest } from "../editor/headings/use-sections-request";
 
 const NO_APPEARANCE = { icon: null, color: null } as const satisfies Appearance;
 
@@ -24,7 +31,7 @@ type NoteEditorProps = {
   notice?: React.ReactNode;
   // Takes the place of the editor while the text is hidden.
   lockedNote?: React.ReactNode;
-} & React.ComponentProps<typeof CodeEditor>;
+} & Omit<React.ComponentProps<typeof CodeEditor>, "onOutlineChange">;
 
 // The page of a note: its bar, then the editor over the rest of the screen.
 export function NoteEditor({
@@ -40,9 +47,16 @@ export function NoteEditor({
 }: NoteEditorProps) {
   const { t } = useTranslation();
   useDocumentTitle(title);
+  const isContainedWidth = useAtomValue(containedWidthAtom);
+  const canHavePanel = useAtomValue(contentsAtom);
+  const [outline, setOutline] = useState<Outline | null>(null);
+  useSectionsRequest(outline?.view ?? null);
+  // One heading is only the title of the note.
+  const hasContents = !lockedNote && outline && outline.headings.length > 1;
+  const hasPanel = hasContents && canHavePanel;
 
   return (
-    <div className="flex h-[calc(var(--screen-height)-var(--twsa-inset-top)-var(--twsa-inset-bottom))] flex-col">
+    <div className="@container flex h-[calc(var(--screen-height)-var(--twsa-inset-top)-var(--twsa-inset-bottom))] flex-col">
       <PageHeaderBar>
         <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted [&>svg]:size-5">
           <ItemIcon item={appearance} DefaultIcon={StickyNoteIcon} />
@@ -66,14 +80,43 @@ export function NoteEditor({
             )}
           </h1>
         </div>
-        <div className="flex items-center gap-2">{actions}</div>
+        <div className="flex items-center gap-2">
+          {hasContents && (
+            <ContentsMenu
+              outline={outline}
+              className={cn(hasPanel && "@min-[68rem]:hidden")}
+            />
+          )}
+          {actions}
+        </div>
       </PageHeaderBar>
       <div className="grid gap-2 px-4 not-empty:pb-2">
         {!lockedNote && notice}
         <MutationError error={saveError} title={t("editorSaveFailed")} />
       </div>
-      <div className="min-h-0 grow">
-        {lockedNote ?? <CodeEditor folderId={folderId} {...editorProps} />}
+      <div
+        className={cn(
+          "relative min-h-0 grow [--text-padding-end:1rem] [--text-padding-start:1rem]",
+          hasPanel && "@min-[68rem]:[--text-padding-end:17rem]",
+          // As much on the other side, so the text stays in the middle. With less room this is what gets smaller.
+          hasPanel &&
+            isContainedWidth &&
+            "@min-[68rem]:[--text-padding-start:clamp(1rem,100cqw-66.5rem,17rem)]",
+        )}
+      >
+        {lockedNote ?? (
+          <CodeEditor
+            folderId={folderId}
+            {...editorProps}
+            onOutlineChange={setOutline}
+          />
+        )}
+        {hasPanel && (
+          <ContentsPanel
+            outline={outline}
+            className="hidden @min-[68rem]:block"
+          />
+        )}
       </div>
     </div>
   );

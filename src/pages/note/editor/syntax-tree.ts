@@ -17,6 +17,7 @@ export type NodeName =
   | "Comment"
   | "CommentBlock"
   | "Emphasis"
+  | "EmphasisMark"
   | "FencedCode"
   | "HTMLBlock"
   | "HTMLTag"
@@ -26,12 +27,14 @@ export type NodeName =
   | "InlineCode"
   | "Link"
   | "LinkMark"
+  | "LinkTitle"
   | "ListItem"
   | "ListMark"
   | "OrderedList"
   | "Paragraph"
   | "QuoteMark"
   | "Strikethrough"
+  | "StrikethroughMark"
   | "StrongEmphasis"
   | "Table"
   | "TableDelimiter"
@@ -57,6 +60,14 @@ export function isNode(
   name: NodeName,
 ) {
   return node?.type.is(name) ?? false;
+}
+
+const HEADING = /^(?:ATX|Setext)Heading([1-6])$/;
+
+// From 1 to 6, or `undefined` when this is no heading.
+export function getHeadingLevel({ name }: Pick<SyntaxNode, "name">) {
+  const level = HEADING.exec(name)?.[1];
+  return level ? Number(level) : undefined;
 }
 
 export function getChild(node: SyntaxNode | null | undefined, name: NodeName) {

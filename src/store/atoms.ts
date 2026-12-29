@@ -6,6 +6,7 @@ import type { Note } from "~/schemas/notes/notes";
 import {
   autosaveSchema,
   containedWidthSchema,
+  contentsSchema,
   installButtonSchema,
   lastOpenedNoteSchema,
   numberedNotesSchema,
@@ -33,6 +34,7 @@ const storeKeys = {
   autosave: "devnote.editor.autosave",
   lastOpenedNote: "devnote.editor.lastOpenedNote",
   containedWidth: "devnote.editor.containedWidth",
+  contents: "devnote.editor.contents",
   numberedNotes: "devnote.editor.numberedNotes",
   passkeyId: "devnote.notes.passkeyId",
   lastBackupAt: "devnote.notes.lastBackupAt",
@@ -89,6 +91,13 @@ export const autosaveAtom = atomWithValidatedStorage(
 export const containedWidthAtom = atomWithValidatedStorage(
   storeKeys.containedWidth,
   containedWidthSchema,
+  true,
+);
+
+// Whether the headings of a note are beside it, where there is room.
+export const contentsAtom = atomWithValidatedStorage(
+  storeKeys.contents,
+  contentsSchema,
   true,
 );
 
@@ -155,6 +164,9 @@ export const foundTextAtom = atom<{
   column: number;
   length: number;
 } | null>(null);
+
+// What the command palette asks of the sections of the open note, until its editor has done it.
+export const sectionsRequestAtom = atom<"collapse" | "expand" | null>(null);
 
 // What the sidebar searches for; it shows the tree when empty.
 export const notesSearchAtom = atom("");

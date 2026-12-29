@@ -152,6 +152,14 @@ export const SHORTCUT_GROUPS = [
       { label: "editorSearch", keys: ["Mod-f"] },
       { label: "editorGoToLine", keys: [EDITOR_KEYS.goToLine] },
       {
+        label: "shortcutsSection",
+        keys: [EDITOR_KEYS.collapseSection, EDITOR_KEYS.expandSection],
+      },
+      {
+        label: "shortcutsAllSections",
+        keys: [EDITOR_KEYS.collapseAllSections, EDITOR_KEYS.expandAllSections],
+      },
+      {
         label: "shortcutsCompletions",
         keys: ["Ctrl-Space"],
       },

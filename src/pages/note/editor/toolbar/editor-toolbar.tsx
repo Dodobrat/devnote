@@ -111,8 +111,8 @@ export function EditorToolbar({
   };
 
   return (
-    // The same padding, scrollbar gutter and font (for `ch`) as the text has. The padding is also that of the page's header.
-    <div className="pointer-events-none absolute inset-x-0 top-0 z-10 scrollbar-gutter-stable overflow-hidden px-4 pb-4 font-mono">
+    // The same padding, scrollbar gutter and font (for `ch`) as the text has. The padding is set in note-editor.tsx.
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-10 scrollbar-gutter-stable overflow-hidden ps-(--text-padding-start) pe-(--text-padding-end) pb-4 font-mono">
       <div
         className={cn(
           "mx-auto max-w-full transition-[max-width]",

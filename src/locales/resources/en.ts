@@ -86,6 +86,9 @@ export const en = {
   commandThemeSystem: "Change to the system theme",
   commandToggleAutosave: "Toggle note autosave",
   commandToggleContainedWidth: "Toggle contained width",
+  commandToggleContents: "Toggle contents beside the note",
+  commandCollapseSections: "Collapse all sections",
+  commandExpandSections: "Expand all sections",
   commandSidebarLeft: "Move the sidebar to the left",
   commandSidebarRight: "Move the sidebar to the right",
   commandToggleInstallButton: "Toggle install button",
@@ -112,6 +115,8 @@ export const en = {
   shortcutsEditing: "Editing",
   shortcutsUndo: "Undo",
   shortcutsRedo: "Redo",
+  shortcutsSection: "Collapse or expand the section of a heading",
+  shortcutsAllSections: "Collapse or expand all sections",
   shortcutsCompletions: "Show suggestions",
   shortcutsOpenAtCursor: "Open a link, footnote or drawing, or edit an image",
   shortcutsBoardDone: "Finish a drawing and put it in the note",
@@ -440,6 +445,17 @@ Paste or drop an image to add it
   editorImageFailed: "Failed to add the image",
   editorLineNumbers: "Line numbers",
 
+  // Headings of a note
+  contentsTitle: "Contents",
+  contentsCollapseAll: "Collapse all",
+  contentsExpandAll: "Expand all",
+  sectionCollapse: "Collapse this section",
+  sectionExpand: "Expand this section",
+  sectionHiddenLines_one: "{{count}} line",
+  sectionHiddenLines_other: "{{count}} lines",
+  sectionShowLines_one: "Show {{count}} hidden line",
+  sectionShowLines_other: "Show {{count}} hidden lines",
+
   // In the text of the editor
   codeLanguage: "Language: {{language}}",
   codeCopy: "Copy code",
@@ -575,6 +591,9 @@ Paste or drop an image to add it
   settingsContainedWidth: "Contained width",
   settingsContainedWidthDescription:
     "Keep lines at about 80 characters on big screens",
+  settingsContents: "Contents",
+  settingsContentsDescription:
+    "Show the headings beside a note, on screens with room for them. Without it, they are in a menu",
   settingsShortcutsDescription: "See the shortcuts of the app and the editor",
   settingsShortcutsShow: "Show shortcuts",
   settingsChangelogDescription: "See what is new in the app",
