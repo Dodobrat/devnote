@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, type LinkProps } from "@tanstack/react-router";
+import type { ParseKeysWithoutVariables } from "i18next";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import {
   ActivityIcon,
   DownloadIcon,
   EllipsisVerticalIcon,
   FoldVerticalIcon,
+  type LucideIcon,
   RecycleIcon,
   Trash2Icon,
   UnfoldVerticalIcon,
@@ -32,6 +34,16 @@ import {
 } from "~/store/atoms";
 
 import { ImportNotesDialog } from "../import-notes-dialog";
+
+const PAGES = [
+  { to: "/app/map", label: "navMap", Icon: WaypointsIcon },
+  { to: "/app/activity", label: "navActivity", Icon: ActivityIcon },
+  { to: "/app/trash", label: "navTrash", Icon: RecycleIcon },
+] as const satisfies readonly {
+  to: LinkProps["to"];
+  label: ParseKeysWithoutVariables;
+  Icon: LucideIcon;
+}[];
 
 export function NotesBulkMenu() {
   const { t } = useTranslation();
@@ -97,18 +109,20 @@ export function NotesBulkMenu() {
             {t("notesBulkDelete")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem render={<Link to="/app/map" />}>
-            <WaypointsIcon />
-            {t("navMap")}
-          </DropdownMenuItem>
-          <DropdownMenuItem render={<Link to="/app/activity" />}>
-            <ActivityIcon />
-            {t("navActivity")}
-          </DropdownMenuItem>
-          <DropdownMenuItem render={<Link to="/app/trash" />}>
-            <RecycleIcon />
-            {t("navTrash")}
-          </DropdownMenuItem>
+          {PAGES.map(({ to, label, Icon }) => (
+            <DropdownMenuItem
+              key={to}
+              render={
+                <Link
+                  to={to}
+                  activeProps={{ className: "bg-muted font-medium" }}
+                />
+              }
+            >
+              <Icon />
+              {t(label)}
+            </DropdownMenuItem>
+          ))}
         </DropdownMenuContent>
       </DropdownMenu>
 

@@ -22,6 +22,7 @@
 - The copy button of the code in the preview of a note works
 - A dragged link to a note stays such a link, instead of its address
 - A note or folder with damaged data no longer keeps the others from showing, or new ones from being saved. It is listed with what can be read of it
+- The menu next to `Notes` shows which of its pages is open
 - The path of a link typed after `@` only goes up with `../` as far as there are folders
 
 ---
