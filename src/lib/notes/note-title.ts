@@ -28,9 +28,13 @@ export function getNoteTitle({ text, now }: { text: string; now: Date }) {
   return title.success ? title.data : `New note - ${now.toUTCString()}`;
 }
 
-const COPY_SUFFIX = " (copy)";
+const addSuffix = ({ title, suffix }: { title: string; suffix: string }) =>
+  title.slice(0, NOTE_TITLE_MAX_LENGTH - suffix.length) + suffix;
 
 export function getCopyTitle(title: string) {
-  const start = title.slice(0, NOTE_TITLE_MAX_LENGTH - COPY_SUFFIX.length);
-  return start + COPY_SUFFIX;
+  return addSuffix({ title, suffix: " (copy)" });
+}
+
+export function getBackupTitle(title: string) {
+  return addSuffix({ title, suffix: " (from backup)" });
 }

@@ -2,8 +2,10 @@ import type { JSZipObject } from "jszip";
 
 import { imagesApi } from "~/api/notes/images";
 import { notesApi } from "~/api/notes/notes";
+import { StorageError } from "~/lib/errors";
 import { IMAGE_EXTENSIONS } from "~/schemas/notes/images";
 
+import { BACKUP_DATA_FILE } from "./backup";
 import { createImageAddress, parseImageAddress } from "./note-images";
 
 // `images` are those of the zip the note came in, by their address in the text without its layout.
@@ -59,6 +61,8 @@ const readImage = async (entry: JSZipObject) => {
 async function readZip(file: File): Promise<ImportedNote[]> {
   const { default: JSZip } = await import("jszip");
   const zip = await JSZip.loadAsync(file);
+  if (zip.file(BACKUP_DATA_FILE))
+    throw new StorageError("errorStorageIsBackup");
   const entries = Object.values(zip.files).filter(
     ({ name, dir }) => !dir && isMarkdownFile(name) && !isHiddenFile(name),
   );

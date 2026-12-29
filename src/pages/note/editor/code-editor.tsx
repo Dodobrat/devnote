@@ -4,6 +4,7 @@ import { useHotkey } from "@tanstack/react-hotkeys";
 import CodeMirror, {
   basicSetup,
   EditorView,
+  tooltips,
   ViewPlugin,
 } from "@uiw/react-codemirror";
 import { cn } from "cn";
@@ -26,6 +27,7 @@ import {
   getActiveFormats,
   inlineFormattingKeyBindings,
 } from "./formatting/formatting";
+import { type Outline, outlineFacet, sections } from "./headings/sections";
 import { imageToolbar } from "./images/image-toolbar";
 import { noteImages } from "./images/note-images";
 import { useNoteImages } from "./images/use-note-images";
@@ -81,6 +83,19 @@ const editorScrollMargins = EditorView.scrollMargins.of(({ scrollDOM }) => {
   };
 });
 
+// Up to the end of the text of the note, also for a task in a board: the contents beside it would cover them.
+const tooltipSpace = tooltips({
+  tooltipSpace: ({ dom, contentDOM }) => {
+    const noteText = dom.closest(".code-editor")?.querySelector(".cm-content");
+    return {
+      top: 0,
+      left: 0,
+      bottom: window.innerHeight,
+      right: (noteText ?? contentDOM).getBoundingClientRect().right,
+    };
+  },
+});
+
 const hasSameItems = (one: readonly Format[], other: readonly Format[]) =>
   one.length === other.length && one.every((item) => other.includes(item));
 
@@ -121,6 +136,8 @@ type CodeEditorProps = {
   placeholder?: string;
   // The editor is focused by then, with its cursor at the start.
   onReady?: (view: EditorView) => void;
+  // Gets the headings of the text whenever they change, and `null` when the editor is gone.
+  onOutlineChange: (outline: Outline | null) => void;
 };
 
 export function CodeEditor({
@@ -132,6 +149,7 @@ export function CodeEditor({
   onLineNumbersChange,
   placeholder,
   onReady,
+  onOutlineChange,
 }: CodeEditorProps) {
   const { t } = useTranslation();
   const { resolvedTheme } = useTheme();
@@ -199,12 +217,15 @@ export function CodeEditor({
           footnotePreviews,
           startedTasks,
           codeResults,
+          sections,
+          outlineFacet.of(onOutlineChange),
           taskEditorFacet.of([
             markdownCompletions({ t, isInline: true }),
             inlineMarkdownSupport,
             markdownPreview,
             ...inlineExtensions,
             inlineFormattingKeyBindings,
+            tooltipSpace,
             EDITOR_THEMES[resolvedTheme],
             basicSetup(TASK_SETUP),
             reportTaskEditor(setTaskEditor),
@@ -216,6 +237,7 @@ export function CodeEditor({
           searchPanel,
           goToLinePanel,
           editorScrollMargins,
+          tooltipSpace,
           formattingKeyBindings,
           // On the text field itself: a prop would name the element around it.
           EditorView.contentAttributes.of({ "aria-label": t("editorLabel") }),

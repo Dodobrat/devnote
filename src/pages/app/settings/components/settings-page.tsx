@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { format } from "date-fns";
 import { useAtom, useAtomValue } from "jotai";
 import {
   LaptopMinimalIcon,
@@ -10,17 +11,22 @@ import {
 } from "lucide-react";
 
 import { ButtonLink } from "~/components/buttons/button-link";
+import { PendingButton } from "~/components/buttons/pending-button";
+import { RestoreBackupDialog } from "~/components/notes/restore-backup-dialog";
 import { PageContent } from "~/components/route/page-content";
 import { PageHeader } from "~/components/route/page-header";
 import { ShortcutsDialog } from "~/components/shortcuts/shortcuts-dialog";
 import { Button } from "~/components/ui/button";
+import { useBackup } from "~/hooks/notes/use-backup";
 import { useTheme } from "~/hooks/use-theme";
 import type { SidebarSide, Theme } from "~/schemas/preferences";
 import {
   autosaveAtom,
   containedWidthAtom,
+  contentsAtom,
   installButtonAtom,
   installPromptAtom,
+  lastBackupAtAtom,
   sidebarSideAtom,
 } from "~/store/atoms";
 
@@ -78,6 +84,15 @@ export function SettingsPage() {
               description={t("settingsAutosaveDescription")}
               atom={autosaveAtom}
             />
+            <SwitchSetting
+              title={t("settingsContents")}
+              description={t("settingsContentsDescription")}
+              atom={contentsAtom}
+            />
+          </SettingsGroup>
+          <SettingsGroup title={t("backupTitle")}>
+            <BackupSetting />
+            <RestoreSetting />
           </SettingsGroup>
           <SettingsGroup title={t("settingsApp")}>
             <ShortcutsSetting />
@@ -94,6 +109,49 @@ export function SettingsPage() {
         </div>
       </PageContent>
     </>
+  );
+}
+
+function BackupSetting() {
+  const { t } = useTranslation();
+  const lastBackupAt = useAtomValue(lastBackupAtAtom);
+  const { mutate, isPending } = useBackup();
+
+  return (
+    <SettingRow
+      title={t("backupCreate")}
+      description={
+        lastBackupAt > 0
+          ? t("backupLast", { date: format(lastBackupAt, "dd MMM yyyy") })
+          : t("backupNever")
+      }
+    >
+      <PendingButton
+        variant="outline"
+        isPending={isPending}
+        pendingLabel={t("backupCreating")}
+        onClick={() => mutate()}
+      >
+        {t("backupButton")}
+      </PendingButton>
+    </SettingRow>
+  );
+}
+
+function RestoreSetting() {
+  const { t } = useTranslation();
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <SettingRow
+      title={t("backupRestoreTitle")}
+      description={t("backupRestoreSetting")}
+    >
+      <Button variant="outline" onClick={() => setIsOpen(true)}>
+        {t("backupRestore")}
+      </Button>
+      <RestoreBackupDialog open={isOpen} onClose={() => setIsOpen(false)} />
+    </SettingRow>
   );
 }
 

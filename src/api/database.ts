@@ -48,7 +48,7 @@ interface NotesDatabase extends DBSchema {
   };
 }
 
-type StoreName = StoreNames<NotesDatabase>;
+export type StoreName = StoreNames<NotesDatabase>;
 type StoreNameList = [StoreName, ...StoreName[]];
 
 // Users have their notes under this name and version: a change to the stores needs a new version and an upgrade step.
@@ -244,6 +244,10 @@ const openDatabase = () =>
         database = undefined;
         (event.target as IDBDatabase).close();
       },
+      // The browser closed it by itself, as it may do to an app in the background. The next request opens it again.
+      terminated: () => {
+        database = undefined;
+      },
     }).then(resolve, reject);
   });
 
@@ -269,6 +273,23 @@ export async function requestPersistentStorage() {
     await navigator.storage.persist();
 }
 
+// Tells the other tabs and windows of the app which stores were written. Never this one: a channel does not get its own messages.
+const changesChannel = new BroadcastChannel("devnote.changes");
+
+export function listenToOtherWindows({
+  onChange,
+  signal,
+}: {
+  onChange: (storeNames: readonly StoreName[]) => void;
+  signal: AbortSignal;
+}) {
+  changesChannel.addEventListener(
+    "message",
+    ({ data }: MessageEvent<StoreNameList>) => onChange(data),
+    { signal },
+  );
+}
+
 export type WriteTransaction<Names extends StoreNameList> = IDBPTransaction<
   NotesDatabase,
   Names,
@@ -290,6 +311,7 @@ export async function writeInTransaction<Names extends StoreNameList, Result>(
   try {
     const result = await write(transaction);
     await transaction.done;
+    changesChannel.postMessage(storeNames);
     return result;
   } catch (error) {
     try {

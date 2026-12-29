@@ -58,6 +58,11 @@ export function replaceLinksWithTitles(text: string) {
   );
 }
 
+// The same for two texts that only differ in the titles of their links, which the app writes itself when a note is renamed.
+export function removeLinkTitles(text: string) {
+  return text.replace(NOTE_LINK, "[@](/note/$2)");
+}
+
 export function renameNoteLinks({
   text,
   note,

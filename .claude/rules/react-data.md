@@ -24,7 +24,7 @@ paths:
 - Arguments: none or exactly one, so a member can be a `mutationFn` as it is. One value is passed bare (`get(id)`), two or more
   go in one object (`move({ id, folderId, index })`).
 - Every write goes through `writeInTransaction`: all of it is stored or none. Inside, await only requests of that transaction:
-  IndexedDB commits it as soon as it waits for anything else.
+  IndexedDB commits it as soon as it waits for anything else. It also tells the other windows of the app what changed.
 - What is written is parsed with its schema first, and so is what is read. Notes and folders are read with `storedNoteSchema`
   and `storedFolderSchema`, which repair what is wrong instead of throwing: a bad one must never hide the others or stop a change
   to them. So a write checks only the one it is about, not those it renumbers.

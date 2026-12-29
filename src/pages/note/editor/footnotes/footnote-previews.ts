@@ -1,7 +1,7 @@
 import { type Extension, hoverTooltip } from "@uiw/react-codemirror";
 
 import { createTextPreview, HOVER_TIME_MS } from "../links/link-previews";
-import { isNode, parseWholeText, type SyntaxNode } from "../syntax-tree";
+import { findClosest, parseWholeText } from "../syntax-tree";
 import { findFootnoteReference } from "./footnotes";
 
 // The text of a footnote, where the reference to it is.
@@ -11,11 +11,10 @@ export const footnotePreviews: Extension = hoverTooltip(
     if (reference?.textFrom === undefined) return null;
     const { from, to, textFrom } = reference;
 
-    let node: SyntaxNode | null = parseWholeText(state).resolveInner(
-      textFrom,
-      -1,
+    const node = findClosest(
+      parseWholeText(state).resolveInner(textFrom, -1),
+      "FootnoteDefinition",
     );
-    while (node && !isNode(node, "FootnoteDefinition")) node = node.parent;
     const text = node && state.sliceDoc(textFrom, node.to);
     if (!text?.trim()) return null;
     return {

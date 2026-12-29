@@ -17,6 +17,9 @@ export const en = {
   errorStorageFolderNotFound: "This folder no longer exists.",
   errorStorageImageType:
     "This kind of image is not supported. Use PNG, JPEG, GIF, WebP, AVIF or SVG.",
+  errorStorageIsBackup:
+    "This is a backup. Restore it from the settings, or with the command palette.",
+  errorStorageNotBackup: "This file is not a backup of DevNote.",
   errorStorageNoteNotFound: "This note no longer exists.",
   errorNotUnlocked: "It was cancelled, or the passkey is gone.",
   notFoundTitle: "Not found",
@@ -83,6 +86,9 @@ export const en = {
   commandThemeSystem: "Change to the system theme",
   commandToggleAutosave: "Toggle note autosave",
   commandToggleContainedWidth: "Toggle contained width",
+  commandToggleContents: "Toggle contents beside the note",
+  commandCollapseSections: "Collapse all sections",
+  commandExpandSections: "Expand all sections",
   commandSidebarLeft: "Move the sidebar to the left",
   commandSidebarRight: "Move the sidebar to the right",
   commandToggleInstallButton: "Toggle install button",
@@ -109,6 +115,8 @@ export const en = {
   shortcutsEditing: "Editing",
   shortcutsUndo: "Undo",
   shortcutsRedo: "Redo",
+  shortcutsSection: "Collapse or expand the section of a heading",
+  shortcutsAllSections: "Collapse or expand all sections",
   shortcutsCompletions: "Show suggestions",
   shortcutsOpenAtCursor: "Open a link, footnote or drawing, or edit an image",
   shortcutsBoardDone: "Finish a drawing and put it in the note",
@@ -334,6 +342,11 @@ export const en = {
   noteClone: "Clone",
   noteCloneFailed: "Failed to clone the note",
 
+  noteConflictTitle: "This note was changed in another window",
+  noteConflictDescription:
+    "Save to keep the text you see here, or show the other one. Undo brings yours back.",
+  noteConflictShowOther: "Show the other text",
+
   // Locked notes
   noteLock: "Lock",
   noteLockNow: "Lock now",
@@ -432,6 +445,17 @@ Paste or drop an image to add it
   editorImageFailed: "Failed to add the image",
   editorLineNumbers: "Line numbers",
 
+  // Headings of a note
+  contentsTitle: "Contents",
+  contentsCollapseAll: "Collapse all",
+  contentsExpandAll: "Expand all",
+  sectionCollapse: "Collapse this section",
+  sectionExpand: "Expand this section",
+  sectionHiddenLines_one: "{{count}} line",
+  sectionHiddenLines_other: "{{count}} lines",
+  sectionShowLines_one: "Show {{count}} hidden line",
+  sectionShowLines_other: "Show {{count}} hidden lines",
+
   // In the text of the editor
   codeLanguage: "Language: {{language}}",
   codeCopy: "Copy code",
@@ -516,6 +540,38 @@ Paste or drop an image to add it
   completionTableRight: "Right Aligned Table",
   completionTableCenter: "Center Aligned Table",
 
+  // Backup
+  backupTitle: "Backup",
+  backupCreate: "Back up everything",
+  backupCreating: "Backing up...",
+  backupNever:
+    "Your notes are only in this browser. A backup is a file with all of them, and their folders and images",
+  backupLast: "Last backup: {{date}}",
+  backupButton: "Back up",
+  backupCreated: "Backup downloaded",
+  backupFailed: "Failed to back up",
+  backupReminder: "Time for a backup",
+  backupReminderDescription:
+    "Your notes are only in this browser. Keep a copy of them in a file.",
+  backupRestoreTitle: "Restore a backup",
+  backupRestoreDescription:
+    "Brings back what is missing. Nothing you have now is changed or deleted: a note with another text in the backup gets that one beside it, as a copy.",
+  backupRestoreSetting: "Bring back notes from a backup file",
+  backupRestoreFile: "Backup file",
+  backupRestoreReadFailed: "Failed to read the backup",
+  backupRestoreFrom: "From {{date}}",
+  backupRestoreNotes_one: "{{count}} note",
+  backupRestoreNotes_other: "{{count}} notes",
+  backupRestoreFolders_one: "{{count}} folder",
+  backupRestoreFolders_other: "{{count}} folders",
+  backupRestoreImages_one: "{{count}} image",
+  backupRestoreImages_other: "{{count}} images",
+  backupRestore: "Restore",
+  backupRestoring: "Restoring...",
+  backupRestored_one: "{{count}} note restored",
+  backupRestored_other: "{{count}} notes restored",
+  backupRestoredNone: "No notes were missing",
+
   // Settings
   settingsAppearance: "Appearance",
   settingsEditor: "Editor",
@@ -535,6 +591,9 @@ Paste or drop an image to add it
   settingsContainedWidth: "Contained width",
   settingsContainedWidthDescription:
     "Keep lines at about 80 characters on big screens",
+  settingsContents: "Contents",
+  settingsContentsDescription:
+    "Show the headings beside a note, on screens with room for them. Without it, they are in a menu",
   settingsShortcutsDescription: "See the shortcuts of the app and the editor",
   settingsShortcutsShow: "Show shortcuts",
   settingsChangelogDescription: "See what is new in the app",

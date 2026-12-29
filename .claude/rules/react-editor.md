@@ -18,6 +18,7 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 - `links/` and `images/`: all there is about each, with the hook that gives them the stored notes and images.
 - `boards/`: the drawings, made with Excalidraw.
 - `task-boards/`: draws a list of tasks as a board.
+- `headings/`: folds the sections of a note, and shows its contents beside the text.
 - `footnotes/`: their syntax, the commands and the preview.
 - `code-runner/`: runs the JavaScript blocks and shows their results.
 
@@ -25,7 +26,7 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
   between them is in the page, never a check of the route inside a shared component.
 - `useDraft(savedText)` holds the text being edited, and is the only copy of stored data in state. Text saved elsewhere comes in
   only while the user has no changes of their own. A text the page itself sends to be saved goes to `addSentText`, so it is not
-  taken for one from elsewhere when it comes back. A page is keyed by the note's id, so no draft reaches another note.
+  taken for one from elsewhere when it comes back. With changes in both, `hasConflict` holds the autosave until the user decides. A page is keyed by the note's id, so no draft reaches another note.
 - Nothing may lose what was typed: a save that fails shows an error and keeps the draft, and `UnsavedChangesGuard` holds a
   navigation until the draft is saved (autosave on) or the user decides (off). Code that navigates away on purpose, after a
   create or a delete, passes `ignoreBlocker`.
@@ -104,6 +105,19 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 - The marks stay on lines of their own (`keepMarksOnOwnLines`). A selection that ends in the board, as a match of the search, shows its text, so
   nothing hidden is typed over.
 - Only lists at the top level of a note, not one in a quote.
+
+## Sections and contents
+
+- A section is folded by CodeMirror (`headings/sections.ts`), only in the state of the editor: the text never changes, and a note opens with all of it shown.
+- Nothing is written or deleted out of sight: a change that touches hidden text, or what makes the heading one, opens the section first
+  (`unfoldChanged`). This also covers undo and text from another window.
+- `Collapse all` leaves the only heading of the highest level open. It is the title of the note, and would hide all of it.
+- The headings come from `listHeadings`, which needs the whole text parsed. Only the lines in view are in the page, so the current heading is
+  worked out from the scroll position, never with an observer on the headings.
+- The editor tells what is around it about its headings through `outlineFacet`. The contents are beside the text when the note has room for them,
+  a container query in `note-editor.tsx`, and a menu in the bar when not, or when the setting is off. A locked note never shows them.
+- Beside the text they are a card right after it, also when the width is contained, with a scroll of its own, over the box that scrolls the text: the scrollbar of the text stays at the edge of
+  the screen. The room for the card is the padding of the text, the toolbar and the panels (`--text-padding-end`), never a narrower box.
 
 ## Footnotes
 

@@ -79,7 +79,6 @@ export function getRemainingShortcutLabel({
 // The shortcuts of the app as they are shown to the user.
 export const SHORTCUT_LABELS = {
   commandPalette: getShortcutLabel(APP_HOTKEYS.commandPalette),
-  quickOpen: getShortcutLabel(APP_HOTKEYS.quickOpen),
   actionPalette: getShortcutLabel(APP_HOTKEYS.actionPalette),
   findInNotes: getShortcutLabel(APP_HOTKEYS.findInNotes),
   newNote: getShortcutLabel(APP_HOTKEYS.newNote),

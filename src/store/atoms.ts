@@ -6,6 +6,7 @@ import type { Note } from "~/schemas/notes/notes";
 import {
   autosaveSchema,
   containedWidthSchema,
+  contentsSchema,
   installButtonSchema,
   lastOpenedNoteSchema,
   numberedNotesSchema,
@@ -15,6 +16,7 @@ import {
   sidebarSideSchema,
   sidebarWidthSchema,
   themeSchema,
+  timestampSchema,
 } from "~/schemas/preferences";
 
 import { atomWithValidatedStorage } from "./utils";
@@ -32,8 +34,11 @@ const storeKeys = {
   autosave: "devnote.editor.autosave",
   lastOpenedNote: "devnote.editor.lastOpenedNote",
   containedWidth: "devnote.editor.containedWidth",
+  contents: "devnote.editor.contents",
   numberedNotes: "devnote.editor.numberedNotes",
   passkeyId: "devnote.notes.passkeyId",
+  lastBackupAt: "devnote.notes.lastBackupAt",
+  backupRemindedAt: "devnote.notes.backupRemindedAt",
 } as const;
 
 // Persisted atoms
@@ -89,6 +94,13 @@ export const containedWidthAtom = atomWithValidatedStorage(
   true,
 );
 
+// Whether the headings of a note are beside it, where there is room.
+export const contentsAtom = atomWithValidatedStorage(
+  storeKeys.contents,
+  contentsSchema,
+  true,
+);
+
 // The id of the note the app opens on; empty when there is none.
 export const lastOpenedNoteAtom = atomWithValidatedStorage(
   storeKeys.lastOpenedNote,
@@ -108,6 +120,19 @@ export const passkeyIdAtom = atomWithValidatedStorage(
   storeKeys.passkeyId,
   passkeyIdSchema,
   "",
+);
+
+// 0 when there was none yet, as the next one.
+export const lastBackupAtAtom = atomWithValidatedStorage(
+  storeKeys.lastBackupAt,
+  timestampSchema,
+  0,
+);
+
+export const backupRemindedAtAtom = atomWithValidatedStorage(
+  storeKeys.backupRemindedAt,
+  timestampSchema,
+  0,
 );
 
 // Setters
@@ -139,6 +164,9 @@ export const foundTextAtom = atom<{
   column: number;
   length: number;
 } | null>(null);
+
+// What the command palette asks of the sections of the open note, until its editor has done it.
+export const sectionsRequestAtom = atom<"collapse" | "expand" | null>(null);
 
 // What the sidebar searches for; it shows the tree when empty.
 export const notesSearchAtom = atom("");

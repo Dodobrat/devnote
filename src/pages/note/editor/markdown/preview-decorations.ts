@@ -30,6 +30,7 @@ import {
   findCodeBlock,
   getChild,
   getChildren,
+  getHeadingLevel,
   isNode,
   type NodeName,
   type SyntaxNode,
@@ -71,7 +72,6 @@ const MARKS = {
   doneTask: createMark("cm-done-task"),
 } as const;
 
-const HEADING = /^(?:ATX|Setext)Heading([1-6])$/;
 const HEADING_LINES = HEADING_LEVELS.map((level) =>
   createLineDecoration(`cm-heading-${level}`),
 );
@@ -327,8 +327,8 @@ export function createPreview({
     syntaxTree(state).iterate({
       ...visibleRange,
       enter: ({ name, node }) => {
-        const level = HEADING.exec(name)?.[1];
-        const headingLine = level && HEADING_LINES[Number(level) - 1];
+        const level = getHeadingLevel(node);
+        const headingLine = level && HEADING_LINES[level - 1];
         if (headingLine) addHeading(node, headingLine);
         else drawNode[name]?.(node);
       },
