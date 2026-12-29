@@ -22,7 +22,7 @@ const LINE_BREAK = /\r\n?|\n/;
 const MAX_LENGTH_BEFORE = 20;
 const MAX_LENGTH_AFTER = 200;
 
-export type TextMatch = {
+type TextMatch = {
   // From 1, as the editor counts them.
   line: number;
   column: number;
@@ -53,8 +53,8 @@ const findInText = ({
     }),
   );
 
-// Every place in the texts of the notes that has `search`, in any case. Not in locked notes: the matches show their text. `limit` is how many of them there are at most, in all
-// notes together; `count` is how many a note really has.
+// Every place in the texts of the notes that has `search`, in any case. Not in locked notes: the matches show their text.
+// `limit` is how many of them there are at most, in all notes together; `count` is how many a note really has.
 export function findInNotes({
   notes,
   search,

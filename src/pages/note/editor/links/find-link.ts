@@ -1,7 +1,7 @@
 import { syntaxTree } from "@codemirror/language";
 import type { EditorState } from "@uiw/react-codemirror";
 
-import type { SyntaxNode } from "../syntax-tree";
+import { getChildren, isNode, type SyntaxNode } from "../syntax-tree";
 
 // Web addresses, and paths of the app itself. Not the address of a markdown link, which `markdownPreview` hides, and not the
 // punctuation after an address: it belongs to the sentence, except for a `)` that closes a `(` in the address. A path of the app is
@@ -21,9 +21,9 @@ export function getAppPath(address: string) {
 
 // The parts of a markdown link. `null` for one without an address.
 export function getLinkParts(link: SyntaxNode) {
-  const [open, close] = link.getChildren("LinkMark");
+  const [open, close] = getChildren(link, "LinkMark");
   // The last one: the text of a link can be an address too.
-  const url = link.getChildren("URL").at(-1);
+  const url = getChildren(link, "URL").at(-1);
   return open && close && url && close.to <= url.from
     ? { open, close, url }
     : null;
@@ -38,7 +38,7 @@ const findMarkdownLink = (
   side: Side,
 ): FoundLink | null => {
   let node: SyntaxNode | null = syntaxTree(state).resolveInner(pos, side);
-  while (node && !node.type.is("Link")) node = node.parent;
+  while (node && !isNode(node, "Link")) node = node.parent;
   const url = node && getLinkParts(node)?.url;
   if (!node || !url) return null;
   return {

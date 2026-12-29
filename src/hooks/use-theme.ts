@@ -23,8 +23,8 @@ const cssColorToHex = (color: string) => {
   if (!context) return color;
   context.fillStyle = color;
   context.fillRect(0, 0, 1, 1);
-  const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
-  return `#${[r, g, b].map((value) => value.toString(16).padStart(2, "0")).join("")}`;
+  const rgb = context.getImageData(0, 0, 1, 1).data.slice(0, 3);
+  return `#${Array.from(rgb, (value) => value.toString(16).padStart(2, "0")).join("")}`;
 };
 
 // Puts the theme on the page and on the browser's own bars.

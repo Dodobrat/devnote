@@ -10,7 +10,7 @@ import { StickyNoteIcon, Trash2Icon, Undo2Icon } from "lucide-react";
 
 import { trashApi } from "~/api/notes/trash";
 import { IconActionButton } from "~/components/buttons/icon-action-button";
-import { ConfirmDialog } from "~/components/dialogs/confirm-dialog";
+import { ConfirmMutationDialog } from "~/components/dialogs/confirm-mutation-dialog";
 import { AnimatedSuspense } from "~/components/feedback/animated-suspense";
 import { SectionErrorBoundary } from "~/components/feedback/section-error-boundary";
 import { FolderPath } from "~/components/notes/folder-path";
@@ -105,20 +105,15 @@ function TrashedNotes() {
           </ul>
         </div>
       )}
-      <ConfirmDialog
+      <ConfirmMutationDialog
         open={isConfirmOpen}
         title={t("trashDeleteTitle", { count: idsToDelete.length })}
         description={t("trashDeleteDescription")}
         confirmLabel={t("trashDelete")}
-        cancelLabel={t("cancel")}
-        pending={deleteMutation.isPending}
+        mutation={deleteMutation}
         pendingLabel={t("deleting")}
-        error={deleteMutation.error}
         onConfirm={() => deleteMutation.mutate(idsToDelete)}
-        onCancel={() => {
-          setIsConfirmOpen(false);
-          deleteMutation.reset();
-        }}
+        onCancel={() => setIsConfirmOpen(false)}
       />
     </>
   );

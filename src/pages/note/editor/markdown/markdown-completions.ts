@@ -1,19 +1,26 @@
 import {
   autocompletion,
+  closeCompletion,
   type Completion,
   type CompletionContext,
   type CompletionResult,
+  selectedCompletion,
   snippet,
 } from "@codemirror/autocomplete";
-import type { Extension } from "@uiw/react-codemirror";
+import { type Command, type Extension, Prec } from "@uiw/react-codemirror";
 import type { TFunction } from "i18next";
 
+import { createKeymap } from "../create-keymap";
 import { insertFootnote } from "../footnotes/footnotes";
 import { CODE_BLOCKS } from "../formatting/code-blocks";
-import { completeNoteLink, FOLDER_COMPLETION } from "../links/note-links";
-import { findCodeBlock } from "../syntax-tree";
-
-const HEADING_LEVELS = [1, 2, 3, 4, 5, 6];
+import { HEADING_LEVELS } from "../formatting/line-formats";
+import {
+  completeNoteLink,
+  createOptionIcon,
+  FOLDER_COMPLETION,
+  MESSAGE_COMPLETION,
+} from "../links/note-links";
+import { findCodeBlock, isNode } from "../syntax-tree";
 
 const TYPED_WORD = /\S*$/;
 
@@ -197,7 +204,14 @@ const createSnippets = (t: TFunction) => {
 const isInCode = ({ state, pos }: CompletionContext) => {
   const block = findCodeBlock({ state, range: { from: pos, to: pos } });
   if (!block) return false;
-  return block.type.is("CodeBlock") || state.doc.lineAt(block.from).to < pos;
+  return isNode(block, "CodeBlock") || state.doc.lineAt(block.from).to < pos;
+};
+
+// A message is not there to be picked, so the key goes on to do what it does in the text.
+const closeMessage: Command = (view) => {
+  if (selectedCompletion(view.state)?.type === MESSAGE_COMPLETION)
+    closeCompletion(view);
+  return false;
 };
 
 // Links to other notes, and snippets for the elements of markdown. They open by themselves only after a typed mark, and with
@@ -225,14 +239,28 @@ export function markdownCompletions(t: TFunction): Extension {
     return { from: pos - word.length, options };
   };
 
-  return autocompletion({
-    override: [completeNoteLink, complete].map(
-      (source) => (context) => (isInCode(context) ? null : source(context)),
+  return [
+    // Before the keys of the completions, which have the same precedence.
+    Prec.highest(
+      createKeymap([
+        { key: "Enter", run: closeMessage },
+        { key: "ArrowUp", run: closeMessage },
+        { key: "ArrowDown", run: closeMessage },
+      ]),
     ),
-    activateOnTyping: true,
-    activateOnCompletion: ({ type }) => type === FOLDER_COMPLETION,
-    filterStrict: true,
-    icons: false,
-    tooltipClass: () => "shadow-md",
-  });
+    autocompletion({
+      override: [completeNoteLink(t), complete].map(
+        (source) => (context) => (isInCode(context) ? null : source(context)),
+      ),
+      activateOnTyping: true,
+      activateOnCompletion: ({ type }) => type === FOLDER_COMPLETION,
+      filterStrict: true,
+      icons: false,
+      // Before the label.
+      addToOptions: [{ render: createOptionIcon, position: 20 }],
+      tooltipClass: () => "shadow-md",
+      optionClass: ({ type }) =>
+        type === MESSAGE_COMPLETION ? "cm-completion-message" : "",
+    }),
+  ];
 }

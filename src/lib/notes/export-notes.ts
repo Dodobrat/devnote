@@ -10,27 +10,31 @@ import { confirmUser } from "./note-lock";
 // A file name has room for 255 bytes, and a letter can take four.
 const FILE_NAME_MAX_LETTERS = 60;
 
-const toFileName = (title: string) => {
+const toFileName = (title: string, number: number) => {
   const name = title
     .trim()
     .toLowerCase()
     .replace(/\s+/g, "_")
     .replace(/[^\p{L}\p{M}\p{N}_]/gu, "");
-  return [...name].slice(0, FILE_NAME_MAX_LETTERS).join("");
+  return [...name].slice(0, FILE_NAME_MAX_LETTERS).join("") || `note_${number}`;
 };
 
-// One name per note, in order. Notes can share a title, and two files with one name would leave only the last in the zip.
-export function getExportFileNames(notes: readonly Pick<Note, "title">[]) {
+export function getExportFileName({ title }: Pick<Note, "title">) {
+  return `${toFileName(title, 1)}.md`;
+}
+
+// Each note with a name of its own. Notes can share a title, and two files with one name would leave only the last in the zip.
+const nameFiles = (notes: readonly Note[]) => {
   const usedNames = new Set<string>();
-  return notes.map(({ title }, index) => {
-    const baseName = toFileName(title) || `note_${index + 1}`;
+  return notes.map((note, index) => {
+    const baseName = toFileName(note.title, index + 1);
     let name = baseName;
     for (let copy = 2; usedNames.has(name); copy++)
       name = `${baseName}_${copy}`;
     usedNames.add(name);
-    return `${name}.md`;
+    return { note, fileName: `${name}.md` };
   });
-}
+};
 
 // The notes, and in a folder beside them the images they show.
 export async function exportNotes(ids: readonly Note["id"][]) {
@@ -41,7 +45,6 @@ export async function exportNotes(ids: readonly Note["id"][]) {
   if (notes.some(({ isLocked }) => isLocked)) await confirmUser();
 
   const zip = new JSZip();
-  const names = getExportFileNames(notes);
 
   const imagePaths = new Map<string, string>();
   for (const id of new Set(notes.flatMap(({ note }) => listImageIds(note)))) {
@@ -52,15 +55,14 @@ export async function exportNotes(ids: readonly Note["id"][]) {
     zip.file(path, image.blob);
     imagePaths.set(id, path);
   }
-  notes.forEach(({ note }, index) =>
+  for (const { note, fileName } of nameFiles(notes))
     zip.file(
-      names[index],
+      fileName,
       replaceImageAddresses({
-        text: note,
+        text: note.note,
         getAddress: (id) => imagePaths.get(id),
       }),
-    ),
-  );
+    );
   return zip.generateAsync({ type: "blob" });
 }
 

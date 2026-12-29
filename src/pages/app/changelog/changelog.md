@@ -1,3 +1,32 @@
+## 29 Dec 2026
+
+### Added
+
+- Map of notes: all your notes and folders, with a line for each link between two notes. Hover a note to see what it is linked to, click it to open it, and drag it to move it. Scroll to move the map, and pinch or hold `Cmd/Ctrl` to zoom. The arrow keys go from note to note. It is in the menu next to `Notes` and in the command palette
+- A note that others link to has a button with the list of them, next to its save button
+
+[Go to the map](/app/map)
+
+### Changed
+
+- Drag a note or an image over the text of a note, and the text is highlighted and says what a drop does. The line that shows where it lands is easier to see, also in the dark theme and below the last line
+- What you drag in the sidebar shows its icon, and a note over the text shows there as the link it becomes
+- Drag a link to a note to move it in the text
+- An added image has its place from the start, so the text below it no longer jumps when it shows
+- The notes and folders offered after `@` show their icons
+- A path typed after `@` that leads to no note says so, instead of showing nothing
+
+### Fixed
+
+- The cursor after a link to a note is at the end of the link, no longer after its `@`
+- The copy button of the code in the preview of a note works
+- A dragged link to a note stays such a link, instead of its address
+- A note or folder with damaged data no longer keeps the others from showing, or new ones from being saved. It is listed with what can be read of it
+- The menu next to `Notes` shows which of its pages is open
+- The path of a link typed after `@` only goes up with `../` as far as there are folders
+
+---
+
 ## 24 Dec 2026
 
 ### Fixed

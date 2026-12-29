@@ -24,7 +24,7 @@ import { toast } from "~/components/ui/toast";
 import { PINNED_FOLDER_ID, TEMPLATES_FOLDER_ID } from "~/constants/folders";
 import { downloadFile } from "~/lib/download-file";
 import { normalizeError } from "~/lib/errors";
-import { exportNote, getExportFileNames } from "~/lib/notes/export-notes";
+import { exportNote, getExportFileName } from "~/lib/notes/export-notes";
 import { listImageIds } from "~/lib/notes/note-images";
 import { removeNoteLock } from "~/lib/notes/note-lock";
 import { deviceUnlockQueryOptions } from "~/queries/notes/note-lock";
@@ -56,17 +56,19 @@ export function useNoteActions({
   // Not suspense: the other actions do not need it.
   const { data: canLock = false } = useQuery(deviceUnlockQueryOptions());
 
+  // A toast: the menu the action was picked from is closed by then.
+  const showError = (title: string) => (error: Error) =>
+    toast.add({
+      type: "error",
+      title,
+      description: normalizeError(error, t),
+    });
+
   const pinMutation = useMutation({
     mutationFn: isPinned ? notesApi.unpin : notesApi.pin,
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: noteQueryKeys.all() }),
-    // A toast: the menu it was picked from is closed by then.
-    onError: (error) =>
-      toast.add({
-        type: "error",
-        title: t("notePinFailed"),
-        description: normalizeError(error, t),
-      }),
+    onError: showError(t("notePinFailed")),
   });
 
   const cloneMutation = useMutation({
@@ -82,37 +84,23 @@ export function useNoteActions({
         params: { noteId: copy.id },
       });
     },
-    onError: (error) =>
-      toast.add({
-        type: "error",
-        title: t("noteCloneFailed"),
-        description: normalizeError(error, t),
-      }),
+    onError: showError(t("noteCloneFailed")),
   });
+
   const templateMutation = useMutation({
     mutationFn: notesApi.saveAsTemplate,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: noteQueryKeys.all() });
       toast.add({ type: "success", title: t("templateSaved") });
     },
-    onError: (error) =>
-      toast.add({
-        type: "error",
-        title: t("templateSaveFailed"),
-        description: normalizeError(error, t),
-      }),
+    onError: showError(t("templateSaveFailed")),
   });
 
   const removeLockMutation = useMutation({
     mutationFn: removeNoteLock,
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: noteQueryKeys.all() }),
-    onError: (error) =>
-      toast.add({
-        type: "error",
-        title: t("noteLockRemoveFailed"),
-        description: normalizeError(error, t),
-      }),
+    onError: showError(t("noteLockRemoveFailed")),
   });
 
   const getUrl = () => {
@@ -132,7 +120,7 @@ export function useNoteActions({
     }
   };
 
-  const [fileName] = getExportFileNames([note]);
+  const fileName = getExportFileName(note);
   const hasImages = listImageIds(note.note).length > 0;
   const downloadMutation = useMutation({
     mutationFn: exportNote,
@@ -141,12 +129,7 @@ export function useNoteActions({
         blob,
         name: hasImages ? fileName.replace(/md$/, "zip") : fileName,
       }),
-    onError: (error) =>
-      toast.add({
-        type: "error",
-        title: t("noteDownloadFailed"),
-        description: normalizeError(error, t),
-      }),
+    onError: showError(t("noteDownloadFailed")),
   });
 
   return [

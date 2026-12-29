@@ -25,7 +25,9 @@ paths:
   go in one object (`move({ id, folderId, index })`).
 - Every write goes through `writeInTransaction`: all of it is stored or none. Inside, await only requests of that transaction:
   IndexedDB commits it as soon as it waits for anything else.
-- What is written is parsed with its schema first, and so is what is read.
+- What is written is parsed with its schema first, and so is what is read. Notes and folders are read with `storedNoteSchema`
+  and `storedFolderSchema`, which repair what is wrong instead of throwing: a bad one must never hide the others or stop a change
+  to them. So a write checks only the one it is about, not those it renumbers.
 - A request the database has to refuse throws `StorageError("errorStorage...")` (`lib/errors.ts`), which carries the translation
   key. "Not there" that is a normal answer is `null` (`notesApi.get`).
 - The stores are a contract with what users already have. A new store, index or field is a new `DATABASE_VERSION` with an
@@ -60,7 +62,7 @@ paths:
 - Stored data only through TanStack Query: never `useState` + `useEffect` + a request, never copied into state. Derive during
   render. The one exception is the text being edited (`react-editor.md`).
 - Read with `useSuspenseQuery(fooQueryOptions())` under `<AnimatedSuspense>` with a skeleton. `useQuery` only where Suspense does
-  not fit (a search that keeps its last results), with a comment saying why.
+  not fit (the command palette, whose field stays while the notes load), with a comment saying why.
 - Mutations are inline in the component: `useMutation({ mutationFn: notesApi.update })`, and `onSuccess` invalidates what
   changed. One that several places need with the same consequences is a hook (`hooks/notes/use-delete-notes.ts`).
 - A `mutationFn` is an `api/` member or one call to a `lib/` function that chains requests (`importNotes`).

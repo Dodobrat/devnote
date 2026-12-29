@@ -9,6 +9,7 @@ import {
   findNodeAround,
   isAround,
   listNodes,
+  type NodeName,
   type SyntaxNode,
   type TextRange,
 } from "../syntax-tree";
@@ -21,7 +22,7 @@ export const INLINE_FORMATS = {
   strikethrough: { node: "Strikethrough", mark: "~~" },
   highlight: { node: "Highlight", mark: "==" },
   inlineCode: { node: "InlineCode", mark: "`" },
-} as const;
+} as const satisfies Record<string, { node: NodeName; mark: string }>;
 export type InlineFormat = keyof typeof INLINE_FORMATS;
 
 // Marks do not reach over lines, and do not go around the mark of a heading or a list.

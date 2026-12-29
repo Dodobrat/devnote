@@ -11,7 +11,6 @@ import {
 import { StorageError } from "~/lib/errors";
 import { createActivityDay, toActivityDate } from "~/lib/notes/activity-day";
 import { renameNoteLinks } from "~/lib/notes/note-links";
-import { matchesSearch } from "~/lib/notes/note-search";
 import { getCopyTitle, getNoteTitle } from "~/lib/notes/note-title";
 import { LAST_INDEX } from "~/lib/notes/note-tree";
 import { uuid } from "~/lib/utils";
@@ -21,8 +20,8 @@ import {
   noteSchema,
   type NoteUpdate,
   noteUpdateSchema,
+  storedNoteSchema,
 } from "~/schemas/notes/notes";
-import { trashedNoteSchema } from "~/schemas/notes/trash";
 
 import { hasFolder } from "./folders";
 import { byOrder, putInOrder, UNORDERED } from "./order";
@@ -47,19 +46,20 @@ export const listInFolder = async (
   return notes.sort(byOrder);
 };
 
+// The notes are not checked: most of them only get a new number, and a bad one must not stop a change to another.
 export const putNotesInOrder = (
   transaction: NotesTransaction,
   notes: readonly Note[],
 ) =>
   putInOrder({
     items: notes,
-    put: (note) => transaction.objectStore("notes").put(noteSchema.parse(note)),
+    put: (note) => transaction.objectStore("notes").put(note),
   });
 
 const getOrThrow = async (transaction: NotesTransaction, id: Note["id"]) => {
   const note = await transaction.objectStore("notes").get(id);
   if (!note) throw new StorageError("errorStorageNoteNotFound");
-  return note;
+  return storedNoteSchema.parse(note);
 };
 
 // Counts the note as one that was worked on today.
@@ -76,20 +76,20 @@ const recordActivity = async (
   );
 };
 
-// Links have the title of their note, so a new title goes in all of them.
+// Links have the title of their note, so a new title goes in all of them. Nothing else in the other notes changes.
 const renameLinksTo = async (transaction: NotesTransaction, note: Note) => {
   const notesStore = transaction.objectStore("notes");
   for (const other of await notesStore.getAll()) {
-    const text = renameNoteLinks({ text: other.note, note });
-    if (text !== other.note)
-      await notesStore.put(noteSchema.parse({ ...other, note: text }));
+    const { note: oldText } = storedNoteSchema.parse(other);
+    const text = renameNoteLinks({ text: oldText, note });
+    if (text !== oldText) await notesStore.put({ ...other, note: text });
   }
   // Those in the trash too, so they have the new title when they are restored.
   const trashStore = transaction.objectStore("trash");
   for (const other of await trashStore.getAll()) {
-    const text = renameNoteLinks({ text: other.note, note });
-    if (text !== other.note)
-      await trashStore.put(trashedNoteSchema.parse({ ...other, note: text }));
+    const { note: oldText } = storedNoteSchema.parse(other);
+    const text = renameNoteLinks({ text: oldText, note });
+    if (text !== oldText) await trashStore.put({ ...other, note: text });
   }
 };
 
@@ -122,24 +122,12 @@ export const notesApi = {
   // Every note; those in the same folder are in the user's order.
   list: async (): Promise<Note[]> => {
     const notes = await (await getDatabase()).getAll("notes");
-    return noteSchema.array().parse(notes.sort(byOrder));
-  },
-
-  // Every note whose title has the text.
-  searchByText: async (text: string): Promise<Note[]> => {
-    const notes = await (await getDatabase()).getAll("notes");
-    return noteSchema
-      .array()
-      .parse(
-        notes
-          .filter(({ title }) => matchesSearch({ name: title, search: text }))
-          .sort(byOrder),
-      );
+    return storedNoteSchema.array().parse(notes).sort(byOrder);
   },
 
   get: async (id: Note["id"]): Promise<Note | null> => {
     const note = await (await getDatabase()).get("notes", id);
-    return note ? noteSchema.parse(note) : null;
+    return note ? storedNoteSchema.parse(note) : null;
   },
 
   // A new note goes on top of the notes in its folder. If that folder is gone, the note is still saved, at the top level.
@@ -242,10 +230,9 @@ export const notesApi = {
       for (const id of ids) {
         const note = await transaction.objectStore("notes").get(id);
         if (!note) continue;
-        folderIds.add(note.folderId);
-        await transaction
-          .objectStore("trash")
-          .put(trashedNoteSchema.parse({ ...note, deletedAt }));
+        // Without a folder, IndexedDB would take every note for one of that folder.
+        folderIds.add(storedNoteSchema.parse(note).folderId);
+        await transaction.objectStore("trash").put({ ...note, deletedAt });
         await transaction.objectStore("notes").delete(id);
       }
       for (const folderId of folderIds)

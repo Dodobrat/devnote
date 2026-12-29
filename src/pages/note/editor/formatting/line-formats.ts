@@ -28,7 +28,7 @@ export function parseLineStart(text: string) {
           : null;
   return {
     format,
-    markFrom: match?.[1].length ?? 0,
+    markFrom: match?.[1]?.length ?? 0,
     textFrom: match?.[0].length ?? 0,
   };
 }

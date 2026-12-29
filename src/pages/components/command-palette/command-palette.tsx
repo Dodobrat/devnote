@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { useHotkeys } from "@tanstack/react-hotkeys";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { useAtom } from "jotai";
@@ -23,12 +24,7 @@ import {
   CommandList,
 } from "~/components/ui/command";
 import { ROOT_FOLDER_ID } from "~/constants/folders";
-import { useDocumentKeyDown } from "~/hooks/use-document-keydown";
-import {
-  isActionPaletteKey,
-  isCommandPaletteKey,
-  isFindInNotesKey,
-} from "~/lib/keyboard";
+import { APP_HOTKEYS } from "~/constants/keyboard";
 import { noteQueryOptions } from "~/queries/notes/notes";
 import type { Note } from "~/schemas/notes/notes";
 import { commandPaletteOpenAtom } from "~/store/atoms";
@@ -40,13 +36,6 @@ import { ACTIONS_PREFIX } from "./action-group";
 import { FoundCommands } from "./found-commands";
 import { PageCommands, PAGES_PREFIX } from "./page-commands";
 import { TextCommands, TEXTS_PREFIX } from "./text-commands";
-
-const getShortcutPrompt = (event: KeyboardEvent) => {
-  if (isCommandPaletteKey(event)) return "";
-  if (isActionPaletteKey(event)) return ACTIONS_PREFIX;
-  if (isFindInNotesKey(event)) return TEXTS_PREFIX;
-  return null;
-};
 
 export function CommandPalette() {
   const { t } = useTranslation();
@@ -74,12 +63,18 @@ export function CommandPalette() {
     setIsOpen(true);
   };
 
-  useDocumentKeyDown((event) => {
-    const shortcutPrompt = getShortcutPrompt(event);
-    if (shortcutPrompt === null) return;
-    event.preventDefault();
-    openWith(shortcutPrompt);
-  });
+  useHotkeys([
+    { hotkey: APP_HOTKEYS.commandPalette, callback: () => openWith("") },
+    { hotkey: APP_HOTKEYS.quickOpen, callback: () => openWith("") },
+    {
+      hotkey: APP_HOTKEYS.actionPalette,
+      callback: () => openWith(ACTIONS_PREFIX),
+    },
+    {
+      hotkey: APP_HOTKEYS.findInNotes,
+      callback: () => openWith(TEXTS_PREFIX),
+    },
+  ]);
 
   // What the prompt starts with decides what it looks for: pages, actions, text in the notes, or notes when it is none of them.
   const isPages = prompt.startsWith(PAGES_PREFIX);
@@ -144,10 +139,13 @@ export function CommandPalette() {
         open={isNewFolderOpen}
         onClose={() => setIsNewFolderOpen(false)}
       />
-      <ImportNotesDialog open={isImportOpen} onOpenChange={setIsImportOpen} />
+      <ImportNotesDialog
+        open={isImportOpen}
+        onClose={() => setIsImportOpen(false)}
+      />
       <ShortcutsDialog
         open={isShortcutsOpen}
-        onOpenChange={setIsShortcutsOpen}
+        onClose={() => setIsShortcutsOpen(false)}
       />
       {note && (
         <NoteDialogs

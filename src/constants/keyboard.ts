@@ -1,13 +1,40 @@
-// Letter shortcuts are matched with `isLetterKey`, so they work on any keyboard layout. All of them take Cmd (Apple) or
-// Ctrl.
-export const COMMAND_PALETTE_SHORTCUT_KEY = "k";
-// As in VS Code: the command palette to find a note, and with Shift on its actions.
-export const QUICK_OPEN_SHORTCUT_KEY = "p";
-export const ACTION_PALETTE_SHORTCUT_KEY = "p";
-// With Shift: the command palette on the text of the notes. Without it the editor searches in the open one.
-export const FIND_IN_NOTES_SHORTCUT_KEY = "f";
-export const SAVE_SHORTCUT_KEY = "s";
-export const SIDEBAR_SHORTCUT_KEY = "b";
+import type {
+  EditingKey,
+  HotkeyChord,
+  LetterKey,
+  NavigationKey,
+  NumberKey,
+  SymbolKey,
+} from "@tanstack/react-hotkeys";
+
+// The shortcuts of the app, for `useHotkey`. Mod is Cmd on Apple devices and Ctrl elsewhere.
+export const APP_HOTKEYS = {
+  commandPalette: "Mod+K",
+  // As in VS Code: the command palette to find a note, and with Shift on its actions.
+  quickOpen: "Mod+P",
+  actionPalette: "Mod+Shift+P",
+  // The command palette on the text of the notes. Without Shift the editor searches in the open one.
+  findInNotes: "Mod+Shift+F",
+  newNote: "Mod+Enter",
+  saveNote: "Mod+S",
+  toggleSidebar: "Mod+B",
+  searchNotes: "/",
+} as const satisfies Record<string, HotkeyChord>;
+
+// A key as CodeMirror writes it: `Mod-Shift-x`, where TanStack Hotkeys has `Mod+Shift+X`. CodeMirror takes any string, and a key with
+// a typo never runs.
+type EditorKeyName =
+  Lowercase<LetterKey> | NumberKey | SymbolKey | NavigationKey | EditingKey;
+type EditorModifiers =
+  | "Mod"
+  | "Ctrl"
+  | "Alt"
+  | "Shift"
+  | "Mod-Alt"
+  | "Mod-Shift"
+  | "Shift-Alt"
+  | "Mod-Alt-Shift";
+export type EditorKey = EditorKeyName | `${EditorModifiers}-${EditorKeyName}`;
 
 // The formats of the text, as keys of a CodeMirror keymap. Bold and italic are those of every editor, the others take Shift
 // and the headings Alt. The only ones that CodeMirror has too are Mod-i, which selects the parent syntax, and on Apple
@@ -39,18 +66,15 @@ export const FORMATTING_KEYS = {
   runnableCode: "Mod-Shift-Enter",
   taskDone: "Mod-Alt-Enter",
   taskStarted: "Mod-Alt-Shift-Enter",
-} as const;
+} as const satisfies Record<string, EditorKey>;
 
-// As in a notebook. Only in a block of code that can be run: everywhere else it is a new line.
-export const RUN_CODE_KEY = "Shift-Enter";
-
-// `KeyboardEvent.key` values the app reads; the DOM types `key` as a plain string.
-export const KEYS = {
-  enter: "Enter",
-  escape: "Escape",
-  slash: "/",
-  arrowDown: "ArrowDown",
-  arrowUp: "ArrowUp",
-  arrowLeft: "ArrowLeft",
-  arrowRight: "ArrowRight",
-} as const;
+// The other keys of the editor that are shown to the user too.
+export const EDITOR_KEYS = {
+  addCursorAbove: "Mod-Alt-ArrowUp",
+  addCursorBelow: "Mod-Alt-ArrowDown",
+  goToLine: "Mod-Alt-g",
+  openAtCursor: "Alt-Enter",
+  // As in a notebook. Only in a block of code that can be run: everywhere else it is a new line.
+  runCode: "Shift-Enter",
+  selectLine: "Mod-l",
+} as const satisfies Record<string, EditorKey>;

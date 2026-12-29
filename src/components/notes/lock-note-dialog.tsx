@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { ConfirmDialog } from "~/components/dialogs/confirm-dialog";
+import { ConfirmMutationDialog } from "~/components/dialogs/confirm-mutation-dialog";
 import { toast } from "~/components/ui/toast";
 import { lockNote } from "~/lib/notes/note-lock";
 import { noteQueryKeys } from "~/queries/notes/notes";
@@ -29,27 +29,22 @@ export function LockNoteDialog({
   });
 
   return (
-    <ConfirmDialog
+    <ConfirmMutationDialog
       open={open}
       title={t("noteLockTitle")}
       description={t("noteLockDescription")}
       confirmLabel={t("noteLockConfirm")}
       confirmVariant="default"
-      cancelLabel={t("cancel")}
-      pending={lockMutation.isPending}
+      mutation={lockMutation}
       pendingLabel={t("noteLocking")}
-      error={lockMutation.error}
       onConfirm={() => lockMutation.mutate(noteId)}
-      onCancel={() => {
-        onClose();
-        lockMutation.reset();
-      }}
+      onCancel={onClose}
     >
       <ul className="grid list-disc gap-2 ps-5 text-sm text-pretty text-muted-foreground">
         <li>{t("noteLockNotEncrypted")}</li>
         <li>{t("noteLockVisible")}</li>
         <li>{t("noteLockPasskey")}</li>
       </ul>
-    </ConfirmDialog>
+    </ConfirmMutationDialog>
   );
 }

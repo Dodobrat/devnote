@@ -2,15 +2,47 @@ import { type EditorView, WidgetType } from "@uiw/react-codemirror";
 
 import { isBoard } from "~/lib/notes/boards";
 import { getImageId, type ImageLayout } from "~/lib/notes/note-images";
+import type { NoteImage } from "~/schemas/notes/images";
 
 import { rememberBoard } from "../boards/note-boards";
 import { findImage, type ImageInText } from "./find-image";
+import { createImageIcon } from "./image-icon";
 import { noteImagesFacet, openImage } from "./note-images";
 
 const REMOTE_IMAGE = /^(?:https?:\/\/|data:image\/)/i;
 
 // The sizes of the images shown before, so one that comes back in view has its place from the start and moves no text.
 const imageSizes = new Map<string, { width: number; height: number }>();
+
+const rememberSize = (
+  address: string,
+  { naturalWidth: width, naturalHeight: height }: HTMLImageElement,
+) => {
+  // An SVG can have no size of its own.
+  if (width > 0 && height > 0) imageSizes.set(address, { width, height });
+};
+
+// For an image that is about to be added, so it has its place before it is shown.
+export function readImageSize({
+  id,
+  file,
+}: {
+  id: NoteImage["id"];
+  file: Blob;
+}) {
+  return new Promise<void>((resolve) => {
+    const image = new Image();
+    const finish = () => {
+      URL.revokeObjectURL(image.src);
+      rememberSize(`/image/${id}`, image);
+      resolve();
+    };
+    image.onload = finish;
+    // Without a size it is shown all the same.
+    image.onerror = finish;
+    image.src = URL.createObjectURL(file);
+  });
+}
 
 export class ImageWidget extends WidgetType {
   readonly address: string;
@@ -105,15 +137,14 @@ export class ImageWidget extends WidgetType {
     const id = getImageId(this.address);
 
     setSize();
+    // Only in a place that has its size.
+    const icon = imageSizes.has(this.address) ? createImageIcon() : null;
+    if (icon) wrapper.append(icon);
     image.onload = () => {
       // The browser keeps what it has shown.
       if (id) URL.revokeObjectURL(image.src);
-      // An SVG can have no size of its own.
-      if (image.naturalWidth > 0 && image.naturalHeight > 0)
-        imageSizes.set(this.address, {
-          width: image.naturalWidth,
-          height: image.naturalHeight,
-        });
+      rememberSize(this.address, image);
+      icon?.remove();
       setSize();
       view.requestMeasure();
     };

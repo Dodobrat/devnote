@@ -4,7 +4,13 @@ import {
   type Range,
 } from "@uiw/react-codemirror";
 
-import type { SyntaxNode, TextRange } from "../syntax-tree";
+import {
+  getChild,
+  getChildren,
+  isNode,
+  type SyntaxNode,
+  type TextRange,
+} from "../syntax-tree";
 
 // Draws a table as a browser would, and keeps it plain text: each line is a grid, and all of them have the same columns, worked out
 // from the text of the whole table. The columns of a real one would change with the rows that CodeMirror has in the page.
@@ -41,9 +47,9 @@ const parseRow = ({
   const start = node.from;
   const text = doc.sliceString(start, to);
   // The line below the header is one node, without its pipes.
-  const pipes = node.type.is("TableDelimiter")
+  const pipes = isNode(node, "TableDelimiter")
     ? [...text.matchAll(/\|/g)].map(({ index }) => start + index)
-    : node.getChildren("TableDelimiter").map((pipe) => pipe.from);
+    : getChildren(node, "TableDelimiter").map((pipe) => pipe.from);
 
   const hasFirstPipe = pipes[0] === start;
   const cells: TextRange[] = [];
@@ -100,15 +106,15 @@ export function createTableDecorations({
   // These go around every other decoration, so each is one element in the grid.
   const cells: Range<Decoration>[] = [];
 
-  const headerNode = table.getChild("TableHeader");
-  const separatorNode = table.getChild("TableDelimiter");
+  const headerNode = getChild(table, "TableHeader");
+  const separatorNode = getChild(table, "TableDelimiter");
   if (!headerNode || !separatorNode) return { lines, hiddenSpaces, cells };
 
   const header = parseRow({ state, node: headerNode });
   const separator = parseRow({ state, node: separatorNode });
-  const rows = table
-    .getChildren("TableRow")
-    .map((node) => parseRow({ state, node }));
+  const rows = getChildren(table, "TableRow").map((node) =>
+    parseRow({ state, node }),
+  );
   const allRows = [header, separator, ...rows];
 
   const getText = ({ from, to }: TextRange) => doc.sliceString(from, to).trim();
@@ -198,8 +204,8 @@ export function createTableDecorations({
       });
     });
 
-    if (row.cells.length > columnCount)
-      addCell(EXTRA_CELLS, { from: row.cells[columnCount].from, to: row.to });
+    const extraCell = row.cells[columnCount];
+    if (extraCell) addCell(EXTRA_CELLS, { from: extraCell.from, to: row.to });
   }
 
   return { lines, hiddenSpaces, cells };

@@ -15,8 +15,8 @@ import {
   folderSchema,
   type FolderUpdate,
   folderUpdateSchema,
+  storedFolderSchema,
 } from "~/schemas/notes/folders";
-import { noteSchema } from "~/schemas/notes/notes";
 
 import { byOrder, putInOrder, UNORDERED } from "./order";
 
@@ -32,17 +32,23 @@ const getOrThrow = async (
 ) => {
   const folder = await transaction.objectStore("folders").get(id);
   if (!folder) throw new StorageError("errorStorageFolderNotFound");
-  return folder;
+  return storedFolderSchema.parse(folder);
 };
 
+const listAll = async (transaction: FoldersTransaction) =>
+  storedFolderSchema
+    .array()
+    .parse(await transaction.objectStore("folders").getAll())
+    .sort(byOrder);
+
+// The folders are not checked: most of them only get a new number, and a bad one must not stop a change to another.
 const putFoldersInOrder = (
   transaction: FoldersTransaction,
   folders: readonly Folder[],
 ) =>
   putInOrder({
     items: folders,
-    put: (folder) =>
-      transaction.objectStore("folders").put(folderSchema.parse(folder)),
+    put: (folder) => transaction.objectStore("folders").put(folder),
   });
 
 // Puts a new or a moved folder at `index` of the folders in its parent.
@@ -50,17 +56,15 @@ const placeFolder = async (
   transaction: FoldersTransaction,
   { folder, index }: { folder: Folder; index: number },
 ) => {
-  const folders = await transaction.objectStore("folders").getAll();
+  const folders = await listAll(transaction);
   const path = getFolderPath({ folders, id: folder.parentId });
   if (!path) throw new StorageError("errorStorageFolderNotFound");
   if (path.some(({ id }) => id === folder.id))
     throw new StorageError("errorStorageFolderInItself");
 
-  const siblings = folders
-    .filter(
-      ({ id, parentId }) => parentId === folder.parentId && id !== folder.id,
-    )
-    .sort(byOrder);
+  const siblings = folders.filter(
+    ({ id, parentId }) => parentId === folder.parentId && id !== folder.id,
+  );
   await putFoldersInOrder(
     transaction,
     siblings.toSpliced(index, 0, { ...folder, order: UNORDERED }),
@@ -71,7 +75,7 @@ export const foldersApi = {
   // Every folder; those with the same parent are in the user's order.
   list: async (): Promise<Folder[]> => {
     const folders = await (await getDatabase()).getAll("folders");
-    return folderSchema.array().parse(folders.sort(byOrder));
+    return storedFolderSchema.array().parse(folders).sort(byOrder);
   },
 
   // A new folder goes last of the folders in its parent. Returns its id.
@@ -79,14 +83,14 @@ export const foldersApi = {
     writeFolders(async (transaction) => {
       const id = uuid();
       await placeFolder(transaction, {
-        folder: {
+        folder: folderSchema.parse({
           id,
           name,
           parentId,
           order: UNORDERED,
           icon: null,
           color: null,
-        },
+        } satisfies Folder),
         index: LAST_INDEX,
       });
       return id;
@@ -114,12 +118,10 @@ export const foldersApi = {
         index,
       });
       if (folder.parentId === parentId) return;
-      const leftFolders = await transaction.objectStore("folders").getAll();
+      const leftFolders = await listAll(transaction);
       await putFoldersInOrder(
         transaction,
-        leftFolders
-          .filter((other) => other.parentId === folder.parentId)
-          .sort(byOrder),
+        leftFolders.filter((other) => other.parentId === folder.parentId),
       );
     }),
 
@@ -127,10 +129,9 @@ export const foldersApi = {
   delete: (id: Folder["id"]) =>
     writeFolders(async (transaction) => {
       const { parentId } = await getOrThrow(transaction, id);
-      const foldersStore = transaction.objectStore("folders");
-      await foldersStore.delete(id);
+      await transaction.objectStore("folders").delete(id);
 
-      const folders = (await foldersStore.getAll()).sort(byOrder);
+      const folders = await listAll(transaction);
       await putFoldersInOrder(transaction, [
         ...folders.filter((folder) => folder.parentId === parentId),
         ...folders
@@ -150,7 +151,7 @@ export const foldersApi = {
             order: UNORDERED,
           })),
         ],
-        put: (note) => notesStore.put(noteSchema.parse(note)),
+        put: (note) => notesStore.put(note),
       });
     }),
 };

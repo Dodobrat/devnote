@@ -14,12 +14,6 @@ import { PageContent } from "~/components/route/page-content";
 import { PageHeader } from "~/components/route/page-header";
 import { ShortcutsDialog } from "~/components/shortcuts/shortcuts-dialog";
 import { Button } from "~/components/ui/button";
-import {
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldTitle,
-} from "~/components/ui/field";
 import { useTheme } from "~/hooks/use-theme";
 import type { SidebarSide, Theme } from "~/schemas/preferences";
 import {
@@ -31,6 +25,7 @@ import {
 } from "~/store/atoms";
 
 import { type Choice, ChoiceSetting } from "./choice-setting";
+import { SettingRow } from "./setting-row";
 import { SettingsGroup } from "./settings-group";
 import { SwitchSetting } from "./switch-setting";
 
@@ -107,19 +102,15 @@ function ShortcutsSetting() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <Field
-      orientation="horizontal"
-      className="p-4 has-[>[data-slot=field-content]]:items-center"
+    <SettingRow
+      title={t("shortcutsTitle")}
+      description={t("settingsShortcutsDescription")}
     >
-      <FieldContent>
-        <FieldTitle>{t("shortcutsTitle")}</FieldTitle>
-        <FieldDescription>{t("settingsShortcutsDescription")}</FieldDescription>
-      </FieldContent>
       <Button variant="outline" onClick={() => setIsOpen(true)}>
         {t("settingsShortcutsShow")}
       </Button>
-      <ShortcutsDialog open={isOpen} onOpenChange={setIsOpen} />
-    </Field>
+      <ShortcutsDialog open={isOpen} onClose={() => setIsOpen(false)} />
+    </SettingRow>
   );
 }
 
@@ -127,17 +118,13 @@ function ChangelogSetting() {
   const { t } = useTranslation();
 
   return (
-    <Field
-      orientation="horizontal"
-      className="p-4 has-[>[data-slot=field-content]]:items-center"
+    <SettingRow
+      title={t("navChangelog")}
+      description={t("settingsChangelogDescription")}
     >
-      <FieldContent>
-        <FieldTitle>{t("navChangelog")}</FieldTitle>
-        <FieldDescription>{t("settingsChangelogDescription")}</FieldDescription>
-      </FieldContent>
       <ButtonLink to="/app/changelog" variant="outline">
         {t("settingsChangelogShow")}
       </ButtonLink>
-    </Field>
+    </SettingRow>
   );
 }

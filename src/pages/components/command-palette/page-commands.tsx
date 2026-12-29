@@ -9,6 +9,7 @@ import {
   RecycleIcon,
   SettingsIcon,
   StickyNotePlusIcon,
+  WaypointsIcon,
 } from "lucide-react";
 
 import {
@@ -24,6 +25,7 @@ export const PAGES_PREFIX = "/";
 const APP_PAGES = [
   { to: "/app/activity", label: "navActivity", Icon: ActivityIcon },
   { to: "/app/changelog", label: "navChangelog", Icon: GitMergeIcon },
+  { to: "/app/map", label: "navMap", Icon: WaypointsIcon },
   { to: "/app/settings", label: "navSettings", Icon: SettingsIcon },
   { to: "/app/trash", label: "navTrash", Icon: RecycleIcon },
 ] as const satisfies readonly {

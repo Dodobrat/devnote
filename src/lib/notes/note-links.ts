@@ -20,7 +20,32 @@ export function createNoteLink({ id, title }: Pick<Note, "id" | "title">) {
 }
 
 // What a drag of a note carries: the link, for the text it is dropped in.
-export const NOTE_LINK_DRAG_TYPE = "application/x-devnote-note-link";
+const LINK_DRAG_TYPE = "application/x-devnote-note-link";
+// Before the id of the note, which is in the type itself: until the drop, a browser tells only the types of what is dragged.
+const ID_DRAG_TYPE = "application/x-devnote-note-id.";
+
+export function setDraggedLink({
+  data,
+  id,
+  link,
+}: {
+  data: DataTransfer;
+  id: Note["id"];
+  link: string;
+}) {
+  data.setData(LINK_DRAG_TYPE, link);
+  data.setData(ID_DRAG_TYPE + id, id);
+}
+
+export function getDraggedNoteId(data: DataTransfer | null) {
+  const type = data?.types.find((type) => type.startsWith(ID_DRAG_TYPE));
+  return type?.slice(ID_DRAG_TYPE.length) ?? null;
+}
+
+// Only known at the drop.
+export function getDroppedLink(data: DataTransfer | null) {
+  return data?.getData(LINK_DRAG_TYPE) ?? "";
+}
 
 // The title in a link, without the escapes it is stored with.
 export function unescapeLinkTitle(title: string) {
@@ -45,6 +70,11 @@ export function renameNoteLinks({
   );
 }
 
+// The ids of the notes a text links to.
+export function listLinkedIds(text: string) {
+  return Array.from(text.matchAll(NOTE_LINK), ([, , id = ""]) => id);
+}
+
 // The notes with a link to one of these, without these themselves.
 export function listLinkingNotes({
   notes,
@@ -57,8 +87,6 @@ export function listLinkingNotes({
   return notes.filter(
     ({ id, note }) =>
       !linkedIds.has(id) &&
-      [...note.matchAll(NOTE_LINK)].some(([, , linkedId]) =>
-        linkedIds.has(linkedId),
-      ),
+      listLinkedIds(note).some((linkedId) => linkedIds.has(linkedId)),
   );
 }

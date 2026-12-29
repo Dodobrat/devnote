@@ -3,12 +3,17 @@ import {
   type EditorState,
   EditorView,
   type Extension,
-  keymap,
 } from "@uiw/react-codemirror";
 
+import { EDITOR_KEYS } from "~/constants/keyboard";
+
+import { createKeymap } from "../create-keymap";
 import {
   findCodeBlock,
   findNodeAround,
+  getChild,
+  getChildren,
+  isNode,
   listNodes,
   parseWholeText,
   type SyntaxNode,
@@ -24,8 +29,8 @@ export const FOOTNOTE_CLASS = "cm-footnote";
 
 // The label of a reference, or the one a definition starts with, is between its marks.
 export function getFootnoteLabel(node: SyntaxNode) {
-  const [open, close] = node.getChildren("FootnoteMark");
-  return { from: open.to, to: close.from };
+  const [open, close] = getChildren(node, "FootnoteMark");
+  return { from: open?.to ?? node.from, to: close?.from ?? node.to };
 }
 
 // The reference that is at a position, or beside it.
@@ -62,11 +67,14 @@ const followFootnote = (view: EditorView, pos: number) => {
   const textFrom = findFootnoteReference(state, pos)?.textFrom;
   if (textFrom !== undefined) return goTo(view, textFrom);
 
-  const label = findNodeAround({
-    state,
-    range: { from: pos, to: pos },
-    names: ["FootnoteDefinition"],
-  })?.getChild("FootnoteLabel");
+  const label = getChild(
+    findNodeAround({
+      state,
+      range: { from: pos, to: pos },
+      names: ["FootnoteDefinition"],
+    }),
+    "FootnoteLabel",
+  );
   if (!label) return false;
   const getLabelText = (node: SyntaxNode) => {
     const { from, to } = getFootnoteLabel(node);
@@ -77,7 +85,7 @@ const followFootnote = (view: EditorView, pos: number) => {
     enter: ({ node }) => {
       if (
         referenceEnd === undefined &&
-        node.type.is("FootnoteReference") &&
+        isNode(node, "FootnoteReference") &&
         isSameLabel(getLabelText(node), getLabelText(label))
       )
         referenceEnd = node.to;
@@ -132,9 +140,9 @@ export const footnotes: Extension = [
       return followFootnote(view, view.posAtDOM(element));
     },
   }),
-  keymap.of([
+  createKeymap([
     {
-      key: "Alt-Enter",
+      key: EDITOR_KEYS.openAtCursor,
       run: (view) => followFootnote(view, view.state.selection.main.head),
     },
   ]),

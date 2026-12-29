@@ -7,7 +7,6 @@ import {
   type EditorState,
   type EditorView,
   type Extension,
-  keymap,
   Prec,
   showTooltip,
   type TooltipView,
@@ -28,11 +27,12 @@ import {
 
 import { IconActionButton } from "~/components/buttons/icon-action-button";
 import { TooltipProvider } from "~/components/ui/tooltip";
-import { KEYS } from "~/constants/keyboard";
 import { TOOLTIP_DELAY_MS } from "~/constants/tooltip";
+import { isKey } from "~/lib/keyboard";
 import { IMAGE_LAYOUTS, type ImageLayout } from "~/lib/notes/note-images";
 
 import { getBoardId } from "../boards/note-boards";
+import { createKeymap } from "../create-keymap";
 import {
   editImageAtCursor,
   findSelectedImage,
@@ -118,7 +118,7 @@ const selectedImageTooltip = showTooltip.compute(
 
 export const imageToolbar: Extension = [
   selectedImageTooltip,
-  Prec.high(keymap.of([{ key: "Tab", run: focusImageToolbar }])),
+  Prec.high(createKeymap([{ key: "Tab", run: focusImageToolbar }])),
 ];
 
 function ImageToolbar({
@@ -139,7 +139,7 @@ function ImageToolbar({
       onMouseDown={(event) => event.preventDefault()}
       // While it goes down: the tooltip of the focused button closes with Escape, and then stops it.
       onKeyDownCapture={(event) => {
-        if (event.key === KEYS.escape) view.focus();
+        if (isKey(event, "Escape")) view.focus();
       }}
     >
       <ToggleGroup

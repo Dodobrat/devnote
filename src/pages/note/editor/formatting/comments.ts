@@ -1,11 +1,19 @@
 import { toggleBlockComment, toggleComment } from "@codemirror/commands";
 import type { Command, EditorState } from "@uiw/react-codemirror";
 
-import { findCodeBlock, findNodeAround, type TextRange } from "../syntax-tree";
+import {
+  findCodeBlock,
+  findNodeAround,
+  type NodeName,
+  type TextRange,
+} from "../syntax-tree";
 import { insertSnippet } from "./text-edits";
 
 // In a line, and on lines of its own.
-const COMMENT_NODES = ["Comment", "CommentBlock"];
+const COMMENT_NODES = [
+  "Comment",
+  "CommentBlock",
+] as const satisfies readonly NodeName[];
 const COMMENT_END = "-->";
 
 // A comment is one of HTML, `<!-- text -->`, which every app that shows markdown leaves out.
@@ -33,7 +41,8 @@ export function getCommentMarks({
   const endIndex = text.indexOf(COMMENT_END, openEnd);
   if (endIndex < 0)
     return { open: { from, to: from + openEnd }, close: { from: to, to } };
-  const hasSpace = endIndex > openEnd && /[ \t]/.test(text[endIndex - 1]);
+  const hasSpace =
+    endIndex > openEnd && /[ \t]/.test(text.charAt(endIndex - 1));
   return {
     open: { from, to: from + openEnd },
     close: {

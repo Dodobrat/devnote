@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import { useAtom, useAtomValue } from "jotai";
 
 import { SidebarRail, useSidebar } from "~/components/ui/sidebar";
-import { KEYS } from "~/constants/keyboard";
 import { SIDEBAR_MAX_WIDTH, SIDEBAR_MIN_WIDTH } from "~/constants/sidebar";
+import { isKey } from "~/lib/keyboard";
 import { sidebarSideAtom, sidebarWidthAtom } from "~/store/atoms";
 
 const KEY_STEP_REM = 1;
@@ -76,7 +76,11 @@ export function SidebarResizeRail() {
         toggleSidebar();
       }}
       onKeyDown={(event) => {
-        const step = { [KEYS.arrowLeft]: -1, [KEYS.arrowRight]: 1 }[event.key];
+        const step = isKey(event, "ArrowLeft")
+          ? -1
+          : isKey(event, "ArrowRight")
+            ? 1
+            : 0;
         if (!step || !open) return;
         event.preventDefault();
         resize(

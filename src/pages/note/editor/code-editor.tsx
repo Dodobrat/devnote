@@ -1,17 +1,18 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import CodeMirror, { EditorView } from "@uiw/react-codemirror";
 import { cn } from "cn";
 import { useAtomValue } from "jotai";
 
-import { useDocumentKeyDown } from "~/hooks/use-document-keydown";
+import { APP_HOTKEYS } from "~/constants/keyboard";
 import { useTheme } from "~/hooks/use-theme";
-import { isSaveKey } from "~/lib/keyboard";
 import { containedWidthAtom } from "~/store/atoms";
 
 import { BoardDialog } from "./boards/board-dialog";
 import { openBoardFacet, type OpenedBoard } from "./boards/note-boards";
 import { codeResults } from "./code-runner/code-results";
+import { dropZone } from "./drop-zone";
 import { EDITOR_THEMES } from "./editor-themes";
 import { footnotePreviews } from "./footnotes/footnote-previews";
 import { footnotes } from "./footnotes/footnotes";
@@ -45,6 +46,9 @@ const BASIC_SETUP = {
   foldKeymap: false,
   foldGutter: false,
   lintKeymap: false,
+  dropCursor: false,
+  // `markdownCompletions` has it, and its keys have to come before those of this one.
+  autocompletion: false,
 } as const;
 
 // Where a line that is scrolled to stops. At the top below the toolbar, which is over the text and has its height as padding, and
@@ -102,11 +106,7 @@ export function CodeEditor({
   const [activeFormats, setActiveFormats] = useState<Format[]>([]);
 
   // On the document: saving also works with the focus outside the editor.
-  useDocumentKeyDown((event) => {
-    if (!isSaveKey(event)) return;
-    event.preventDefault();
-    onSave();
-  });
+  useHotkey(APP_HOTKEYS.saveNote, () => onSave());
 
   return (
     <div className="relative h-full">
@@ -132,6 +132,8 @@ export function CodeEditor({
         basicSetup={BASIC_SETUP}
         placeholder={placeholder ?? t("editorPlaceholder")}
         extensions={[
+          // First, so that Enter picks a completion before it continues a task.
+          markdownCompletions(t),
           markdownLanguageSupport,
           markdownPreview,
           hyperlinks,
@@ -146,13 +148,13 @@ export function CodeEditor({
           storedImages,
           openBoardFacet.of(setOpenedBoard),
           imageToolbar,
+          dropZone(t),
           hasLineNumbers ? lineNumbers : [],
           searchPanel,
           goToLinePanel,
           editorScrollMargins,
           editorKeyBindings,
           formattingKeyBindings,
-          markdownCompletions(t),
           // On the text field itself: a prop would name the element around it.
           EditorView.contentAttributes.of({ "aria-label": t("editorLabel") }),
         ]}

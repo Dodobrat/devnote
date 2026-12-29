@@ -5,6 +5,10 @@ import type { NoteImage } from "~/schemas/notes/images";
 const IMAGE_ADDRESS = /\/image\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})/g;
 const IMAGE = /!\[((?:\\.|[^\\\]\n])*)\]\([^)\n]*\)/g;
 
+// A file, or what a drag tells of one.
+export const isImage = ({ type }: Pick<File, "type">) =>
+  type.startsWith("image/");
+
 export function createImageMarkdown({
   id,
   fileName,
@@ -16,7 +20,9 @@ export function createImageMarkdown({
 }
 
 export function listImageIds(text: string) {
-  return [...new Set([...text.matchAll(IMAGE_ADDRESS)].map(([, id]) => id))];
+  return [
+    ...new Set([...text.matchAll(IMAGE_ADDRESS)].flatMap(([, id]) => id ?? [])),
+  ];
 }
 
 export function getImageId(address: string) {

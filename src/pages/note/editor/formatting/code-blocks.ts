@@ -2,6 +2,9 @@ import type { Command, EditorState, EditorView } from "@uiw/react-codemirror";
 
 import {
   findNodeAround,
+  getChild,
+  getChildren,
+  isNode,
   parseWholeText,
   type SyntaxNode,
   type TextRange,
@@ -34,7 +37,7 @@ export function setCodeLanguage({
   tag: string;
 }) {
   const { state } = view;
-  const from = findFencedCode(state, range)?.getChild("CodeMark")?.to;
+  const from = getChild(findFencedCode(state, range), "CodeMark")?.to;
   if (from === undefined) return false;
   const info = state.sliceDoc(from, state.doc.lineAt(from).to);
   const to = from + (/^\s*\S*/.exec(info)?.[0].length ?? 0);
@@ -44,26 +47,27 @@ export function setCodeLanguage({
 
 export function findBlockAt(state: EditorState, pos: number) {
   let node: SyntaxNode | null = parseWholeText(state).resolveInner(pos, -1);
-  while (node && !node.type.is("FencedCode")) node = node.parent;
+  while (node && !isNode(node, "FencedCode")) node = node.parent;
   return node;
 }
 
 // Without a closing mark, a block goes on to the end of the text.
 export const isBlockClosed = (block: SyntaxNode) =>
-  block.getChildren("CodeMark").length > 1;
+  getChildren(block, "CodeMark").length > 1;
 
 // The language of a block, as it is written after its first mark.
 export function getCodeTag(state: EditorState, block: SyntaxNode) {
-  const info = block.getChild("CodeInfo");
-  return info ? state.sliceDoc(info.from, info.to).split(/\s/, 1)[0] : "";
+  const info = getChild(block, "CodeInfo");
+  return info
+    ? (state.sliceDoc(info.from, info.to).split(/\s/, 1)[0] ?? "")
+    : "";
 }
 
 // The code in the block at a position, without the marks of a quote that the block is in.
 export function getBlockCode(state: EditorState, pos: number) {
   const block = findBlockAt(state, pos);
   if (!block) return null;
-  return block
-    .getChildren("CodeText")
+  return getChildren(block, "CodeText")
     .map(({ from, to }) => state.sliceDoc(from, to))
     .join("");
 }
@@ -77,6 +81,8 @@ export function setCodeBlock(tag: string): Command {
     const from = doc.lineAt(selection.main.from).from;
     const to = doc.lineAt(selection.main.to).to;
     const firstLine = `\`\`\`${tag}\n`;
+    // On an empty line both marks go in at the cursor, which then belongs between them.
+    const offset = from === to ? firstLine.length : 0;
     const changes = state.changes([
       { from, insert: firstLine },
       { from: to, insert: "\n```" },
@@ -85,11 +91,8 @@ export function setCodeBlock(tag: string): Command {
       changes,
       selection: {
         anchor:
-          changes.mapPos(selection.main.from, from === to ? -1 : 1) +
-          (from === to ? firstLine.length : 0),
-        head:
-          changes.mapPos(selection.main.to, -1) +
-          (from === to ? firstLine.length : 0),
+          changes.mapPos(selection.main.from, from === to ? -1 : 1) + offset,
+        head: changes.mapPos(selection.main.to, -1) + offset,
       },
       scrollIntoView: true,
       userEvent: "input",
@@ -116,16 +119,16 @@ export const removeCodeBlock: Command = (view) => {
   if (!block) return false;
   const firstLine = doc.lineAt(block.from);
   const lastLine = doc.lineAt(block.to);
-  const isClosed = isBlockClosed(block);
+  // Also the line break before it, unless the first mark took it.
+  const lastLineFrom =
+    lastLine.number > firstLine.number + 1 ? lastLine.from - 1 : lastLine.from;
   dispatchChanges({
     view,
     changes: [
       { from: block.from, to: Math.min(firstLine.to + 1, doc.length) },
-      ...(isClosed && lastLine.number > firstLine.number + 1
-        ? [{ from: lastLine.from - 1, to: lastLine.to }]
-        : isClosed
-          ? [{ from: lastLine.from, to: lastLine.to }]
-          : []),
+      ...(isBlockClosed(block)
+        ? [{ from: lastLineFrom, to: lastLine.to }]
+        : []),
     ],
   });
   return true;

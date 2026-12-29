@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import { ConfirmDialog } from "~/components/dialogs/confirm-dialog";
+import { ConfirmMutationDialog } from "~/components/dialogs/confirm-mutation-dialog";
 import { TRASH_DAYS } from "~/constants/trash";
 import { useDeleteNotes } from "~/hooks/notes/use-delete-notes";
 import type { Note } from "~/schemas/notes/notes";
@@ -50,23 +50,18 @@ export function NoteDialogs({
         open={openDialog === "lock"}
         onClose={onClose}
       />
-      <ConfirmDialog
+      <ConfirmMutationDialog
         open={openDialog === "delete"}
         title={t("noteDeleteTitle")}
         description={t("noteDeleteDescription", { days: TRASH_DAYS })}
         confirmLabel={t("delete")}
-        cancelLabel={t("cancel")}
-        pending={deleteMutation.isPending}
+        mutation={deleteMutation}
         pendingLabel={t("deleting")}
-        error={deleteMutation.error}
         onConfirm={() => deleteMutation.mutate([note.id])}
-        onCancel={() => {
-          onClose();
-          deleteMutation.reset();
-        }}
+        onCancel={onClose}
       >
         <LinkingNotes ids={[note.id]} />
-      </ConfirmDialog>
+      </ConfirmMutationDialog>
     </>
   );
 }

@@ -12,7 +12,7 @@ paths:
 ## Components
 
 - `components/ui/` is generated: stock shadcn (`base-vega`, neutral) with the fewest changes. Compose it, do not hand-patch it.
-  Its files stay complete: do not delete the parts nothing uses. The only edits are `t()` for its built-in text, `sidebarOpenAtom` as the state of the sidebar, `isLetterKey` for its shortcuts, safe areas, dialogs that scroll, and container queries instead of `sm:`/`md:` (see Styling). Add one
+  Its files stay complete: do not delete the parts nothing uses. The only edits are `t()` for its built-in text, `sidebarOpenAtom` as the state of the sidebar, `useHotkey` for its shortcut, safe areas, dialogs that scroll, and container queries instead of `sm:`/`md:` (see Styling). Add one
   with `npx shadcn@latest add <name>`, then `npm run ui:theme src/components/ui/<name>.tsx` (drops `dark:` classes),
   `npm run lint:tw-canonical -- --fix` and `npm run rules:fix`, and review the diff. It is built on Base UI, not Radix: `render`
   instead of `asChild`.
@@ -26,12 +26,13 @@ paths:
 - A link that looks like a button is a `ButtonLink`. Never `Button` with `render={<Link />}`: Base UI then gives the link
   `role="button"`, and screen readers announce a button.
 - An icon button is an `IconActionButton` (tooltip and accessible name in one), one that opens a menu an `IconMenuTrigger`, one
-  that sends a request a `PendingButton`.
+  that sends a request a `PendingButton`. Any other icon with a tooltip, such as a link, goes in a `ButtonTooltip`.
 - Conditional rendering with a number uses a comparison (`count > 0 && ...`): `0` is rendered.
 
 ## Dialogs
 
-- A `Dialog` on every screen size; no drawers. A question before something is lost is a `ConfirmDialog`.
+- A `TitledDialog` on every screen size; no drawers. A question before something is lost is a `ConfirmDialog`, and a
+  `ConfirmMutationDialog` when the answer sends a request.
 - Long content goes in `DialogBody`, which scrolls between the header and the footer.
 - A dialog opened from a menu is rendered next to the menu, not in it: the menu unmounts when it closes.
 

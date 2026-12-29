@@ -4,17 +4,20 @@ import {
   EditorView,
   type Extension,
   Facet,
-  keymap,
 } from "@uiw/react-codemirror";
 
+import { EDITOR_KEYS } from "~/constants/keyboard";
 import {
   createImageAddress,
   type ImageLayout,
+  isImage,
   parseImageAddress,
 } from "~/lib/notes/note-images";
 import type { NoteImage } from "~/schemas/notes/images";
 
 import { getBoardId, openBoardFacet } from "../boards/note-boards";
+import { createKeymap } from "../create-keymap";
+import { dropZoneField } from "../drop-zone";
 import { findImage } from "./find-image";
 
 type NoteImages = {
@@ -57,7 +60,7 @@ export function setImageLayout({
 }
 
 // Selects the description, which shows the text of the image.
-export function editImage({ view, pos }: { view: EditorView; pos: number }) {
+function editImage({ view, pos }: { view: EditorView; pos: number }) {
   const image = findImage({ state: view.state, pos });
   if (!image) return false;
   const { from, to, before, after } = image.description;
@@ -80,8 +83,6 @@ export function openImage({ view, pos }: { view: EditorView; pos: number }) {
   return true;
 }
 
-const isImage = ({ type }: File) => type.startsWith("image/");
-
 const addImages = (view: EditorView, data: DataTransfer | null) => {
   const files = [...(data?.files ?? [])].filter(isImage);
   if (files.length === 0) return false;
@@ -99,7 +100,9 @@ const imageFiles = EditorView.domEventHandlers({
     view.focus();
     view.dispatch({
       selection: {
-        anchor: view.posAtCoords({ x: event.clientX, y: event.clientY }, false),
+        anchor:
+          view.state.field(dropZoneField, false)?.pos ??
+          view.posAtCoords({ x: event.clientX, y: event.clientY }, false),
       },
     });
     return addImages(view, event.dataTransfer);
@@ -114,5 +117,5 @@ export const openImageAtCursor: Command = (view) =>
 
 export const noteImages: Extension = [
   imageFiles,
-  keymap.of([{ key: "Alt-Enter", run: openImageAtCursor }]),
+  createKeymap([{ key: EDITOR_KEYS.openAtCursor, run: openImageAtCursor }]),
 ];

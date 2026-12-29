@@ -9,6 +9,7 @@ import {
   type NoteImage,
   noteImageSchema,
 } from "~/schemas/notes/images";
+import { storedNoteSchema } from "~/schemas/notes/notes";
 
 // How long an image is kept once no note shows it: it can be in a text that is not saved yet, or come back with an undo.
 const UNUSED_IMAGE_DAYS = 7;
@@ -41,11 +42,11 @@ export const imagesApi = {
   // Counts from when an image was first found unused, not from when it was added: an old one can have been cut a moment ago.
   deleteUnused: () =>
     writeInTransaction(["images", "notes", "trash"], async (transaction) => {
-      const notes = [
+      const notes = storedNoteSchema.array().parse([
         ...(await transaction.objectStore("notes").getAll()),
         // A restored note needs its images.
         ...(await transaction.objectStore("trash").getAll()),
-      ];
+      ]);
       const usedIds = new Set(notes.flatMap(({ note }) => listImageIds(note)));
       const now = new Date();
       const lastDate = subDays(now, UNUSED_IMAGE_DAYS);

@@ -50,6 +50,15 @@ only as `react-data.md` says. What is read from local storage may be old, hand-e
   day: autosave would make a count of saves meaningless.
 - Time is counted by `lib/record-time.ts`, started in `main.tsx`, and only while the window has the focus and gets some input.
 
+## Map of notes
+
+- `pages/app/map/`. React renders the nodes and lines once per change of the notes. `lib/map-view.ts` places and moves them on the page itself:
+  with state, each frame would render the whole map.
+- The layout is ours (`lib/map-layout.ts`), without a library. A step compares every two notes: with 300 notes it takes 0.4 ms, and with 1000
+  some 2 ms. It starts from the same places each time, so the same notes give the same map, and no place is stored. The opening is worked out before the
+  first paint, and the browser animates it.
+- The links in the text of a locked note are left out, as in the list of the notes that link to one.
+
 ## Locked notes
 
 `lib/notes/note-lock.ts`. The lock keeps a note from being shown by accident, as while the screen is shared. It is no protection from

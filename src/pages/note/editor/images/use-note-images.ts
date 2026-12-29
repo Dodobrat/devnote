@@ -8,6 +8,7 @@ import { normalizeError } from "~/lib/errors";
 import { createImageMarkdown } from "~/lib/notes/note-images";
 import { imageQueryOptions } from "~/queries/notes/images";
 
+import { readImageSize } from "./image-widget";
 import { noteImagesFacet } from "./note-images";
 
 type AddedImages = { view: EditorView; files: readonly File[] };
@@ -18,12 +19,18 @@ export function useNoteImages(): Extension {
   const queryClient = useQueryClient();
   const { mutate } = useMutation({
     mutationFn: ({ files }: AddedImages) => imagesApi.create(files),
-    onSuccess: (ids, { view, files }) => {
+    onSuccess: async (ids, { view, files }) => {
+      await Promise.all(
+        ids.map(async (id, index) => {
+          const file = files[index];
+          if (file) await readImageSize({ id, file });
+        }),
+      );
       // The user has left the note: an image that no note shows is deleted later.
       if (!view.dom.isConnected) return;
       const text = ids
         .map((id, index) =>
-          createImageMarkdown({ id, fileName: files[index].name }),
+          createImageMarkdown({ id, fileName: files[index]?.name ?? "" }),
         )
         .join("\n");
       view.dispatch(view.state.replaceSelection(text), {

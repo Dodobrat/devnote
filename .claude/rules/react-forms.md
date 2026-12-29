@@ -9,7 +9,7 @@ paths:
 # React: forms
 
 `components/form/` wraps TanStack Form. No raw `<form>`, no raw `<input>` in a form, no `useState` per field. Example:
-`components/notes/edit-note-title-dialog.tsx`.
+`components/notes/name-form.tsx`.
 
 - `useAppForm({ ...createDefaultFormValidation(schema), defaultValues, onSubmit })` validates on submit, then on change. Zod
   validates, not the browser: `form.Form` is `noValidate`, stops the submit event (React bubbles it through portals) and handles

@@ -37,6 +37,7 @@ import { useDraft } from "../hooks/use-draft";
 import { useIdle } from "../hooks/use-idle";
 import { useShowFoundText } from "../hooks/use-show-found-text";
 import { continueSavedNewNote } from "../lib/saved-new-note";
+import { LinkedFromMenu } from "./linked-from-menu";
 import { LockedNote } from "./locked-note";
 import { NoteEditor } from "./note-editor";
 import { SaveNoteButton } from "./save-note-button";
@@ -122,15 +123,18 @@ function SavedNote({ note }: { note: Note }) {
         onEditTitle={() => setIsTitleDialogOpen(true)}
         folderId={note.folderId}
         actions={
-          <ButtonGroup>
-            {isUnlocked && (
-              <IconActionButton label={t("noteLockNow")} onClick={hideText}>
-                <LockIcon />
-              </IconActionButton>
-            )}
-            <SaveNoteButton isDirty={isDirty} onSave={save} />
-            <NoteActionsMenu note={note} variant="outline" align="end" />
-          </ButtonGroup>
+          <>
+            <LinkedFromMenu noteId={note.id} />
+            <ButtonGroup>
+              {isUnlocked && (
+                <IconActionButton label={t("noteLockNow")} onClick={hideText}>
+                  <LockIcon />
+                </IconActionButton>
+              )}
+              <SaveNoteButton isDirty={isDirty} onSave={save} />
+              <NoteActionsMenu note={note} variant="outline" align="end" />
+            </ButtonGroup>
+          </>
         }
         saveError={saveMutation.error}
         lockedNote={

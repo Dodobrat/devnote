@@ -10,6 +10,36 @@ import tseslint from "typescript-eslint";
 
 import { noUntypedStringComparison } from "./eslint-rules/no-untyped-string-comparison.js";
 
+// Strings that a library takes unchecked, so a typo compiles. Each has a typed helper.
+const UNTYPED_NAMES = [
+  {
+    selector:
+      "CallExpression[callee.object.name='keymap'][callee.property.name='of']",
+    message: "Use `createKeymap` (create-keymap.ts): its keys are typed.",
+  },
+  {
+    selector:
+      "CallExpression[callee.property.name='is'][arguments.0.type='Literal']",
+    message: "Use `isNode` (syntax-tree.ts): its names are typed.",
+  },
+  {
+    selector: "CallExpression[callee.property.name=/^getChild(ren)?$/]",
+    message:
+      "Use `getChild` or `getChildren` of syntax-tree.ts: their names are typed.",
+  },
+  {
+    selector:
+      "BinaryExpression[operator=/^[!=]==?$/] > MemberExpression[property.name='key']",
+    message: "Use `isKey` (lib/keyboard.ts): its keys are typed.",
+  },
+];
+const NO_DARK_CLASSES = {
+  selector:
+    ":matches(Literal[value=/\\bdark:/], TemplateElement[value.raw=/\\bdark:/])",
+  message:
+    "No `dark:` classes: add a mode token to styles/index.css (`:root` and `.dark`) and use that.",
+};
+
 export default defineConfig([
   globalIgnores([
     "dist",
@@ -74,15 +104,7 @@ export default defineConfig([
     files: ["src/**/*.{ts,tsx}"],
     rules: {
       // Light and dark differ only in the tokens of styles/index.css (the mode tokens), never in `dark:` classes.
-      "no-restricted-syntax": [
-        "error",
-        {
-          selector:
-            ":matches(Literal[value=/\\bdark:/], TemplateElement[value.raw=/\\bdark:/])",
-          message:
-            "No `dark:` classes: add a mode token to styles/index.css (`:root` and `.dark`) and use that.",
-        },
-      ],
+      "no-restricted-syntax": ["error", NO_DARK_CLASSES, ...UNTYPED_NAMES],
     },
   },
   {
@@ -95,6 +117,31 @@ export default defineConfig([
     },
     rules: {
       "@typescript-eslint/no-deprecated": "warn",
+      // A forgotten `await` hides an error, and in `api/` it can end a transaction too early.
+      "@typescript-eslint/await-thenable": "error",
+      "@typescript-eslint/no-floating-promises": "error",
+      "@typescript-eslint/no-misused-promises": "error",
+    },
+  },
+  {
+    // The typed helpers themselves.
+    files: [
+      "src/pages/note/editor/create-keymap.ts",
+      "src/pages/note/editor/syntax-tree.ts",
+    ],
+    rules: { "no-restricted-syntax": ["error", NO_DARK_CLASSES] },
+  },
+  {
+    // `any` that comes from a library turns off every check after it.
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      "@typescript-eslint/no-unsafe-argument": "error",
+      "@typescript-eslint/no-unsafe-assignment": "error",
+      "@typescript-eslint/no-unsafe-call": "error",
+      "@typescript-eslint/no-unsafe-member-access": "error",
+      "@typescript-eslint/no-unsafe-return": "error",
+      "@typescript-eslint/no-non-null-assertion": "error",
+      "@typescript-eslint/switch-exhaustiveness-check": "error",
     },
   },
   {

@@ -1,5 +1,7 @@
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { FormDevtoolsPanel } from "@tanstack/react-form-devtools";
+import { useHotkey } from "@tanstack/react-hotkeys";
+import { HotkeysDevtoolsPanel } from "@tanstack/react-hotkeys-devtools";
 import { ReactQueryDevtoolsPanel } from "@tanstack/react-query-devtools";
 import { Outlet, useNavigate } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
@@ -9,12 +11,11 @@ import { useAtomValue } from "jotai";
 import { SidebarInset, SidebarProvider } from "~/components/ui/sidebar";
 import { Toaster } from "~/components/ui/toast";
 import { TooltipProvider } from "~/components/ui/tooltip";
+import { APP_HOTKEYS } from "~/constants/keyboard";
 import { TOOLTIP_DELAY_MS } from "~/constants/tooltip";
 import { useConnectivityToasts } from "~/hooks/use-connectivity-toasts";
-import { useDocumentKeyDown } from "~/hooks/use-document-keydown";
 import { useServiceWorkerPrompt } from "~/hooks/use-service-worker-prompt";
 import { useApplyTheme } from "~/hooks/use-theme";
-import { isNewNoteKey } from "~/lib/keyboard";
 import { sidebarSideAtom, sidebarWidthAtom } from "~/store/atoms";
 
 import { CommandPalette } from "./command-palette/command-palette";
@@ -28,11 +29,7 @@ export function RootLayout() {
   useApplyTheme();
   useConnectivityToasts();
   useServiceWorkerPrompt();
-  useDocumentKeyDown((event) => {
-    if (!isNewNoteKey(event)) return;
-    event.preventDefault();
-    void navigate({ to: "/note/new" });
-  });
+  useHotkey(APP_HOTKEYS.newNote, () => void navigate({ to: "/note/new" }));
 
   return (
     <>
@@ -71,6 +68,7 @@ export function RootLayout() {
           },
           { name: "TanStack Query", render: <ReactQueryDevtoolsPanel /> },
           { name: "TanStack Form", render: <FormDevtoolsPanel /> },
+          { name: "TanStack Hotkeys", render: <HotkeysDevtoolsPanel /> },
         ]}
       />
     </>

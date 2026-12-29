@@ -180,7 +180,7 @@ Below it
 
 // A note with every format there is, to see them all in one place.
 export async function seedEditorNote(linkedNote: Note) {
-  const [imageId] = await imagesApi.create([
+  const [imageId = ""] = await imagesApi.create([
     new Blob([IMAGE], { type: "image/svg+xml" }),
   ]);
   const { id } = await notesApi.create({

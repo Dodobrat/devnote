@@ -48,6 +48,7 @@ export const en = {
   navNewNote: "Create new note",
   navChangelog: "Changelog",
   navActivity: "Activity",
+  navMap: "Map of notes",
   navSettings: "Settings",
   navTrash: "Trash",
 
@@ -95,6 +96,7 @@ export const en = {
   shortcutsBrowse: "Go to the previous or next one",
   shortcutsToggleFolder: "Open or close a folder",
   shortcutsMoveItem: "Move a note or folder",
+  shortcutsNearestNote: "Go to the nearest note on that side",
   shortcutsHeadings: "Headings 1 to 6",
   shortcutsTaskDone: "Check or uncheck a task",
   shortcutsTaskStarted: "Mark a task as in progress",
@@ -218,6 +220,19 @@ export const en = {
   trashDeleteTitle_other: "Delete {{count}} notes forever?",
   trashDeleteDescription: "This action cannot be undone.",
 
+  // Map of notes
+  mapEmpty: "Your notes and the links between them show here.",
+  mapNoLinks:
+    "Type @ in a note to link it to another one. The links show here as lines.",
+  mapSummary: "{{notes}}, {{links}}",
+  mapNotes_one: "{{count}} note",
+  mapNotes_other: "{{count}} notes",
+  mapLinks_one: "{{count}} link",
+  mapLinks_other: "{{count}} links",
+  mapZoomIn: "Zoom in",
+  mapZoomOut: "Zoom out",
+  mapShowAll: "Show the whole map",
+
   // Activity
   activityMinutes: "{{minutes}}m",
   activityHours: "{{hours}}h {{minutes}}m",
@@ -265,6 +280,8 @@ export const en = {
   noteUntitled: "Untitled Note",
   noteFolder: "In folder",
   noteCreated: "{{title}} was created",
+  noteLinkedFrom_one: "Linked from {{count}} note",
+  noteLinkedFrom_other: "Linked from {{count}} notes",
   noteActions: "Note actions",
   noteCreatedAt: "Created at",
   noteUpdatedAt: "Updated at",
@@ -345,6 +362,8 @@ Paste or drop an image to add it
 {{runnableCode}} adds JavaScript you can run
 {{actions}} finds every action
 {{save}} saves the note`,
+  editorDropNote: "Drop to put the link here",
+  editorDropImage: "Drop to add the image",
   editorSave: "Save note",
   editorSaveFailed: "Failed to save the note",
   editorUnsavedTitle: "Discard unsaved changes?",
@@ -433,6 +452,7 @@ Paste or drop an image to add it
   editorReplaceAll: "Replace All",
 
   // Editor completions
+  completionNoNotes: "No notes at this path",
   completionHeadings: "Headings",
   completionLists: "Lists",
   completionFormatting: "Text Formatting",

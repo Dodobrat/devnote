@@ -3,9 +3,12 @@ import {
   type Command,
   type EditorView,
   type Extension,
-  keymap,
   Prec,
 } from "@uiw/react-codemirror";
+
+import { EDITOR_KEYS } from "~/constants/keyboard";
+
+import { createKeymap } from "./create-keymap";
 
 const addCursor =
   (direction: "up" | "down"): Command =>
@@ -37,21 +40,21 @@ function selectNextLine(view: EditorView) {
 const doNothing: Command = () => true;
 
 export const editorKeyBindings: Extension = [
-  keymap.of([
+  createKeymap([
     {
-      key: "Mod-Alt-ArrowUp",
+      key: EDITOR_KEYS.addCursorAbove,
       linux: "Shift-Alt-ArrowUp",
       run: addCursor("up"),
       preventDefault: true,
     },
     {
-      key: "Mod-Alt-ArrowDown",
+      key: EDITOR_KEYS.addCursorBelow,
       linux: "Shift-Alt-ArrowDown",
       run: addCursor("down"),
       preventDefault: true,
     },
-    { key: "Mod-l", run: selectNextLine, preventDefault: true },
+    { key: EDITOR_KEYS.selectLine, run: selectNextLine, preventDefault: true },
   ]),
   // Over the default one: the app's own shortcut for a new note.
-  Prec.high(keymap.of([{ key: "Mod-Enter", run: doNothing }])),
+  Prec.high(createKeymap([{ key: "Mod-Enter", run: doNothing }])),
 ];

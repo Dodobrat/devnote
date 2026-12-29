@@ -17,6 +17,7 @@ import {
 import { FOOTNOTE_CLASS, getFootnoteLabel } from "../footnotes/footnotes";
 import { getCodeTag, isBlockClosed } from "../formatting/code-blocks";
 import { getCommentMarks } from "../formatting/comments";
+import { HEADING_LEVELS } from "../formatting/line-formats";
 import { type ImageInText, listImages } from "../images/find-image";
 import { ImageWidget } from "../images/image-widget";
 import { getLinkParts } from "../links/find-link";
@@ -25,7 +26,14 @@ import {
   createLinkIcon,
   PLAIN_LINK_TEXT,
 } from "../links/link-decorations";
-import { findCodeBlock, type SyntaxNode } from "../syntax-tree";
+import {
+  findCodeBlock,
+  getChild,
+  getChildren,
+  isNode,
+  type NodeName,
+  type SyntaxNode,
+} from "../syntax-tree";
 import { CodeLanguageWidget } from "./code-language-menu";
 import { COMMENT_START } from "./comment-widget";
 import { createTableDecorations } from "./table-decorations";
@@ -64,7 +72,7 @@ const MARKS = {
 } as const;
 
 const HEADING = /^(?:ATX|Setext)Heading([1-6])$/;
-const HEADING_LINES = [1, 2, 3, 4, 5, 6].map((level) =>
+const HEADING_LINES = HEADING_LEVELS.map((level) =>
   createLineDecoration(`cm-heading-${level}`),
 );
 
@@ -103,13 +111,13 @@ export function createPreview({
   // CodeMirror refuses to hide a line break from here, so what spans lines stays as it is written.
   const isOnOneLine = (from: number, to: number) => to <= doc.lineAt(from).to;
 
-  const addHeading = (node: SyntaxNode, level: number) => {
+  const addHeading = (node: SyntaxNode, headingLine: Decoration) => {
     const line = doc.lineAt(node.from);
     for (let pos = line.from; pos <= node.to; pos = doc.lineAt(pos).to + 1)
-      decorations.push(HEADING_LINES[level - 1].range(doc.lineAt(pos).from));
+      decorations.push(headingLine.range(doc.lineAt(pos).from));
 
     const mark = node.firstChild;
-    if (!mark?.type.is("HeaderMark") || mark.from !== node.from) return;
+    if (!mark || !isNode(mark, "HeaderMark") || mark.from !== node.from) return;
     const spaces = /^[ \t]*/.exec(doc.sliceString(mark.to, line.to))?.[0] ?? "";
     addMark(
       hasCursorIn(line) ? MARKS.shown : HIDDEN,
@@ -214,11 +222,11 @@ export function createPreview({
   };
 
   const addTask = (task: SyntaxNode) => {
-    const marker = task.getChild("TaskMarker");
-    const listMark = task.parent?.getChild("ListMark");
+    const marker = getChild(task, "TaskMarker");
+    const listMark = getChild(task.parent, "ListMark");
     if (!marker || !listMark) return;
     const isBullet =
-      task.parent?.parent?.type.is("BulletList") &&
+      isNode(task.parent?.parent, "BulletList") &&
       isOnOneLine(listMark.from, marker.to);
     const taskState = getTaskState(
       doc.sliceString(marker.from + 1, marker.to - 1),
@@ -252,7 +260,7 @@ export function createPreview({
       // Still being typed: a box would take in all the text below it.
       if (!isBlockClosed(node)) return;
       addLines(LINES.code, node);
-      const marks = node.getChildren("CodeMark");
+      const marks = getChildren(node, "CodeMark");
       const firstLine = doc.lineAt(node.from);
       decorations.push(LINES.codeStart.range(firstLine.from));
       decorations.push(LINES.codeEnd.range(doc.lineAt(node.to).from));
@@ -282,7 +290,7 @@ export function createPreview({
       tableCells.push(...cells);
     };
 
-    const drawNode: Record<string, (node: SyntaxNode) => void> = {
+    const drawNode: Record<string, ((node: SyntaxNode) => void) | undefined> = {
       StrongEmphasis: addInlineFormat,
       Emphasis: addInlineFormat,
       Strikethrough: addInlineFormat,
@@ -302,7 +310,7 @@ export function createPreview({
       Link: addLink,
       Task: addTask,
       ListMark: ({ from, to, parent: item }) => {
-        if (item?.parent?.type.is("BulletList") && !item.getChild("Task"))
+        if (isNode(item?.parent, "BulletList") && !getChild(item, "Task"))
           addMark(MARKS.bullet, from, to);
       },
       Blockquote: (node) => addLines(LINES.quote, node),
@@ -314,13 +322,14 @@ export function createPreview({
       },
       FencedCode: addCodeBlock,
       Table: addTable,
-    };
+    } satisfies Partial<Record<NodeName, (node: SyntaxNode) => void>>;
 
     syntaxTree(state).iterate({
       ...visibleRange,
       enter: ({ name, node }) => {
-        const heading = HEADING.exec(name);
-        if (heading) addHeading(node, Number(heading[1]));
+        const level = HEADING.exec(name)?.[1];
+        const headingLine = level && HEADING_LINES[Number(level) - 1];
+        if (headingLine) addHeading(node, headingLine);
         else drawNode[name]?.(node);
       },
     });

@@ -1,10 +1,7 @@
 import { Button } from "~/components/ui/button";
 import { DropdownMenuTrigger } from "~/components/ui/dropdown-menu";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "~/components/ui/tooltip";
+
+import { ButtonTooltip } from "./button-tooltip";
 
 // `IconActionButton` for a button that opens the `DropdownMenu` it is in.
 export function IconMenuTrigger({
@@ -19,24 +16,15 @@ export function IconMenuTrigger({
   label: string;
 }) {
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <DropdownMenuTrigger
-            render={
-              <Button
-                size="icon"
-                variant={variant}
-                aria-label={label}
-                {...props}
-              />
-            }
-          />
-        }
-      >
-        {children}
-      </TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
-    </Tooltip>
+    <ButtonTooltip
+      label={label}
+      render={
+        <DropdownMenuTrigger
+          render={<Button size="icon" variant={variant} {...props} />}
+        />
+      }
+    >
+      {children}
+    </ButtonTooltip>
   );
 }

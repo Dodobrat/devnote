@@ -12,7 +12,11 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
-import { getRemainingShortcutLabel, getShortcutLabel } from "~/lib/keyboard";
+import {
+  getRemainingShortcutLabel,
+  getShortcutLabel,
+  type HeldModifiers,
+} from "~/lib/keyboard";
 
 import { FORMATTING, type FormattingAction } from "../formatting/formatting";
 import { HEADING_LEVELS, type HeadingLevel } from "../formatting/line-formats";
@@ -39,7 +43,7 @@ export function TextStyleMenu({
   React.ComponentProps<typeof EditorToolbar>,
   "view" | "activeFormats"
 > & {
-  heldModifiers: string;
+  heldModifiers: HeldModifiers;
   onRun: (action: FormattingAction) => void;
 }) {
   const { t } = useTranslation();

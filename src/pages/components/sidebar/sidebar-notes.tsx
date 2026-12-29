@@ -1,15 +1,10 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  keepPreviousData,
-  useQuery,
-  useSuspenseQuery,
-} from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { useAtom } from "jotai";
 import { FolderPlusIcon, SearchIcon } from "lucide-react";
 
 import { IconActionButton } from "~/components/buttons/icon-action-button";
-import { QueryError } from "~/components/feedback/query-error";
 import { ShortcutKey } from "~/components/shortcuts/shortcut-key";
 import {
   SidebarGroup,
@@ -24,7 +19,7 @@ import { ROOT_FOLDER_ID } from "~/constants/folders";
 import { SHORTCUT_LABELS } from "~/lib/keyboard";
 import { buildFoundTree, isTreeEmpty } from "~/lib/notes/note-tree";
 import { foldersQueryOptions } from "~/queries/notes/folders";
-import { noteSearchQueryOptions } from "~/queries/notes/notes";
+import { notesQueryOptions } from "~/queries/notes/notes";
 import { notesSearchAtom } from "~/store/atoms";
 
 import { NewFolderDialog } from "../folder-name-dialog";
@@ -94,18 +89,11 @@ export function SidebarNotes() {
 
 function FoundItems({ search }: { search: string }) {
   const { t } = useTranslation();
-  // Not suspense: the notes found so far stay while the next letter is searched for.
-  const { data: notes, error } = useQuery({
-    ...noteSearchQueryOptions(search),
-    placeholderData: keepPreviousData,
-  });
-
+  const { data: notes } = useSuspenseQuery(notesQueryOptions());
   const { data: folders } = useSuspenseQuery(foldersQueryOptions());
   const showFolder = useShowFolder();
 
-  if (error) return <QueryError error={error} />;
-  if (!notes) return null;
-  const tree = buildFoundTree({ folders, foundNotes: notes, search });
+  const tree = buildFoundTree({ folders, notes, search });
   if (isTreeEmpty(tree))
     return <NotesMessage>{t("notesNothingFound")}</NotesMessage>;
   return (

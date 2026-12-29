@@ -1,5 +1,6 @@
 import z from "zod";
 
+import { ROOT_FOLDER_ID } from "~/constants/folders";
 import { zodI18nKey } from "~/lib/zod-error-map";
 
 import { appearanceSchema } from "./appearance";
@@ -29,6 +30,28 @@ export const noteSchema = z.object({
 });
 export type Note = z.infer<typeof noteSchema>;
 
+const repairTitle = (title: unknown) => {
+  const text = typeof title === "string" ? title.trim() : "";
+  return text.length > NOTE_TITLE_MAX_LENGTH
+    ? text.slice(0, NOTE_TITLE_MAX_LENGTH).trim()
+    : `Note ${text}`.trim();
+};
+
+// For reading a note. A value that does not fit `noteSchema`, as after a missed upgrade, is replaced, so one bad note is still
+// shown and never keeps the others from being read. The stored note stays as it is until the user changes it.
+export const storedNoteSchema = z.object({
+  id: z.string(),
+  createdAt: noteSchema.shape.createdAt.catch(() => new Date(0)),
+  updatedAt: noteSchema.shape.updatedAt.catch(null),
+  title: noteTitleSchema.catch(({ value }) => repairTitle(value)),
+  order: noteSchema.shape.order.catch(0),
+  folderId: folderIdSchema.catch(ROOT_FOLDER_ID),
+  note: z.string().catch(({ value }) => String(value ?? "")),
+  isLocked: z.boolean().catch(({ value }) => Boolean(value)),
+  icon: appearanceSchema.shape.icon.catch(null),
+  color: appearanceSchema.shape.color.catch(null),
+}) satisfies z.ZodType<Note>;
+
 export const noteUpdateSchema = noteSchema
   .pick({
     note: true,
@@ -41,7 +64,7 @@ export const noteUpdateSchema = noteSchema
   .extend({ id: noteSchema.shape.id });
 export type NoteUpdate = z.infer<typeof noteUpdateSchema>;
 
-export const noteTitleFormSchema = z.object({ title: noteTitleSchema });
+export const noteTitleFormSchema = z.object({ name: noteTitleSchema });
 
 // The search params of a new note: the folder it is created in, the top level without one, and the template it starts from:
 // one of `constants/note-templates.ts`, or a note.

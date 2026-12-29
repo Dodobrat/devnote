@@ -2,14 +2,9 @@ import { useTranslation } from "react-i18next";
 import { cn } from "cn";
 import { useAtomValue } from "jotai";
 
-import { TooltipShortcut } from "~/components/shortcuts/tooltip-shortcut";
+import { ButtonTooltip } from "~/components/buttons/button-tooltip";
 import { Separator } from "~/components/ui/separator";
 import { SidebarTrigger } from "~/components/ui/sidebar";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "~/components/ui/tooltip";
 import { useDocumentTitle } from "~/hooks/use-document-title";
 import { SHORTCUT_LABELS } from "~/lib/keyboard";
 import { sidebarSideAtom } from "~/store/atoms";
@@ -21,21 +16,17 @@ export function PageHeaderBar({ children }: React.PropsWithChildren) {
 
   return (
     <header className="sticky top-safe-offset-0 z-40 mx-4 flex h-16 shrink-0 items-center gap-2 bg-background sticky-header-mask view-transition-header">
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <SidebarTrigger
-              variant="outline"
-              // Mirrored: its icon is a panel on the left.
-              className={cn("size-9", isSidebarRight && "order-2 -scale-x-100")}
-            />
-          }
-        />
-        <TooltipContent>
-          {t("sidebarToggle")}
-          <TooltipShortcut>{SHORTCUT_LABELS.toggleSidebar}</TooltipShortcut>
-        </TooltipContent>
-      </Tooltip>
+      <ButtonTooltip
+        label={t("sidebarToggle")}
+        shortcut={SHORTCUT_LABELS.toggleSidebar}
+        render={
+          <SidebarTrigger
+            variant="outline"
+            // Mirrored: its icon is a panel on the left.
+            className={cn("size-9", isSidebarRight && "order-2 -scale-x-100")}
+          />
+        }
+      />
       <Separator
         orientation="vertical"
         className={cn(

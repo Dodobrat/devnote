@@ -1,5 +1,6 @@
 import { lazy, useEffect, useEffectEvent, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { useBlocker } from "@tanstack/react-router";
 import { Loader2Icon } from "lucide-react";
@@ -11,7 +12,8 @@ import { SectionErrorBoundary } from "~/components/feedback/section-error-bounda
 import { TooltipShortcut } from "~/components/shortcuts/tooltip-shortcut";
 import { Button } from "~/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "~/components/ui/dialog";
-import { isSaveKey, SHORTCUT_LABELS } from "~/lib/keyboard";
+import { APP_HOTKEYS } from "~/constants/keyboard";
+import { SHORTCUT_LABELS } from "~/lib/keyboard";
 import { storeBoard } from "~/lib/notes/boards";
 import { boardQueryOptions } from "~/queries/notes/boards";
 
@@ -64,11 +66,10 @@ export function BoardDialog({
     enableBeforeUnload: () => boardRef.current?.hasChanges() ?? false,
   });
 
-  const saveWithKeys = useEffectEvent((event: KeyboardEvent) => {
-    if (!isSaveKey(event)) return;
-    event.preventDefault();
-    event.stopPropagation();
-    saveAndClose();
+  // Before Excalidraw gets the keys, and stopped there: the note under the drawing is saved with the same ones.
+  useHotkey(APP_HOTKEYS.saveNote, () => saveAndClose(), {
+    target: document.body,
+    capture: true,
   });
 
   // The other keys are those of the drawing, not of the app: Escape puts a tool down, and Mod-Enter ends a text. Stopped on the
@@ -80,10 +81,9 @@ export function BoardDialog({
 
   useEffect(() => {
     const controller = new AbortController();
-    const { signal } = controller;
-    const { body } = document;
-    body.addEventListener("keydown", saveWithKeys, { signal, capture: true });
-    body.addEventListener("keydown", keepKeysInBoard, { signal });
+    document.body.addEventListener("keydown", keepKeysInBoard, {
+      signal: controller.signal,
+    });
     return () => controller.abort();
   }, []);
 

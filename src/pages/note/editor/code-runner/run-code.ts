@@ -3,7 +3,7 @@ import { languages } from "@codemirror/language-data";
 import { Text } from "@uiw/react-codemirror";
 import { t } from "i18next";
 
-import type { SyntaxNode } from "../syntax-tree";
+import { isNode, type SyntaxNode } from "../syntax-tree";
 import codeWorker from "./code-worker.js?raw";
 
 // The lines are counted from the first one of the code, which is 0.
@@ -18,8 +18,6 @@ type WorkerMessage = { type: "output"; output: CodeOutput } | { type: "done" };
 const RUN_LIMIT_MS = 10_000;
 
 const STATEMENT = /(?:Statement|Declaration|Block)$/;
-const EXPRESSION_STATEMENT = "ExpressionStatement";
-const VARIABLE_NAME = "VariableName";
 const CONSOLE = "console";
 
 // Without `allow-same-origin` the frame has an origin of its own, and so has a worker started in it: the code cannot get to the
@@ -48,10 +46,11 @@ async function markLines(code: string) {
   const inserts: { at: number; remove?: number; insert: string }[] = [];
   let invalidAt: number | undefined;
 
-  const markStatement = ({ name, from, firstChild }: SyntaxNode) => {
+  const markStatement = (statement: SyntaxNode) => {
+    const { name, from, firstChild } = statement;
     if (!STATEMENT.test(name)) return;
     inserts.push({ at: from, insert: `__at(${lineAt(from)});` });
-    if (name !== EXPRESSION_STATEMENT || !firstChild) return;
+    if (!isNode(statement, "ExpressionStatement") || !firstChild) return;
     const { to } = firstChild;
     inserts.push(
       { at: from, insert: `__result(${lineAt(to)},(` },
@@ -60,13 +59,14 @@ async function markLines(code: string) {
   };
 
   tree.iterate({
-    enter: ({ type, name, from, to, node }) => {
+    enter: ({ type, from, to, node }) => {
       if (type.isError) invalidAt ??= from;
       if (node.parent && !node.parent.parent) markStatement(node);
-      if (name !== VARIABLE_NAME || code.slice(from, to) !== CONSOLE) return;
+      if (!isNode(node, "VariableName") || code.slice(from, to) !== CONSOLE)
+        return;
       // At the end of the call, where its value would be too.
       const call = node.parent?.parent;
-      const end = call?.type.is("CallExpression") ? call.to : to;
+      const end = call && isNode(call, "CallExpression") ? call.to : to;
       inserts.push({
         at: from,
         remove: to - from,

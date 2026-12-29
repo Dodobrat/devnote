@@ -9,8 +9,8 @@ paths:
 `pages/note/components/` has the pages and what is around the editor, `pages/note/hooks/` the draft and its autosave. The editor
 itself is `pages/note/editor/`, and the paths below start there unless they name a top folder of `src/`:
 
-- `code-editor.tsx` puts it together. What has no folder of its own is beside it: themes, key bindings, line numbers, and
-  `syntax-tree.ts`, which finds nodes in the parsed text.
+- `code-editor.tsx` puts it together. What has no folder of its own is beside it: themes, key bindings, line numbers,
+  `drop-zone.ts`, which shows where a drag lands, and `syntax-tree.ts`, which finds nodes in the parsed text.
 - `toolbar/`: the toolbar over the text and its menus.
 - `panels/`: the search and go to line, between the toolbar and the text. `editor-panel.tsx` has what they share.
 - `formatting/`: the commands that change the text. `formatting.ts` is the table of them, the other files have one kind each.
@@ -40,8 +40,10 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 - A link is stored as `[@Title](/note/<id>)` (`lib/notes/note-links.ts`), and the id is what counts. The editor shows it as a path
   from the folder of the note, worked out from the notes and folders there are: nothing in a text changes when something moves.
 - Only a new title is written in the links to a note, so an exported file and the link to a deleted note have the last one.
-- A note dragged from the sidebar is dropped in the text as a link (`NOTE_LINK_DRAG_TYPE`). The editor only knows the drag events of
+- A note dragged from the sidebar is dropped in the text as a link, and a link in the text is moved the same way (`setDraggedLink`). The editor only knows the drag events of
   the browser: `drag-note-to-text.ts` of the notes tree sends them, as dnd-kit has none.
+- During such a drag the link shows in the text. Where it lands is worked out as if it did not (`findLandingPosition`): the text it
+  moves would run away from the pointer.
 - Which notes link to a note is read from their texts, not stored.
 
 ## Markdown drawn as rich text
@@ -83,7 +85,7 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 - An icon after a link says if it stays in the app or leaves it (`createLinkIcon`). An address with the app's own host stays.
 - A link is edited in the text: `editLinkAddress` selects its address, which shows it. The button in the preview and the link shortcut do that,
   also for an address alone in the text. A click on a link that is partly selected puts the cursor there instead of opening it.
-- The preview of a note (`links/link-previews.ts`) is an editor that cannot be edited, with the same extensions, and `inert`: a
+- The preview of a note (`links/link-previews.ts`) is an editor that cannot be edited, with the same extensions. Only its code can be copied: a
   task checked in it would not be saved. A web page has none, only its address: that would need a server.
 
 ## Images
@@ -97,6 +99,8 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 - An `<img>` tag is drawn the same, with the same buttons: `images/find-image.ts` finds both kinds, and no other code reads the
   parts of one. Of its attributes only `src`, `alt`, `width` and `height` count. No other tag is drawn.
   While its text is edited, the image is hidden.
+- The size of an image is read before it is added (`readImageSize`), so its place is there before it shows. During a drag a browser tells only
+  the type of a file, so there a small box stands for it.
 - Deleting an image from a text, or a note, does not delete it from the store: it can come back with an undo.
   `imagesApi.deleteUnused` does that when the app starts, days after it first found the image unused (`unusedSince`).
 - An export has the images as files beside the notes, and an import reads them back under new ids.
@@ -129,9 +133,11 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 
 - Extensions are module-level constants. A new array or object on each render makes CodeMirror configure itself
   again, so only what needs `t` is made in the component.
-- Look in CodeMirror's own keymaps before adding a key binding: `basicSetup` has most of them. A shortcut of the editor is a
-  `keymap` entry; one of the app is handled on the document (`lib/keyboard.ts`). When both have the same keys, the editor's is
-  turned off in `key-bindings.ts`.
+- Look in CodeMirror's own keymaps before adding a key binding: `basicSetup` has most of them. A shortcut of the editor is an
+  entry of `createKeymap` (`create-keymap.ts`), whose keys are typed (`EditorKey`), never of `keymap.of`; one of the app is a `useHotkey` on the document (`APP_HOTKEYS` in `constants/keyboard.ts`). When both have the
+  same keys, the editor's is turned off in `key-bindings.ts`.
+- Nodes of the parsed text are looked up with `isNode`, `getChild` and `getChildren` (`syntax-tree.ts`). Their names are the union
+  `NodeName`: add a name there first.
 - The panels, the menu of a code block and the toolbar of an image are React roots of their own inside the editor. CodeMirror
   owns their state: they read it from the view, dispatch changes to it, and render on its updates. App providers do not reach them.
 - The look is in `styles/code-editor.css`, with the theme's tokens. `editor-themes.ts` only has the styles of the syntax.

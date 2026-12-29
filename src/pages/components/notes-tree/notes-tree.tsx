@@ -11,7 +11,9 @@ import {
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { cn } from "cn";
 import { useAtomValue } from "jotai";
+import { FolderIcon, StickyNoteIcon } from "lucide-react";
 
+import { ItemIcon } from "~/components/notes/item-icon";
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -58,6 +60,18 @@ const SENSORS = [
 const withoutAccessibility = <Plugin,>(plugins: Plugin[]) =>
   plugins.filter((plugin) => plugin !== Accessibility);
 
+// dnd-kit types what is dragged, and what it is over, as `any`.
+const getDraggedItem = ({
+  source,
+}: {
+  source: { data: { item?: NamedTreeItem } } | null;
+}) => source?.data.item;
+const getTargetItem = ({
+  target,
+}: {
+  target: { data: { item?: TreeItem } } | null;
+}) => target?.data.item;
+
 export function NotesTree() {
   const { t } = useTranslation();
   const { data: folders } = useSuspenseQuery(foldersQueryOptions());
@@ -66,6 +80,7 @@ export function NotesTree() {
   const [drop, setDrop] = useState<Drop | null>(null);
   // The text of the open note, while a note is dragged over it.
   const textUnderDragRef = useRef<Element | null>(null);
+  const [isOverText, setIsOverText] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const moveMutation = useMoveTreeItem();
 
@@ -96,8 +111,8 @@ export function NotesTree() {
   const findDrop = ({ operation }: Pick<DragMoveEvent, "operation">) => {
     // The name that is dragged can still touch the tree.
     if (textUnderDragRef.current) return null;
-    const dragged: TreeItem | undefined = operation.source?.data.item;
-    const target: TreeItem | undefined = operation.target?.data.item;
+    const dragged = getDraggedItem(operation);
+    const target = getTargetItem(operation);
     const box = operation.target?.element?.getBoundingClientRect();
     if (!dragged || !target || !box) return null;
     return getDrop({
@@ -109,8 +124,17 @@ export function NotesTree() {
     });
   };
 
+  // Keeps the last one while it is the same: with a new one, every row of the tree renders again at each move of the pointer. With
+  // 300 notes, 60 moves ran 1.6 s of scripts, and 1.1 s with this.
+  const showDrop = (event: Pick<DragMoveEvent, "operation">) => {
+    const found = findDrop(event);
+    setDrop((shown) =>
+      JSON.stringify(shown) === JSON.stringify(found) ? shown : found,
+    );
+  };
+
   const dragOverText = ({ operation, to }: DragMoveEvent) => {
-    const item: NamedTreeItem | undefined = operation.source?.data.item;
+    const item = getDraggedItem(operation);
     if (item?.type !== "note") return;
     textUnderDragRef.current = dragNoteOverText({
       previousText: textUnderDragRef.current,
@@ -118,6 +142,7 @@ export function NotesTree() {
       // The operation still has the position before this move.
       position: to ?? operation.position.current,
     });
+    setIsOverText(textUnderDragRef.current !== null);
   };
 
   return (
@@ -125,15 +150,16 @@ export function NotesTree() {
       <DragDropProvider
         sensors={SENSORS}
         plugins={withoutAccessibility}
+        // Not when it ends, or its name shows again for a moment.
+        onDragStart={() => setIsOverText(false)}
         onDragMove={(event) => {
           dragOverText(event);
-          setDrop(findDrop(event));
+          showDrop(event);
         }}
-        onDragOver={(event) => setDrop(findDrop(event))}
+        onDragOver={showDrop}
         onDragEnd={(event, manager) => {
           setDrop(null);
-          const item: NamedTreeItem | undefined =
-            event.operation.source?.data.item;
+          const item = getDraggedItem(event.operation);
           const text = textUnderDragRef.current;
           textUnderDragRef.current = null;
           if (item && text) {
@@ -162,11 +188,30 @@ export function NotesTree() {
       >
         <RootFolder />
         <DragOverlay dropAnimation={null}>
-          {({ data }) => (
-            <div className="w-fit max-w-full translate-x-8 translate-y-6 truncate rounded-md bg-popover px-2 py-1 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10">
-              {(data.item as NamedTreeItem).name}
-            </div>
-          )}
+          {(source) => {
+            const item = getDraggedItem({ source });
+            const isNote = item?.type === "note";
+            const dragged = (isNote ? notes : folders).find(
+              ({ id }) => id === item?.id,
+            );
+            return (
+              <div
+                className={cn(
+                  "flex w-max max-w-full translate-x-8 translate-y-6 items-center gap-1.5 rounded-md bg-popover px-2 py-1 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 [&>svg]:size-4 [&>svg]:shrink-0",
+                  // The text shows the link it becomes.
+                  isOverText && "invisible",
+                )}
+              >
+                {dragged && (
+                  <ItemIcon
+                    item={dragged}
+                    DefaultIcon={isNote ? StickyNoteIcon : FolderIcon}
+                  />
+                )}
+                <span className="truncate">{item?.name}</span>
+              </div>
+            );
+          }}
         </DragOverlay>
       </DragDropProvider>
       <p role="status" className="sr-only">
