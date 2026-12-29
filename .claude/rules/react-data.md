@@ -60,7 +60,7 @@ paths:
 - Stored data only through TanStack Query: never `useState` + `useEffect` + a request, never copied into state. Derive during
   render. The one exception is the text being edited (`react-editor.md`).
 - Read with `useSuspenseQuery(fooQueryOptions())` under `<AnimatedSuspense>` with a skeleton. `useQuery` only where Suspense does
-  not fit (a search that keeps its last results), with a comment saying why.
+  not fit (the command palette, whose field stays while the notes load), with a comment saying why.
 - Mutations are inline in the component: `useMutation({ mutationFn: notesApi.update })`, and `onSuccess` invalidates what
   changed. One that several places need with the same consequences is a hook (`hooks/notes/use-delete-notes.ts`).
 - A `mutationFn` is an `api/` member or one call to a `lib/` function that chains requests (`importNotes`).

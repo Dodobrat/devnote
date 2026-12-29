@@ -71,7 +71,7 @@ export function listLinkParts({
   ];
 }
 
-export type LinkOption = { path: string; note?: LinkTarget };
+type LinkOption = { path: string; note?: LinkTarget };
 
 // What a typed path can go on with, as in a file system: the folders and notes where it leads. A text that is no path yet
 // also finds the notes of every other folder by title.

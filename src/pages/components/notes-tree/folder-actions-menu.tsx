@@ -14,7 +14,7 @@ import {
 
 import { foldersApi } from "~/api/notes/folders";
 import { IconMenuTrigger } from "~/components/buttons/icon-menu-trigger";
-import { ConfirmDialog } from "~/components/dialogs/confirm-dialog";
+import { ConfirmMutationDialog } from "~/components/dialogs/confirm-mutation-dialog";
 import { AppearanceDialog } from "~/components/notes/appearance-dialog";
 import { MoveToFolderDialog } from "~/components/notes/move-to-folder-dialog";
 import {
@@ -131,20 +131,15 @@ export function FolderActionsMenu({
         open={openDialog === "move"}
         onClose={closeDialog}
       />
-      <ConfirmDialog
+      <ConfirmMutationDialog
         open={openDialog === "delete"}
         title={t("foldersDeleteTitle", { name })}
         description={t("foldersDeleteDescription")}
         confirmLabel={t("delete")}
-        cancelLabel={t("cancel")}
-        pending={deleteMutation.isPending}
+        mutation={deleteMutation}
         pendingLabel={t("deleting")}
-        error={deleteMutation.error}
         onConfirm={() => deleteMutation.mutate(id)}
-        onCancel={() => {
-          closeDialog();
-          deleteMutation.reset();
-        }}
+        onCancel={closeDialog}
       />
     </>
   );

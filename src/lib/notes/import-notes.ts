@@ -66,7 +66,7 @@ async function readZip(file: File): Promise<ImportedNote[]> {
     entries.map(async (entry) => {
       const text = await entry.async("string");
       const images = new Map<string, Blob>();
-      for (const [, , addressInText] of text.matchAll(IMAGE_START)) {
+      for (const [, , addressInText = ""] of text.matchAll(IMAGE_START)) {
         const { address } = parseImageAddress(addressInText);
         const path = getPathInZip({ address, notePath: entry.name });
         const file = path && zip.file(path);

@@ -35,5 +35,7 @@ export async function storeBoard(createImage: () => Promise<Blob | null>) {
   const image = await createImage();
   if (!image) return null;
   const [id] = await imagesApi.create([image]);
+  // Not `null`: that takes the drawing out of the text.
+  if (!id) throw new Error("The drawing has no id");
   return id;
 }

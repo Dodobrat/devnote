@@ -3,17 +3,11 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { CheckIcon, FolderIcon } from "lucide-react";
 
 import { DialogBody } from "~/components/dialogs/dialog-body";
+import { TitledDialog } from "~/components/dialogs/titled-dialog";
 import { AnimatedSuspense } from "~/components/feedback/animated-suspense";
 import { MutationError } from "~/components/feedback/mutation-error";
 import { SectionErrorBoundary } from "~/components/feedback/section-error-boundary";
 import { Button } from "~/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "~/components/ui/dialog";
 import { Skeleton } from "~/components/ui/skeleton";
 import { ROOT_FOLDER_ID } from "~/constants/folders";
 import { useMoveTreeItem } from "~/hooks/notes/use-move-tree-item";
@@ -46,23 +40,20 @@ export function MoveToFolderDialog({
   const { t } = useTranslation();
 
   return (
-    <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="wrap-anywhere">
-            {t("foldersMoveTitle", { name })}
-          </DialogTitle>
-          <DialogDescription>{t("foldersMoveDescription")}</DialogDescription>
-        </DialogHeader>
-        <DialogBody>
-          <SectionErrorBoundary>
-            <AnimatedSuspense fallback={<Skeleton className="h-32" />}>
-              <Destinations item={item} onDone={onClose} />
-            </AnimatedSuspense>
-          </SectionErrorBoundary>
-        </DialogBody>
-      </DialogContent>
-    </Dialog>
+    <TitledDialog
+      title={t("foldersMoveTitle", { name })}
+      description={t("foldersMoveDescription")}
+      open={open}
+      onClose={onClose}
+    >
+      <DialogBody>
+        <SectionErrorBoundary>
+          <AnimatedSuspense fallback={<Skeleton className="h-32" />}>
+            <Destinations item={item} onDone={onClose} />
+          </AnimatedSuspense>
+        </SectionErrorBoundary>
+      </DialogBody>
+    </TitledDialog>
   );
 }
 

@@ -5,7 +5,6 @@ import {
   type EditorState,
   EditorView,
   type Extension,
-  keymap,
   Prec,
   showPanel,
   StateEffect,
@@ -20,8 +19,10 @@ import {
   InputGroupInput,
   InputGroupText,
 } from "~/components/ui/input-group";
-import { KEYS } from "~/constants/keyboard";
+import { EDITOR_KEYS } from "~/constants/keyboard";
+import { isKey } from "~/lib/keyboard";
 
+import { createKeymap } from "../create-keymap";
 import { createEditorPanel, EditorPanel, PanelButton } from "./editor-panel";
 
 const setGoToLineOpen = StateEffect.define<boolean>();
@@ -54,7 +55,9 @@ const openGoToLine: Command = (view) => {
 export const goToLinePanel: Extension = [
   goToLineOpen,
   Prec.high(
-    keymap.of([{ key: "Mod-Alt-g", run: openGoToLine, preventDefault: true }]),
+    createKeymap([
+      { key: EDITOR_KEYS.goToLine, run: openGoToLine, preventDefault: true },
+    ]),
   ),
 ];
 
@@ -65,7 +68,7 @@ const LINE_ADDRESS = /^([+-]?\d+)(%)?(?::(\d+))?$/;
 const findLinePosition = (state: EditorState, address: string) => {
   const match = LINE_ADDRESS.exec(address.trim());
   if (!match) return undefined;
-  const [, amount, percent, column] = match;
+  const [, amount = "", percent, column] = match;
   const { doc, selection } = state;
 
   const lines = percent
@@ -110,7 +113,7 @@ function GoToLinePanel({ view }: { view: EditorView }) {
     <EditorPanel
       className="flex items-center gap-1"
       onKeyDown={(event) => {
-        if (event.key !== KEYS.escape) return;
+        if (!isKey(event, "Escape")) return;
         event.preventDefault();
         close();
       }}
@@ -132,7 +135,7 @@ function GoToLinePanel({ view }: { view: EditorView }) {
             setIsInvalid(false);
           }}
           onKeyDown={(event) => {
-            if (event.key !== KEYS.enter) return;
+            if (!isKey(event, "Enter")) return;
             event.preventDefault();
             goToLine();
           }}

@@ -26,12 +26,13 @@ paths:
 - A link that looks like a button is a `ButtonLink`. Never `Button` with `render={<Link />}`: Base UI then gives the link
   `role="button"`, and screen readers announce a button.
 - An icon button is an `IconActionButton` (tooltip and accessible name in one), one that opens a menu an `IconMenuTrigger`, one
-  that sends a request a `PendingButton`.
+  that sends a request a `PendingButton`. Any other icon with a tooltip, such as a link, goes in a `ButtonTooltip`.
 - Conditional rendering with a number uses a comparison (`count > 0 && ...`): `0` is rendered.
 
 ## Dialogs
 
-- A `Dialog` on every screen size; no drawers. A question before something is lost is a `ConfirmDialog`.
+- A `TitledDialog` on every screen size; no drawers. A question before something is lost is a `ConfirmDialog`, and a
+  `ConfirmMutationDialog` when the answer sends a request.
 - Long content goes in `DialogBody`, which scrolls between the header and the footer.
 - A dialog opened from a menu is rendered next to the menu, not in it: the menu unmounts when it closes.
 

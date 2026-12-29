@@ -34,7 +34,7 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "~/components/ui/input-group";
-import { KEYS } from "~/constants/keyboard";
+import { isKey } from "~/lib/keyboard";
 
 import { createEditorPanel, EditorPanel, PanelButton } from "./editor-panel";
 
@@ -126,11 +126,11 @@ function SearchPanel({ view }: { view: EditorView }) {
             value={query.search}
             onChange={(event) => updateQuery({ search: event.target.value })}
             onKeyDown={(event) => {
-              if (event.key === KEYS.enter) {
+              if (isKey(event, "Enter")) {
                 event.preventDefault();
                 (event.shiftKey ? findPrevious : findNext)(view);
               }
-              if (event.key === KEYS.arrowDown) {
+              if (isKey(event, "ArrowDown")) {
                 event.preventDefault();
                 view.focus();
               }

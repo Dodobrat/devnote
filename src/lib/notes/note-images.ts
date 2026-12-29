@@ -16,7 +16,9 @@ export function createImageMarkdown({
 }
 
 export function listImageIds(text: string) {
-  return [...new Set([...text.matchAll(IMAGE_ADDRESS)].map(([, id]) => id))];
+  return [
+    ...new Set([...text.matchAll(IMAGE_ADDRESS)].flatMap(([, id]) => id ?? [])),
+  ];
 }
 
 export function getImageId(address: string) {

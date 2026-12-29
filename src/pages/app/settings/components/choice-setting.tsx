@@ -2,13 +2,9 @@ import { useTranslation } from "react-i18next";
 import type { ParseKeysWithoutVariables } from "i18next";
 import type { LucideIcon } from "lucide-react";
 
-import {
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldTitle,
-} from "~/components/ui/field";
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
+
+import { SettingRow } from "./setting-row";
 
 export type Choice<Value extends string> = {
   value: Value;
@@ -32,14 +28,11 @@ export function ChoiceSetting<Value extends string>({
   const { t } = useTranslation();
 
   return (
-    <Field
+    <SettingRow
+      title={title}
+      description={description}
       orientation="responsive"
-      className="p-4 @md/field-group:has-[>[data-slot=field-content]]:items-center"
     >
-      <FieldContent>
-        <FieldTitle>{title}</FieldTitle>
-        <FieldDescription>{description}</FieldDescription>
-      </FieldContent>
       <ToggleGroup
         aria-label={title}
         variant="outline"
@@ -62,6 +55,6 @@ export function ChoiceSetting<Value extends string>({
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-    </Field>
+    </SettingRow>
   );
 }

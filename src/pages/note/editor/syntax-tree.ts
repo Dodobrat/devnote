@@ -4,6 +4,67 @@ import type { EditorState } from "@uiw/react-codemirror";
 
 export type SyntaxNode = ReturnType<ReturnType<typeof syntaxTree>["resolve"]>;
 export type TextRange = { from: number; to: number };
+
+// The nodes the editor looks for, by their names in the parsers. Those take any string, and one with a typo is never found.
+export type NodeName =
+  // Markdown
+  | "Blockquote"
+  | "BulletList"
+  | "CodeBlock"
+  | "CodeInfo"
+  | "CodeMark"
+  | "CodeText"
+  | "Comment"
+  | "CommentBlock"
+  | "Emphasis"
+  | "FencedCode"
+  | "HTMLBlock"
+  | "HTMLTag"
+  | "HeaderMark"
+  | "HorizontalRule"
+  | "Image"
+  | "InlineCode"
+  | "Link"
+  | "LinkMark"
+  | "ListItem"
+  | "ListMark"
+  | "QuoteMark"
+  | "Strikethrough"
+  | "StrongEmphasis"
+  | "Table"
+  | "TableDelimiter"
+  | "TableHeader"
+  | "TableRow"
+  | "Task"
+  | "TaskMarker"
+  | "URL"
+  // Ours
+  | "FootnoteDefinition"
+  | "FootnoteLabel"
+  | "FootnoteMark"
+  | "FootnoteReference"
+  | "Highlight"
+  | "HighlightMark"
+  // JavaScript
+  | "CallExpression"
+  | "ExpressionStatement"
+  | "VariableName";
+
+export function isNode(
+  node: Pick<SyntaxNode, "type"> | null | undefined,
+  name: NodeName,
+) {
+  return node?.type.is(name) ?? false;
+}
+
+export function getChild(node: SyntaxNode | null | undefined, name: NodeName) {
+  return node?.getChild(name) ?? null;
+}
+
+export function getChildren(node: SyntaxNode, name: NodeName) {
+  return node.getChildren(name);
+}
+
 export type MarkdownExtension = NonNullable<
   NonNullable<Parameters<typeof markdown>[0]>["extensions"]
 >;
@@ -21,17 +82,18 @@ export function parseWholeText(state: EditorState) {
 type NodeSearch = {
   state: EditorState;
   range: TextRange;
-  names: readonly string[];
+  names: readonly NodeName[];
 };
 
 // The nodes with one of these names around the range, or in it.
 export function listNodes({ state, range: { from, to }, names }: NodeSearch) {
   const nodes: SyntaxNode[] = [];
+  const searchedNames: readonly string[] = names;
   syntaxTree(state).iterate({
     from,
     to,
     enter: ({ name, node }) => {
-      if (names.includes(name)) nodes.push(node);
+      if (searchedNames.includes(name)) nodes.push(node);
     },
   });
   return nodes;

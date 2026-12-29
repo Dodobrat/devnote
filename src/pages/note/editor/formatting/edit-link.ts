@@ -1,7 +1,12 @@
 import type { Command, EditorState, EditorView } from "@uiw/react-codemirror";
 
 import { findLink, getLinkParts } from "../links/find-link";
-import { findCodeBlock, findNodeAround, type TextRange } from "../syntax-tree";
+import {
+  findCodeBlock,
+  findNodeAround,
+  getChild,
+  type TextRange,
+} from "../syntax-tree";
 import { insertSnippet, trimRange } from "./text-edits";
 
 export function findLinkAround({
@@ -12,7 +17,7 @@ export function findLinkAround({
   range: TextRange;
 }) {
   const link = findNodeAround({ state, range, names: ["Link"] });
-  return link?.getChild("URL") ? link : undefined;
+  return getChild(link, "URL") ? link : undefined;
 }
 
 const LINK_ADDRESS = "url";

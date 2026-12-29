@@ -6,15 +6,9 @@ import { StickyNoteIcon, XIcon } from "lucide-react";
 import { IconActionButton } from "~/components/buttons/icon-action-button";
 import { PendingButton } from "~/components/buttons/pending-button";
 import { DialogBody } from "~/components/dialogs/dialog-body";
+import { TitledDialog } from "~/components/dialogs/titled-dialog";
 import { MutationError } from "~/components/feedback/mutation-error";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "~/components/ui/dialog";
+import { DialogFooter } from "~/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 import { toast } from "~/components/ui/toast";
@@ -28,25 +22,21 @@ import { noteQueryKeys } from "~/queries/notes/notes";
 
 type ImportNotesDialogProps = {
   open: boolean;
-  onOpenChange: (open: boolean) => void;
+  onClose: () => void;
 };
 
-export function ImportNotesDialog({
-  open,
-  onOpenChange,
-}: ImportNotesDialogProps) {
+export function ImportNotesDialog({ open, onClose }: ImportNotesDialogProps) {
   const { t } = useTranslation();
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t("notesImportTitle")}</DialogTitle>
-          <DialogDescription>{t("notesImportDescription")}</DialogDescription>
-        </DialogHeader>
-        <ImportNotesForm onDone={() => onOpenChange(false)} />
-      </DialogContent>
-    </Dialog>
+    <TitledDialog
+      title={t("notesImportTitle")}
+      description={t("notesImportDescription")}
+      open={open}
+      onClose={onClose}
+    >
+      <ImportNotesForm onDone={onClose} />
+    </TitledDialog>
   );
 }
 

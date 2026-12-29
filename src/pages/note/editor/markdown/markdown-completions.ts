@@ -10,10 +10,9 @@ import type { TFunction } from "i18next";
 
 import { insertFootnote } from "../footnotes/footnotes";
 import { CODE_BLOCKS } from "../formatting/code-blocks";
+import { HEADING_LEVELS } from "../formatting/line-formats";
 import { completeNoteLink, FOLDER_COMPLETION } from "../links/note-links";
-import { findCodeBlock } from "../syntax-tree";
-
-const HEADING_LEVELS = [1, 2, 3, 4, 5, 6];
+import { findCodeBlock, isNode } from "../syntax-tree";
 
 const TYPED_WORD = /\S*$/;
 
@@ -197,7 +196,7 @@ const createSnippets = (t: TFunction) => {
 const isInCode = ({ state, pos }: CompletionContext) => {
   const block = findCodeBlock({ state, range: { from: pos, to: pos } });
   if (!block) return false;
-  return block.type.is("CodeBlock") || state.doc.lineAt(block.from).to < pos;
+  return isNode(block, "CodeBlock") || state.doc.lineAt(block.from).to < pos;
 };
 
 // Links to other notes, and snippets for the elements of markdown. They open by themselves only after a typed mark, and with

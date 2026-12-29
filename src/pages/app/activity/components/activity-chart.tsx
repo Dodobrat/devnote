@@ -8,6 +8,7 @@ import {
   getDate,
   isAfter,
   parseISO,
+  startOfWeek,
   subWeeks,
 } from "date-fns";
 import type { ParseKeysWithoutVariables } from "i18next";
@@ -52,12 +53,17 @@ const DAYS_OF_WEEK = [0, 1, 2, 3, 4, 5, 6] as const;
 
 const formatDate = (date: Date) => format(date, "dd MMM yyyy");
 
+const getFirstMonday = (today: Date) =>
+  startOfWeek(subWeeks(today, PAST_WEEKS), { weekStartsOn: 1 });
+const listDaysOfWeek = (monday: Date) =>
+  DAYS_OF_WEEK.map((index) => addDays(monday, index));
+
 // The last year, a column per week and a row per day of the week, from Monday.
 const listWeeks = (today: Date) =>
   eachWeekOfInterval(
-    { start: subWeeks(today, PAST_WEEKS), end: today },
+    { start: getFirstMonday(today), end: today },
     { weekStartsOn: 1 },
-  ).map((monday) => DAYS_OF_WEEK.map((index) => addDays(monday, index)));
+  ).map(listDaysOfWeek);
 
 export function ActivityChart({ days }: { days: readonly ActivityDay[] }) {
   const { t } = useTranslation();
@@ -66,7 +72,8 @@ export function ActivityChart({ days }: { days: readonly ActivityDay[] }) {
 
   const today = new Date();
   const weeks = listWeeks(today);
-  const firstDate = toActivityDate(weeks[0][0]);
+  const firstMonday = getFirstMonday(today);
+  const firstDate = toActivityDate(firstMonday);
   const shownDays = days.filter(({ date }) => date >= firstDate);
   const daysByDate = new Map(shownDays.map((day) => [day.date, day]));
   const mostInOneDay = Math.max(1, ...shownDays.map(getAmount[measure]));
@@ -135,7 +142,7 @@ export function ActivityChart({ days }: { days: readonly ActivityDay[] }) {
           className="flex grow gap-0.5 text-xs leading-none text-muted-foreground"
         >
           <div className="flex w-7 shrink-0 flex-col gap-0.5 pt-4.5">
-            {weeks[0].map((day, index) => (
+            {listDaysOfWeek(firstMonday).map((day, index) => (
               <span key={index} className="flex h-0 grow items-center">
                 {index % 2 === 0 && index < 6 && format(day, "EEE")}
               </span>
@@ -149,7 +156,7 @@ export function ActivityChart({ days }: { days: readonly ActivityDay[] }) {
                   const firstOfMonth = week.find((day) => getDate(day) === 1);
                   return (
                     <div
-                      key={week[0].getTime()}
+                      key={week[0]?.getTime()}
                       className="flex min-w-2.5 flex-1 flex-col gap-0.5"
                     >
                       <span className="h-4 w-0 whitespace-nowrap">

@@ -87,8 +87,9 @@ const listDefinitions = (doc: Text) => {
   for (const line of doc.iterLines()) {
     if (CODE_FENCE.test(line)) isInCode = !isInCode;
     const match = isInCode ? null : DEFINITION_LINE.exec(line);
-    if (match) {
-      const label = normalizeLabel(match[1]);
+    const writtenLabel = match?.[1];
+    if (match && writtenLabel) {
+      const label = normalizeLabel(writtenLabel);
       if (!definitions.has(label))
         definitions.set(label, lineStart + match[0].length);
     }

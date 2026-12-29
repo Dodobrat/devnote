@@ -4,9 +4,9 @@ import {
   EditorView,
   type Extension,
   Facet,
-  keymap,
 } from "@uiw/react-codemirror";
 
+import { EDITOR_KEYS } from "~/constants/keyboard";
 import {
   createImageAddress,
   type ImageLayout,
@@ -15,6 +15,7 @@ import {
 import type { NoteImage } from "~/schemas/notes/images";
 
 import { getBoardId, openBoardFacet } from "../boards/note-boards";
+import { createKeymap } from "../create-keymap";
 import { findImage } from "./find-image";
 
 type NoteImages = {
@@ -57,7 +58,7 @@ export function setImageLayout({
 }
 
 // Selects the description, which shows the text of the image.
-export function editImage({ view, pos }: { view: EditorView; pos: number }) {
+function editImage({ view, pos }: { view: EditorView; pos: number }) {
   const image = findImage({ state: view.state, pos });
   if (!image) return false;
   const { from, to, before, after } = image.description;
@@ -114,5 +115,5 @@ export const openImageAtCursor: Command = (view) =>
 
 export const noteImages: Extension = [
   imageFiles,
-  keymap.of([{ key: "Alt-Enter", run: openImageAtCursor }]),
+  createKeymap([{ key: EDITOR_KEYS.openAtCursor, run: openImageAtCursor }]),
 ];

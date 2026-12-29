@@ -58,7 +58,7 @@ export function listLinkingNotes({
     ({ id, note }) =>
       !linkedIds.has(id) &&
       [...note.matchAll(NOTE_LINK)].some(([, , linkedId]) =>
-        linkedIds.has(linkedId),
+        Boolean(linkedId && linkedIds.has(linkedId)),
       ),
   );
 }

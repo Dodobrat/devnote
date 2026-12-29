@@ -11,7 +11,6 @@ import {
 import { StorageError } from "~/lib/errors";
 import { createActivityDay, toActivityDate } from "~/lib/notes/activity-day";
 import { renameNoteLinks } from "~/lib/notes/note-links";
-import { matchesSearch } from "~/lib/notes/note-search";
 import { getCopyTitle, getNoteTitle } from "~/lib/notes/note-title";
 import { LAST_INDEX } from "~/lib/notes/note-tree";
 import { uuid } from "~/lib/utils";
@@ -123,18 +122,6 @@ export const notesApi = {
   list: async (): Promise<Note[]> => {
     const notes = await (await getDatabase()).getAll("notes");
     return noteSchema.array().parse(notes.sort(byOrder));
-  },
-
-  // Every note whose title has the text.
-  searchByText: async (text: string): Promise<Note[]> => {
-    const notes = await (await getDatabase()).getAll("notes");
-    return noteSchema
-      .array()
-      .parse(
-        notes
-          .filter(({ title }) => matchesSearch({ name: title, search: text }))
-          .sort(byOrder),
-      );
   },
 
   get: async (id: Note["id"]): Promise<Note | null> => {

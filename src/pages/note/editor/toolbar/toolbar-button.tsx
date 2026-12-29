@@ -4,14 +4,13 @@ import { cn } from "cn";
 import type { ParseKeysWithoutVariables } from "i18next";
 import type { LucideIcon } from "lucide-react";
 
-import { TooltipShortcut } from "~/components/shortcuts/tooltip-shortcut";
+import { ButtonTooltip } from "~/components/buttons/button-tooltip";
 import { Button } from "~/components/ui/button";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "~/components/ui/tooltip";
-import { getRemainingShortcutLabel, getShortcutLabel } from "~/lib/keyboard";
+  getRemainingShortcutLabel,
+  getShortcutLabel,
+  type HeldModifiers,
+} from "~/lib/keyboard";
 
 import { FORMATTING, type FormattingAction } from "../formatting/formatting";
 import { ShortcutHint } from "./shortcut-hint";
@@ -34,7 +33,7 @@ export function ToolbarButton({
   Partial<Pick<ToolbarItem, "action">> &
   Omit<React.ComponentProps<typeof Button>, "size"> & {
     // Shows what is left to press of the shortcut.
-    heldModifiers?: string;
+    heldModifiers?: HeldModifiers;
   }) {
   const { t } = useTranslation();
   const command = action && FORMATTING[action];
@@ -45,36 +44,30 @@ export function ToolbarButton({
     getRemainingShortcutLabel({ key: shortcut, heldModifiers });
 
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Toolbar.Button
-            render={
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={t(label)}
-                {...props}
-                className={cn(
-                  "relative aria-pressed:bg-muted aria-pressed:text-foreground",
-                  className,
-                )}
-              />
-            }
-          />
-        }
-      >
-        <Icon />
-        {children}
-        {hint && <ShortcutHint>{hint}</ShortcutHint>}
-      </TooltipTrigger>
-      <TooltipContent side="bottom">
-        {t(label)}
-        {shortcut && (
-          <TooltipShortcut>{getShortcutLabel(shortcut)}</TooltipShortcut>
-        )}
-      </TooltipContent>
-    </Tooltip>
+    <ButtonTooltip
+      label={t(label)}
+      shortcut={shortcut && getShortcutLabel(shortcut)}
+      side="bottom"
+      render={
+        <Toolbar.Button
+          render={
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              {...props}
+              className={cn(
+                "relative aria-pressed:bg-muted aria-pressed:text-foreground",
+                className,
+              )}
+            />
+          }
+        />
+      }
+    >
+      <Icon />
+      {children}
+      {hint && <ShortcutHint>{hint}</ShortcutHint>}
+    </ButtonTooltip>
   );
 }
 

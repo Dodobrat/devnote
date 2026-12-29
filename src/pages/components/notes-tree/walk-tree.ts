@@ -1,4 +1,4 @@
-import { KEYS } from "~/constants/keyboard";
+import { isKey } from "~/lib/keyboard";
 
 // The items of the tree, to tell them from the buttons beside them.
 export const TREE_ITEM_SELECTOR = "[data-tree-item]";
@@ -8,7 +8,7 @@ const FOLDER_TOGGLE_SELECTOR = "[data-folder-toggle]";
 // The arrows walk through the tree: up and down go to the next item, left and right close and open a folder or step out of
 // it and into it. Every item is also reached with Tab.
 export function walkTree(event: React.KeyboardEvent<HTMLElement>) {
-  const { key, altKey, target, currentTarget } = event;
+  const { altKey, target, currentTarget } = event;
   if (altKey || !(target instanceof HTMLElement)) return;
   // React also sends the keys of an open menu here, which is not in the tree.
   if (!currentTarget.contains(target) || !target.matches(TREE_ITEM_SELECTOR))
@@ -28,12 +28,12 @@ export function walkTree(event: React.KeyboardEvent<HTMLElement>) {
       ) ?? target
     ).click();
 
-  if (key === KEYS.arrowDown) items[index + 1]?.focus();
-  else if (key === KEYS.arrowUp) items[index - 1]?.focus();
-  else if (key === KEYS.arrowRight && isClosed) toggleFolder();
-  else if (key === KEYS.arrowRight && isOpen) items[index + 1]?.focus();
-  else if (key === KEYS.arrowLeft && isOpen) toggleFolder();
-  else if (key === KEYS.arrowLeft)
+  if (isKey(event, "ArrowDown")) items[index + 1]?.focus();
+  else if (isKey(event, "ArrowUp")) items[index - 1]?.focus();
+  else if (isKey(event, "ArrowRight") && isClosed) toggleFolder();
+  else if (isKey(event, "ArrowRight") && isOpen) items[index + 1]?.focus();
+  else if (isKey(event, "ArrowLeft") && isOpen) toggleFolder();
+  else if (isKey(event, "ArrowLeft"))
     target
       .closest("ul")
       ?.closest("li")

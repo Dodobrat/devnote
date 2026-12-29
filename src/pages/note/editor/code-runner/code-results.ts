@@ -3,7 +3,6 @@ import {
   Decoration,
   EditorView,
   type Extension,
-  keymap,
   Prec,
   type Range,
   StateEffect,
@@ -14,9 +13,10 @@ import {
 } from "@uiw/react-codemirror";
 import { t } from "i18next";
 
-import { RUN_CODE_KEY } from "~/constants/keyboard";
+import { EDITOR_KEYS } from "~/constants/keyboard";
 import { uuid } from "~/lib/utils";
 
+import { createKeymap } from "../create-keymap";
 import {
   findBlockAt,
   getBlockCode,
@@ -167,7 +167,8 @@ class CodeOutputWidget extends WidgetType {
 
   // Not drawn again, as that would close its popover each time the code logs something.
   updateDOM(dom: HTMLElement) {
-    const [line, , popover] = dom.children[0].children;
+    const [line, , popover] = dom.firstElementChild?.children ?? [];
+    if (!line || !popover) return false;
     // The spaces are for screen readers, which would read the rows as one word.
     line.replaceChildren(...this.createRows().flatMap((row) => [row, " "]));
     popover.replaceChildren(...this.createRows());
@@ -178,7 +179,8 @@ class CodeOutputWidget extends WidgetType {
   }
 
   destroy(dom: HTMLElement) {
-    cutOffObserver.unobserve(dom.children[0].children[0]);
+    const line = dom.firstElementChild?.firstElementChild;
+    if (line) cutOffObserver.unobserve(line);
   }
 }
 
@@ -273,5 +275,5 @@ export const codeResults: Extension = [
   codeRunsField,
   codeRunner,
   // Before the default one, which adds a line.
-  Prec.high(keymap.of([{ key: RUN_CODE_KEY, run: runCodeAtCursor }])),
+  Prec.high(createKeymap([{ key: EDITOR_KEYS.runCode, run: runCodeAtCursor }])),
 ];

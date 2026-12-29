@@ -6,14 +6,8 @@ import { foldersApi } from "~/api/notes/folders";
 import { notesApi } from "~/api/notes/notes";
 import { IconActionButton } from "~/components/buttons/icon-action-button";
 import { DialogBody } from "~/components/dialogs/dialog-body";
+import { TitledDialog } from "~/components/dialogs/titled-dialog";
 import { MutationError } from "~/components/feedback/mutation-error";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "~/components/ui/dialog";
 import type { TreeItem } from "~/lib/notes/note-tree";
 import { folderQueryKeys } from "~/queries/notes/folders";
 import { noteQueryKeys } from "~/queries/notes/notes";
@@ -41,17 +35,14 @@ export function AppearanceDialog({
   const { t } = useTranslation();
 
   return (
-    <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="wrap-anywhere">
-            {t("appearanceTitle", { name })}
-          </DialogTitle>
-          <DialogDescription>{t("appearanceDescription")}</DialogDescription>
-        </DialogHeader>
-        <AppearanceOptions item={item} />
-      </DialogContent>
-    </Dialog>
+    <TitledDialog
+      title={t("appearanceTitle", { name })}
+      description={t("appearanceDescription")}
+      open={open}
+      onClose={onClose}
+    >
+      <AppearanceOptions item={item} />
+    </TitledDialog>
   );
 }
 

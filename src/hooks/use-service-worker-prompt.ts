@@ -14,7 +14,6 @@ export function useServiceWorkerPrompt() {
 
   const {
     needRefresh: [needRefresh, setNeedRefresh],
-    offlineReady: [offlineReady, setOfflineReady],
     updateServiceWorker,
   } = useRegisterSW({
     // Browsers only look for a new sw.js on navigation; an open tab or installed PWA would never see an update.
@@ -32,8 +31,9 @@ export function useServiceWorkerPrompt() {
     onNeedReload() {
       if (isUpdateAccepted.current) window.location.reload();
     },
-    onNeedRefresh: () => setNeedRefresh(true),
-    onOfflineReady: () => setOfflineReady(true),
+    onOfflineReady() {
+      toast.add({ type: "info", title: t("pwaOfflineReady") });
+    },
     onRegisterError() {
       toast.add({
         type: "error",
@@ -43,12 +43,6 @@ export function useServiceWorkerPrompt() {
       });
     },
   });
-
-  useEffect(() => {
-    if (offlineReady) {
-      toast.add({ type: "info", title: t("pwaOfflineReady") });
-    }
-  }, [offlineReady, t]);
 
   useEffect(() => {
     if (!needRefresh) return;

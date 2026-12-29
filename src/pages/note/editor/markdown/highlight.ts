@@ -1,9 +1,12 @@
 import { tags } from "@lezer/highlight";
 
-import type { MarkdownExtension } from "../syntax-tree";
+import type { MarkdownExtension, NodeName } from "../syntax-tree";
 
 const EQUALS_SIGN = "=".charCodeAt(0);
-const HIGHLIGHT_DELIMITER = { resolve: "Highlight", mark: "HighlightMark" };
+const HIGHLIGHT_DELIMITER = {
+  resolve: "Highlight",
+  mark: "HighlightMark",
+} as const satisfies Record<string, NodeName>;
 
 const isSpaceOrEnd = (character: string) => !character.trim();
 const isPunctuation = (character: string) => /[\p{P}\p{S}]/u.test(character);

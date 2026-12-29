@@ -1,12 +1,8 @@
 import { insertNewlineContinueMarkup } from "@codemirror/lang-markdown";
-import {
-  type Command,
-  type Extension,
-  keymap,
-  Prec,
-} from "@uiw/react-codemirror";
+import { type Command, type Extension, Prec } from "@uiw/react-codemirror";
 
-import type { MarkdownExtension } from "../syntax-tree";
+import { createKeymap } from "../create-keymap";
+import { isNode, type MarkdownExtension } from "../syntax-tree";
 
 // What is in the brackets of a task. GFM has no started tasks: other apps show the `[-]` of one as plain text.
 export const TASK_MARKS = { open: " ", started: "-", done: "x" } as const;
@@ -25,7 +21,8 @@ export const taskParser: MarkdownExtension = {
     {
       name: "TaskList",
       leaf: (context, { content }) =>
-        TASK_START.test(content) && context.parentType().is("ListItem")
+        TASK_START.test(content) &&
+        isNode({ type: context.parentType() }, "ListItem")
           ? {
               nextLine: () => false,
               finish: (context, leaf) => {
@@ -65,5 +62,5 @@ const continueStartedTask: Command = (view) => {
 };
 
 export const startedTasks: Extension = Prec.highest(
-  keymap.of([{ key: "Enter", run: continueStartedTask }]),
+  createKeymap([{ key: "Enter", run: continueStartedTask }]),
 );

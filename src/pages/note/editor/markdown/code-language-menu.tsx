@@ -15,7 +15,7 @@ import {
 } from "~/components/ui/dropdown-menu";
 import { toast } from "~/components/ui/toast";
 import { TooltipProvider } from "~/components/ui/tooltip";
-import { RUN_CODE_KEY } from "~/constants/keyboard";
+import { EDITOR_KEYS } from "~/constants/keyboard";
 import { TOOLTIP_DELAY_MS } from "~/constants/tooltip";
 import { getShortcutLabel } from "~/lib/keyboard";
 
@@ -86,7 +86,7 @@ function RunCodeButton({ onRun }: { onRun: () => void }) {
   return (
     <IconActionButton
       label={t("codeRun")}
-      shortcut={getShortcutLabel(RUN_CODE_KEY)}
+      shortcut={getShortcutLabel(EDITOR_KEYS.runCode)}
       variant="ghost"
       className="size-6 text-muted-foreground [&_svg]:size-3.5"
       // The text keeps the focus and its selection.

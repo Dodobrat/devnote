@@ -17,12 +17,17 @@
     /* Linting */
     "skipLibCheck": true,
     "strict": true,
+    "noUncheckedIndexedAccess": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
     "paths": {
-      "~/*": ["./src/*"]
+      "~/*": ["./src/*"],
+      // The types of Excalidraw import this package, which it does not install: they ship with it.
+      "@excalidraw/utils/*": [
+        "./node_modules/@excalidraw/excalidraw/dist/types/utils/*"
+      ]
     }
   }
 }

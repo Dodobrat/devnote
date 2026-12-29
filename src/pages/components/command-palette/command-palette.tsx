@@ -139,10 +139,13 @@ export function CommandPalette() {
         open={isNewFolderOpen}
         onClose={() => setIsNewFolderOpen(false)}
       />
-      <ImportNotesDialog open={isImportOpen} onOpenChange={setIsImportOpen} />
+      <ImportNotesDialog
+        open={isImportOpen}
+        onClose={() => setIsImportOpen(false)}
+      />
       <ShortcutsDialog
         open={isShortcutsOpen}
-        onOpenChange={setIsShortcutsOpen}
+        onClose={() => setIsShortcutsOpen(false)}
       />
       {note && (
         <NoteDialogs

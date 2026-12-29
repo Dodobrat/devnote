@@ -107,7 +107,10 @@ export function NotesBulkMenu() {
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <ImportNotesDialog open={isImportOpen} onOpenChange={setIsImportOpen} />
+      <ImportNotesDialog
+        open={isImportOpen}
+        onClose={() => setIsImportOpen(false)}
+      />
     </>
   );
 }

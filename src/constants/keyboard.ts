@@ -1,4 +1,11 @@
-import type { HotkeyChord } from "@tanstack/react-hotkeys";
+import type {
+  EditingKey,
+  HotkeyChord,
+  LetterKey,
+  NavigationKey,
+  NumberKey,
+  SymbolKey,
+} from "@tanstack/react-hotkeys";
 
 // The shortcuts of the app, for `useHotkey`. Mod is Cmd on Apple devices and Ctrl elsewhere.
 export const APP_HOTKEYS = {
@@ -13,6 +20,21 @@ export const APP_HOTKEYS = {
   toggleSidebar: "Mod+B",
   searchNotes: "/",
 } as const satisfies Record<string, HotkeyChord>;
+
+// A key as CodeMirror writes it: `Mod-Shift-x`, where TanStack Hotkeys has `Mod+Shift+X`. CodeMirror takes any string, and a key with
+// a typo never runs.
+type EditorKeyName =
+  Lowercase<LetterKey> | NumberKey | SymbolKey | NavigationKey | EditingKey;
+type EditorModifiers =
+  | "Mod"
+  | "Ctrl"
+  | "Alt"
+  | "Shift"
+  | "Mod-Alt"
+  | "Mod-Shift"
+  | "Shift-Alt"
+  | "Mod-Alt-Shift";
+export type EditorKey = EditorKeyName | `${EditorModifiers}-${EditorKeyName}`;
 
 // The formats of the text, as keys of a CodeMirror keymap. Bold and italic are those of every editor, the others take Shift
 // and the headings Alt. The only ones that CodeMirror has too are Mod-i, which selects the parent syntax, and on Apple
@@ -44,17 +66,15 @@ export const FORMATTING_KEYS = {
   runnableCode: "Mod-Shift-Enter",
   taskDone: "Mod-Alt-Enter",
   taskStarted: "Mod-Alt-Shift-Enter",
-} as const;
+} as const satisfies Record<string, EditorKey>;
 
-// As in a notebook. Only in a block of code that can be run: everywhere else it is a new line.
-export const RUN_CODE_KEY = "Shift-Enter";
-
-// `KeyboardEvent.key` values the app reads; the DOM types `key` as a plain string.
-export const KEYS = {
-  enter: "Enter",
-  escape: "Escape",
-  arrowDown: "ArrowDown",
-  arrowUp: "ArrowUp",
-  arrowLeft: "ArrowLeft",
-  arrowRight: "ArrowRight",
-} as const;
+// The other keys of the editor that are shown to the user too.
+export const EDITOR_KEYS = {
+  addCursorAbove: "Mod-Alt-ArrowUp",
+  addCursorBelow: "Mod-Alt-ArrowDown",
+  goToLine: "Mod-Alt-g",
+  openAtCursor: "Alt-Enter",
+  // As in a notebook. Only in a block of code that can be run: everywhere else it is a new line.
+  runCode: "Shift-Enter",
+  selectLine: "Mod-l",
+} as const satisfies Record<string, EditorKey>;

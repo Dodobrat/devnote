@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { FolderIcon, StickyNoteIcon } from "lucide-react";
 
@@ -8,7 +8,7 @@ import { ItemIcon } from "~/components/notes/item-icon";
 import { CommandGroup, CommandItem } from "~/components/ui/command";
 import { matchesSearch } from "~/lib/notes/note-search";
 import { foldersQueryOptions } from "~/queries/notes/folders";
-import { noteSearchQueryOptions } from "~/queries/notes/notes";
+import { notesQueryOptions } from "~/queries/notes/notes";
 
 import { HighlightedText } from "../highlighted-text";
 import { useShowFolder } from "../notes-tree/use-show-folder";
@@ -22,12 +22,8 @@ export function FoundCommands({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  // Not suspense: the notes found so far stay while the next letter is searched for.
-  const { data: notes } = useQuery({
-    ...noteSearchQueryOptions(prompt),
-    placeholderData: keepPreviousData,
-  });
-
+  // Not suspense: the field of the palette stays while the notes load.
+  const { data: notes } = useQuery(notesQueryOptions());
   const { data: folders = [] } = useQuery(foldersQueryOptions());
   const showFolder = useShowFolder();
   const foundFolders = folders.filter(({ name }) =>
@@ -36,11 +32,14 @@ export function FoundCommands({
 
   // Together with the notes: the first item to show gets selected, and that is the first note.
   if (!notes) return null;
+  const foundNotes = notes.filter(({ title }) =>
+    matchesSearch({ name: title, search: prompt }),
+  );
   return (
     <>
-      {notes.length > 0 && (
+      {foundNotes.length > 0 && (
         <CommandGroup heading={t("commandNotes")}>
-          {notes.map((note) => (
+          {foundNotes.map((note) => (
             <CommandItem
               key={note.id}
               value={note.id}

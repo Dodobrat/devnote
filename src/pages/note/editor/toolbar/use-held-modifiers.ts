@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import type { EditorView } from "@uiw/react-codemirror";
 
-import { getHeldModifiers } from "~/lib/keyboard";
+import { getHeldModifiers, type HeldModifiers } from "~/lib/keyboard";
 
 // The modifier keys held down in the text, the only place where the shortcuts of the toolbar work.
 export function useHeldModifiers(view: EditorView | null) {
-  const [heldModifiers, setHeldModifiers] = useState("");
+  const [heldModifiers, setHeldModifiers] = useState<HeldModifiers>("");
 
   useEffect(() => {
     if (!view) return;

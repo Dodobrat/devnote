@@ -73,16 +73,19 @@ export function buildNoteTree({
   return tree;
 }
 
-// The found notes, the folders whose name has the text, and the folders all of them are in.
+// The notes and folders whose name has the text, and the folders all of them are in.
 export function buildFoundTree({
   folders,
-  foundNotes,
+  notes,
   search,
 }: {
   folders: readonly Folder[];
-  foundNotes: readonly Note[];
+  notes: readonly Note[];
   search: string;
 }) {
+  const foundNotes = notes.filter(({ title }) =>
+    matchesSearch({ name: title, search }),
+  );
   const shownFolders = new Set(
     folders.filter(({ name }) => matchesSearch({ name, search })),
   );

@@ -123,7 +123,7 @@ class NoteLinkWidget extends WidgetType {
 
 const linkDecorator = new MatchDecorator({
   regexp: NOTE_LINK,
-  decoration: ([, title, id], view) => {
+  decoration: ([, title = "", id = ""], view) => {
     const context = view.state.facet(noteLinksFacet);
     const target = context?.notes.find((note) => note.id === id);
     return Decoration.replace({

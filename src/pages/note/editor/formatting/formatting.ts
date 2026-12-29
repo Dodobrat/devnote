@@ -2,12 +2,12 @@ import {
   type Command,
   type EditorState,
   type Extension,
-  keymap,
   Prec,
 } from "@uiw/react-codemirror";
 
-import { FORMATTING_KEYS } from "~/constants/keyboard";
+import { type EditorKey, FORMATTING_KEYS } from "~/constants/keyboard";
 
+import { createKeymap } from "../create-keymap";
 import { insertFootnote } from "../footnotes/footnotes";
 import { findCodeBlock, findNodeAround } from "../syntax-tree";
 import { insertRunnableBlock } from "./code-blocks";
@@ -31,7 +31,7 @@ import { insertBlock } from "./text-edits";
 export type Format =
   InlineFormat | LineFormat | "quote" | "codeBlock" | "link" | "comment";
 
-type FormattingCommand = { key?: string; run: Command };
+type FormattingCommand = { key?: EditorKey; run: Command };
 
 export const FORMATTING = {
   bold: { key: FORMATTING_KEYS.bold, run: toggleInlineFormat("bold") },
@@ -88,7 +88,7 @@ export type FormattingAction = keyof typeof FORMATTING;
 
 // Over CodeMirror's own keys. The app has some of these too (the sidebar), so the event stops here.
 export const formattingKeyBindings: Extension = Prec.high(
-  keymap.of(
+  createKeymap(
     Object.values<FormattingCommand>(FORMATTING).flatMap(({ key, run }) =>
       key ? [{ key, run, preventDefault: true, stopPropagation: true }] : [],
     ),

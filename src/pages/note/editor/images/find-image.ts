@@ -1,6 +1,14 @@
 import type { EditorState } from "@uiw/react-codemirror";
 
-import { listNodes, type SyntaxNode, type TextRange } from "../syntax-tree";
+import {
+  getChild,
+  getChildren,
+  isNode,
+  listNodes,
+  type NodeName,
+  type SyntaxNode,
+  type TextRange,
+} from "../syntax-tree";
 
 // An image in the text, written as markdown or as an `<img>` tag.
 export type ImageInText = TextRange & {
@@ -15,7 +23,11 @@ export type ImageInText = TextRange & {
   height?: number;
 };
 
-const IMAGE_NODES = ["Image", "HTMLTag", "HTMLBlock"];
+const IMAGE_NODES = [
+  "Image",
+  "HTMLTag",
+  "HTMLBlock",
+] as const satisfies readonly NodeName[];
 
 // A comment is matched too, so a tag in it is not taken for an image.
 const IMAGE_TAG =
@@ -27,7 +39,7 @@ const ATTRIBUTE =
 // Where the value of an attribute is in its tag.
 const findAttribute = (tag: string, name: "src" | "alt") => {
   for (const { 0: text, 1: found, index, groups } of tag.matchAll(ATTRIBUTE)) {
-    if (found.toLowerCase() !== name) continue;
+    if (found?.toLowerCase() !== name) continue;
     const end = index + text.length;
     const { quoted, bare }: Record<string, string | undefined> = groups ?? {};
     if (quoted !== undefined)
@@ -84,8 +96,8 @@ const parseMarkdownImage = (
   { doc }: EditorState,
   node: SyntaxNode,
 ): ImageInText | null => {
-  const [open, close] = node.getChildren("LinkMark");
-  const url = node.getChild("URL");
+  const [open, close] = getChildren(node, "LinkMark");
+  const url = getChild(node, "URL");
   if (!open || !close || !url) return null;
   return {
     isTag: false,
@@ -113,7 +125,7 @@ export function listImages({
 }): ImageInText[] {
   return listNodes({ state, range, names: IMAGE_NODES })
     .flatMap((node) => {
-      if (node.type.is("Image")) return parseMarkdownImage(state, node);
+      if (isNode(node, "Image")) return parseMarkdownImage(state, node);
       const html = state.sliceDoc(node.from, node.to);
       return [...html.matchAll(IMAGE_TAG)].map(({ 0: tag, index }) => {
         const from = node.from + index;

@@ -23,7 +23,7 @@ export function useNoteImages(): Extension {
       if (!view.dom.isConnected) return;
       const text = ids
         .map((id, index) =>
-          createImageMarkdown({ id, fileName: files[index].name }),
+          createImageMarkdown({ id, fileName: files[index]?.name ?? "" }),
         )
         .join("\n");
       view.dispatch(view.state.replaceSelection(text), {

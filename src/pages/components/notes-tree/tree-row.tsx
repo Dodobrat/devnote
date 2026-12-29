@@ -3,7 +3,7 @@ import { useDraggable, useDroppable } from "@dnd-kit/react";
 import { cn } from "cn";
 import { useAtomValue } from "jotai";
 
-import { KEYS } from "~/constants/keyboard";
+import { isKey } from "~/lib/keyboard";
 import { findSiblings, isBuiltInFolder } from "~/lib/notes/note-tree";
 import { notesSelectionAtom } from "~/store/atoms";
 
@@ -22,7 +22,7 @@ export function TreeRow({
   const id = `${item.type}:${item.id}`;
   const { ref: draggableRef, isDragSource } = useDraggable({
     id,
-    data: { item },
+    data: { item } satisfies { item: NamedTreeItem },
     disabled: !canMove,
   });
   const { ref: droppableRef } = useDroppable({
@@ -34,8 +34,12 @@ export function TreeRow({
     drop?.target.type === item.type && drop.target.id === item.id;
 
   const moveWithKeys = (event: React.KeyboardEvent<HTMLElement>) => {
-    const { key, altKey, target, currentTarget } = event;
-    const step = { [KEYS.arrowUp]: -1, [KEYS.arrowDown]: 1 }[key];
+    const { altKey, target, currentTarget } = event;
+    const step = isKey(event, "ArrowUp")
+      ? -1
+      : isKey(event, "ArrowDown")
+        ? 1
+        : 0;
     if (!altKey || !step || !canMove) return;
     // React also sends the keys of the item's open menu and dialogs here.
     if (!(target instanceof Node && currentTarget.contains(target))) return;

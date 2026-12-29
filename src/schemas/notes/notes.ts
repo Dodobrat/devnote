@@ -41,7 +41,7 @@ export const noteUpdateSchema = noteSchema
   .extend({ id: noteSchema.shape.id });
 export type NoteUpdate = z.infer<typeof noteUpdateSchema>;
 
-export const noteTitleFormSchema = z.object({ title: noteTitleSchema });
+export const noteTitleFormSchema = z.object({ name: noteTitleSchema });
 
 // The search params of a new note: the folder it is created in, the top level without one, and the template it starts from:
 // one of `constants/note-templates.ts`, or a note.

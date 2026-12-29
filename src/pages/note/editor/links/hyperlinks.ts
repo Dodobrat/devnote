@@ -4,14 +4,15 @@ import {
   type EditorState,
   type EditorView,
   type Extension,
-  keymap,
   MatchDecorator,
   ViewPlugin,
   type ViewUpdate,
 } from "@uiw/react-codemirror";
 
+import { EDITOR_KEYS } from "~/constants/keyboard";
 import { getNoteId } from "~/lib/notes/note-links";
 
+import { createKeymap } from "../create-keymap";
 import {
   BARE_LINK,
   findLink,
@@ -144,5 +145,5 @@ const bareLinks = ViewPlugin.fromClass(
 export const hyperlinks: Extension = [
   bareLinks,
   linkClicks,
-  keymap.of([{ key: "Alt-Enter", run: openLinkAtCursor }]),
+  createKeymap([{ key: EDITOR_KEYS.openAtCursor, run: openLinkAtCursor }]),
 ];

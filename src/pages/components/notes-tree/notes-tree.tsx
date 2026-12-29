@@ -58,6 +58,18 @@ const SENSORS = [
 const withoutAccessibility = <Plugin,>(plugins: Plugin[]) =>
   plugins.filter((plugin) => plugin !== Accessibility);
 
+// dnd-kit types what is dragged, and what it is over, as `any`.
+const getDraggedItem = ({
+  source,
+}: {
+  source: { data: { item?: NamedTreeItem } } | null;
+}) => source?.data.item;
+const getTargetItem = ({
+  target,
+}: {
+  target: { data: { item?: TreeItem } } | null;
+}) => target?.data.item;
+
 export function NotesTree() {
   const { t } = useTranslation();
   const { data: folders } = useSuspenseQuery(foldersQueryOptions());
@@ -96,8 +108,8 @@ export function NotesTree() {
   const findDrop = ({ operation }: Pick<DragMoveEvent, "operation">) => {
     // The name that is dragged can still touch the tree.
     if (textUnderDragRef.current) return null;
-    const dragged: TreeItem | undefined = operation.source?.data.item;
-    const target: TreeItem | undefined = operation.target?.data.item;
+    const dragged = getDraggedItem(operation);
+    const target = getTargetItem(operation);
     const box = operation.target?.element?.getBoundingClientRect();
     if (!dragged || !target || !box) return null;
     return getDrop({
@@ -109,8 +121,17 @@ export function NotesTree() {
     });
   };
 
+  // Keeps the last one while it is the same: with a new one, every row of the tree renders again at each move of the pointer. With
+  // 300 notes, 60 moves ran 1.6 s of scripts, and 1.1 s with this.
+  const showDrop = (event: Pick<DragMoveEvent, "operation">) => {
+    const found = findDrop(event);
+    setDrop((shown) =>
+      JSON.stringify(shown) === JSON.stringify(found) ? shown : found,
+    );
+  };
+
   const dragOverText = ({ operation, to }: DragMoveEvent) => {
-    const item: NamedTreeItem | undefined = operation.source?.data.item;
+    const item = getDraggedItem(operation);
     if (item?.type !== "note") return;
     textUnderDragRef.current = dragNoteOverText({
       previousText: textUnderDragRef.current,
@@ -127,13 +148,12 @@ export function NotesTree() {
         plugins={withoutAccessibility}
         onDragMove={(event) => {
           dragOverText(event);
-          setDrop(findDrop(event));
+          showDrop(event);
         }}
-        onDragOver={(event) => setDrop(findDrop(event))}
+        onDragOver={showDrop}
         onDragEnd={(event, manager) => {
           setDrop(null);
-          const item: NamedTreeItem | undefined =
-            event.operation.source?.data.item;
+          const item = getDraggedItem(event.operation);
           const text = textUnderDragRef.current;
           textUnderDragRef.current = null;
           if (item && text) {
@@ -162,9 +182,9 @@ export function NotesTree() {
       >
         <RootFolder />
         <DragOverlay dropAnimation={null}>
-          {({ data }) => (
+          {(source) => (
             <div className="w-fit max-w-full translate-x-8 translate-y-6 truncate rounded-md bg-popover px-2 py-1 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10">
-              {(data.item as NamedTreeItem).name}
+              {getDraggedItem({ source })?.name}
             </div>
           )}
         </DragOverlay>

@@ -28,14 +28,15 @@ paths:
 
 ## TypeScript
 
-- `strict`, `verbatimModuleSyntax`, `noUnusedLocals/Parameters`. Type-only imports are marked `type`; ESLint enforces it.
-- No `any`; use `unknown` and narrow. Derive types (`z.infer`, `React.ComponentProps<typeof Input>`, `Pick`) instead of
+- `strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `noUnusedLocals/Parameters`. Type-only imports are marked `type`; ESLint enforces it.
+- No `any`, also not one that comes from a library (`no-unsafe-*`); use `unknown` and narrow. No `!`. Derive types (`z.infer`, `React.ComponentProps<typeof Input>`, `Pick`) instead of
   writing the same shape twice.
 - React types come from the global namespace (`React.ComponentProps`, `React.ReactNode`); import only runtime values (hooks,
   `Suspense`) from `"react"`.
 - A string literal is compared only with a value typed as a union of literals, so a typo or a renamed value fails the type
-  check. ESLint enforces it (`devnote/no-untyped-string-comparison`, `eslint-rules/`). Strings the platform types as `string`
-  (`event.key`) are compared with a constant (`KEYS` in `constants/keyboard.ts`).
+  check. ESLint enforces it (`devnote/no-untyped-string-comparison`, `eslint-rules/`). Strings that the platform or
+  a library types as `string` go through a typed helper: `isKey` for `event.key` (`lib/keyboard.ts`), and those of the editor in
+  `react-editor.md`. ESLint fails on the untyped calls.
 - Constant lookup tables and lists end in `as const satisfies <type>`: the literal types stay and every entry is checked. Maps
   over a union are `Record<Union, ...>`. Not a widening annotation (`: Foo[]`).
 - Translation keys passed around as values are typed `ParseKeysWithoutVariables` / `ParseKeys` (from `i18next`), not `string`.

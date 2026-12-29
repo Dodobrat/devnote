@@ -1,14 +1,18 @@
 import type { ParseKeysWithoutVariables } from "i18next";
 
-import { FORMATTING_KEYS, KEYS, RUN_CODE_KEY } from "~/constants/keyboard";
-import { getShortcutLabel, SHORTCUT_LABELS } from "~/lib/keyboard";
+import {
+  APP_HOTKEYS,
+  EDITOR_KEYS,
+  FORMATTING_KEYS,
+} from "~/constants/keyboard";
+import type { Shortcut } from "~/lib/keyboard";
 import { isApple } from "~/lib/utils";
 
 type ShortcutGroup = {
   title: ParseKeysWithoutVariables;
   shortcuts: readonly {
     label: ParseKeysWithoutVariables;
-    keys: readonly string[];
+    keys: readonly Shortcut[];
   }[];
 };
 
@@ -19,14 +23,14 @@ export const SHORTCUT_GROUPS = [
     shortcuts: [
       {
         label: "commandOpen",
-        keys: [SHORTCUT_LABELS.commandPalette, SHORTCUT_LABELS.quickOpen],
+        keys: [APP_HOTKEYS.commandPalette, APP_HOTKEYS.quickOpen],
       },
-      { label: "shortcutsActions", keys: [SHORTCUT_LABELS.actionPalette] },
-      { label: "commandFindInNotes", keys: [SHORTCUT_LABELS.findInNotes] },
-      { label: "navNewNote", keys: [SHORTCUT_LABELS.newNote] },
-      { label: "editorSave", keys: [SHORTCUT_LABELS.saveNote] },
-      { label: "notesSearch", keys: [SHORTCUT_LABELS.searchNotes] },
-      { label: "sidebarToggle", keys: [SHORTCUT_LABELS.toggleSidebar] },
+      { label: "shortcutsActions", keys: [APP_HOTKEYS.actionPalette] },
+      { label: "commandFindInNotes", keys: [APP_HOTKEYS.findInNotes] },
+      { label: "navNewNote", keys: [APP_HOTKEYS.newNote] },
+      { label: "editorSave", keys: [APP_HOTKEYS.saveNote] },
+      { label: "notesSearch", keys: [APP_HOTKEYS.searchNotes] },
+      { label: "sidebarToggle", keys: [APP_HOTKEYS.toggleSidebar] },
     ],
   },
   {
@@ -34,85 +38,76 @@ export const SHORTCUT_GROUPS = [
     shortcuts: [
       {
         label: "shortcutsBrowse",
-        keys: [
-          getShortcutLabel(KEYS.arrowUp),
-          getShortcutLabel(KEYS.arrowDown),
-        ],
+        keys: ["ArrowUp", "ArrowDown"],
       },
       {
         label: "shortcutsToggleFolder",
-        keys: [
-          getShortcutLabel(KEYS.arrowRight),
-          getShortcutLabel(KEYS.arrowLeft),
-        ],
+        keys: ["ArrowRight", "ArrowLeft"],
       },
       {
         label: "shortcutsMoveItem",
-        keys: [
-          getShortcutLabel("Alt-ArrowUp"),
-          getShortcutLabel("Alt-ArrowDown"),
-        ],
+        keys: ["Alt-ArrowUp", "Alt-ArrowDown"],
       },
     ],
   },
   {
     title: "editorToolbar",
     shortcuts: [
-      { label: "formatBold", keys: [getShortcutLabel(FORMATTING_KEYS.bold)] },
+      { label: "formatBold", keys: [FORMATTING_KEYS.bold] },
       {
         label: "formatItalic",
-        keys: [getShortcutLabel(FORMATTING_KEYS.italic)],
+        keys: [FORMATTING_KEYS.italic],
       },
       {
         label: "formatStrikethrough",
-        keys: [getShortcutLabel(FORMATTING_KEYS.strikethrough)],
+        keys: [FORMATTING_KEYS.strikethrough],
       },
       {
         label: "formatHighlight",
-        keys: [getShortcutLabel(FORMATTING_KEYS.highlight)],
+        keys: [FORMATTING_KEYS.highlight],
       },
       {
         label: "formatInlineCode",
-        keys: [getShortcutLabel(FORMATTING_KEYS.inlineCode)],
+        keys: [FORMATTING_KEYS.inlineCode],
       },
-      { label: "formatLink", keys: [getShortcutLabel(FORMATTING_KEYS.link)] },
+      { label: "formatLink", keys: [FORMATTING_KEYS.link] },
       {
         label: "formatComment",
-        keys: [getShortcutLabel(FORMATTING_KEYS.comment)],
+        keys: [FORMATTING_KEYS.comment],
       },
       {
         label: "formatFootnote",
-        keys: [getShortcutLabel(FORMATTING_KEYS.footnote)],
+        keys: [FORMATTING_KEYS.footnote],
       },
       {
         label: "formatRunnableCode",
-        keys: [getShortcutLabel(FORMATTING_KEYS.runnableCode)],
+        keys: [FORMATTING_KEYS.runnableCode],
       },
-      { label: "formatText", keys: [getShortcutLabel(FORMATTING_KEYS.text)] },
+      { label: "formatText", keys: [FORMATTING_KEYS.text] },
       {
         label: "shortcutsHeadings",
-        keys: [`${getShortcutLabel(FORMATTING_KEYS.heading1)} – 6`],
+        keys: [`${FORMATTING_KEYS.heading1} – 6`],
       },
       {
         label: "formatNumberedList",
-        keys: [getShortcutLabel(FORMATTING_KEYS.numberedList)],
+        keys: [FORMATTING_KEYS.numberedList],
       },
       {
         label: "formatBulletList",
-        keys: [getShortcutLabel(FORMATTING_KEYS.bulletList)],
+        keys: [FORMATTING_KEYS.bulletList],
       },
       {
         label: "formatTaskList",
-        keys: [getShortcutLabel(FORMATTING_KEYS.taskList)],
+        keys: [FORMATTING_KEYS.taskList],
       },
-      { label: "formatQuote", keys: [getShortcutLabel(FORMATTING_KEYS.quote)] },
+      { label: "formatQuote", keys: [FORMATTING_KEYS.quote] },
       {
         label: "shortcutsTaskDone",
-        keys: [getShortcutLabel(FORMATTING_KEYS.taskDone)],
+        keys: [FORMATTING_KEYS.taskDone],
       },
       {
         label: "shortcutsTaskStarted",
-        keys: [getShortcutLabel(FORMATTING_KEYS.taskStarted)],
+        keys: [FORMATTING_KEYS.taskStarted],
       },
     ],
   },
@@ -120,50 +115,41 @@ export const SHORTCUT_GROUPS = [
     // Most of these are CodeMirror's own. It has more of them: here are those that are useful in a note.
     title: "shortcutsEditing",
     shortcuts: [
-      { label: "shortcutsUndo", keys: [getShortcutLabel("Mod-z")] },
+      { label: "shortcutsUndo", keys: ["Mod-z"] },
       {
         label: "shortcutsRedo",
-        keys: [getShortcutLabel(isApple ? "Mod-Shift-z" : "Mod-y")],
+        keys: [isApple ? "Mod-Shift-z" : "Mod-y"],
       },
-      { label: "editorSearch", keys: [getShortcutLabel("Mod-f")] },
-      { label: "editorGoToLine", keys: [getShortcutLabel("Mod-Alt-g")] },
+      { label: "editorSearch", keys: ["Mod-f"] },
+      { label: "editorGoToLine", keys: [EDITOR_KEYS.goToLine] },
       {
         label: "shortcutsCompletions",
-        keys: [getShortcutLabel("Ctrl-Space")],
+        keys: ["Ctrl-Space"],
       },
       {
         label: "shortcutsOpenAtCursor",
-        keys: [getShortcutLabel("Alt-Enter")],
+        keys: [EDITOR_KEYS.openAtCursor],
       },
-      { label: "shortcutsBoardDone", keys: [SHORTCUT_LABELS.saveNote] },
-      { label: "shortcutsRunCode", keys: [getShortcutLabel(RUN_CODE_KEY)] },
+      { label: "shortcutsBoardDone", keys: [APP_HOTKEYS.saveNote] },
+      { label: "shortcutsRunCode", keys: [EDITOR_KEYS.runCode] },
       {
         label: "shortcutsIndent",
-        keys: [getShortcutLabel("Tab"), getShortcutLabel("Shift-Tab")],
+        keys: ["Tab", "Shift-Tab"],
       },
-      { label: "shortcutsSelectLine", keys: [getShortcutLabel("Mod-l")] },
-      { label: "shortcutsSelectNext", keys: [getShortcutLabel("Mod-d")] },
+      { label: "shortcutsSelectLine", keys: [EDITOR_KEYS.selectLine] },
+      { label: "shortcutsSelectNext", keys: ["Mod-d"] },
       {
         label: "shortcutsMoveLine",
-        keys: [
-          getShortcutLabel("Alt-ArrowUp"),
-          getShortcutLabel("Alt-ArrowDown"),
-        ],
+        keys: ["Alt-ArrowUp", "Alt-ArrowDown"],
       },
       {
         label: "shortcutsCopyLine",
-        keys: [
-          getShortcutLabel("Shift-Alt-ArrowUp"),
-          getShortcutLabel("Shift-Alt-ArrowDown"),
-        ],
+        keys: ["Shift-Alt-ArrowUp", "Shift-Alt-ArrowDown"],
       },
-      { label: "shortcutsDeleteLine", keys: [getShortcutLabel("Mod-Shift-k")] },
+      { label: "shortcutsDeleteLine", keys: ["Mod-Shift-k"] },
       {
         label: "shortcutsAddCursor",
-        keys: [
-          getShortcutLabel("Mod-Alt-ArrowUp"),
-          getShortcutLabel("Mod-Alt-ArrowDown"),
-        ],
+        keys: [EDITOR_KEYS.addCursorAbove, EDITOR_KEYS.addCursorBelow],
       },
     ],
   },

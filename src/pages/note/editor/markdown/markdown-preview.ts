@@ -7,13 +7,13 @@ import {
   type EditorState,
   EditorView,
   type Extension,
-  keymap,
   Prec,
   type SelectionRange,
   ViewPlugin,
   type ViewUpdate,
 } from "@uiw/react-codemirror";
 
+import { createKeymap } from "../create-keymap";
 import { footnoteDefinitions } from "../footnotes/footnote-syntax";
 import { createPreview, type Preview } from "./preview-decorations";
 
@@ -52,7 +52,10 @@ const previewPlugin = ViewPlugin.fromClass(
         : listShownSelection(state);
       const isSelectionChanged =
         selection.length !== this.selection.length ||
-        selection.some((range, index) => !range.eq(this.selection[index]));
+        selection.some((range, index) => {
+          const shown = this.selection[index];
+          return !shown || !range.eq(shown);
+        });
       this.selection = selection;
       if (
         isSelectionChanged ||
@@ -144,7 +147,7 @@ export const markdownPreview: Extension = [
   footnoteDefinitions,
   previewPlugin,
   Prec.highest(
-    keymap.of([
+    createKeymap([
       { key: "Backspace", run: deleteHeadingMark },
       { key: "Backspace", run: deleteTaskMark },
       { key: "Backspace", run: deleteOverLinkMarks("backward") },

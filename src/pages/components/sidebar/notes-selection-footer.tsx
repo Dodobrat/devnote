@@ -12,7 +12,7 @@ import {
 
 import { IconActionButton } from "~/components/buttons/icon-action-button";
 import { PendingButton } from "~/components/buttons/pending-button";
-import { ConfirmDialog } from "~/components/dialogs/confirm-dialog";
+import { ConfirmMutationDialog } from "~/components/dialogs/confirm-mutation-dialog";
 import { MutationError } from "~/components/feedback/mutation-error";
 import { LinkingNotes } from "~/components/notes/linking-notes";
 import { Button } from "~/components/ui/button";
@@ -81,23 +81,18 @@ function DeleteSelected({ ids, onDone }: SelectedNotesProps) {
         <Trash2Icon data-icon="inline-start" />
         {t("delete")}
       </Button>
-      <ConfirmDialog
+      <ConfirmMutationDialog
         open={isConfirmOpen}
         title={t("notesDeleteTitle", { count: ids.length })}
         description={t("notesDeleteDescription", { days: TRASH_DAYS })}
         confirmLabel={t("delete")}
-        cancelLabel={t("cancel")}
-        pending={deleteMutation.isPending}
+        mutation={deleteMutation}
         pendingLabel={t("deleting")}
-        error={deleteMutation.error}
         onConfirm={() => deleteMutation.mutate(ids)}
-        onCancel={() => {
-          setIsConfirmOpen(false);
-          deleteMutation.reset();
-        }}
+        onCancel={() => setIsConfirmOpen(false)}
       >
         <LinkingNotes ids={ids} />
-      </ConfirmDialog>
+      </ConfirmMutationDialog>
     </>
   );
 }
