@@ -77,5 +77,5 @@ export default defineConfig({
     excalidrawFonts(),
     VitePWA(pwaOptions),
   ],
-  server: { open: true, host: "0.0.0.0" },
+  server: { host: "0.0.0.0" },
 });
