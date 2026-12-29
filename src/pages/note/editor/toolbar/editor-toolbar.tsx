@@ -14,11 +14,9 @@ import {
   LinkIcon,
   ListIcon,
   ListOrderedIcon,
-  ListTodoIcon,
   MessageSquareTextIcon,
   MinusIcon,
   ShapesIcon,
-  SquareKanbanIcon,
   SquarePlayIcon,
   StrikethroughIcon,
   SuperscriptIcon,
@@ -37,8 +35,8 @@ import {
   type FormattingAction,
 } from "../formatting/formatting";
 import { noteImagesFacet } from "../images/note-images";
-import { insertTaskBoard } from "../task-boards/task-boards";
 import { CodeBlockMenu } from "./code-block-menu";
+import { TaskMenu } from "./task-menu";
 import { TextStyleMenu } from "./text-style-menu";
 import {
   ToolbarButton,
@@ -47,33 +45,33 @@ import {
 } from "./toolbar-button";
 import { useHeldModifiers } from "./use-held-modifiers";
 
-// The formats that are on or off at the cursor.
-const TOGGLE_GROUPS = [
-  // Those that can be a part of a line.
-  [
-    { action: "bold", label: "formatBold", Icon: BoldIcon },
-    { action: "italic", label: "formatItalic", Icon: ItalicIcon },
-    {
-      action: "strikethrough",
-      label: "formatStrikethrough",
-      Icon: StrikethroughIcon,
-    },
-    { action: "highlight", label: "formatHighlight", Icon: HighlighterIcon },
-    { action: "inlineCode", label: "formatInlineCode", Icon: CodeIcon },
-    { action: "link", label: "formatLink", Icon: LinkIcon },
-    { action: "comment", label: "formatComment", Icon: MessageSquareTextIcon },
-  ],
-  [
-    { action: "taskList", label: "formatTaskList", Icon: ListTodoIcon },
-    { action: "bulletList", label: "formatBulletList", Icon: ListIcon },
-    {
-      action: "numberedList",
-      label: "formatNumberedList",
-      Icon: ListOrderedIcon,
-    },
-    { action: "quote", label: "formatQuote", Icon: TextQuoteIcon },
-  ],
-] as const satisfies readonly (readonly (ToolbarItem & { action: Format })[])[];
+type Toggle = ToolbarItem & { action: Format };
+
+// The formats that are on or off at the cursor. These can be a part of a line.
+const INLINE_FORMATS = [
+  { action: "bold", label: "formatBold", Icon: BoldIcon },
+  { action: "italic", label: "formatItalic", Icon: ItalicIcon },
+  {
+    action: "strikethrough",
+    label: "formatStrikethrough",
+    Icon: StrikethroughIcon,
+  },
+  { action: "highlight", label: "formatHighlight", Icon: HighlighterIcon },
+  { action: "inlineCode", label: "formatInlineCode", Icon: CodeIcon },
+  { action: "link", label: "formatLink", Icon: LinkIcon },
+  { action: "comment", label: "formatComment", Icon: MessageSquareTextIcon },
+] as const satisfies readonly Toggle[];
+
+// These are whole lines, as the tasks beside them.
+const LINE_FORMATS = [
+  { action: "bulletList", label: "formatBulletList", Icon: ListIcon },
+  {
+    action: "numberedList",
+    label: "formatNumberedList",
+    Icon: ListOrderedIcon,
+  },
+  { action: "quote", label: "formatQuote", Icon: TextQuoteIcon },
+] as const satisfies readonly Toggle[];
 
 const INSERTS = [
   { action: "footnote", label: "formatFootnote", Icon: SuperscriptIcon },
@@ -143,13 +141,21 @@ export function EditorToolbar({
                 onRun={run}
               />
             </Toolbar.Group>
-            {TOGGLE_GROUPS.map((items) => (
+            {[INLINE_FORMATS, LINE_FORMATS].map((items) => (
               <Toolbar.Group
                 key={items[0].action}
-                inert={isInline && items !== TOGGLE_GROUPS[0]}
+                inert={isInline && items === LINE_FORMATS}
                 className={GROUP_CLASS}
               >
                 <ToolbarSeparator />
+                {items === LINE_FORMATS && (
+                  <TaskMenu
+                    view={view}
+                    activeFormats={activeFormats}
+                    heldModifiers={heldModifiers}
+                    onRun={run}
+                  />
+                )}
                 {items.map(({ action, ...item }) => (
                   <ToolbarButton
                     key={action}
@@ -175,12 +181,6 @@ export function EditorToolbar({
             </Toolbar.Group>
             <ImageButton view={view} />
             <Toolbar.Group inert={isInline} className={GROUP_CLASS}>
-              <ToolbarButton
-                label="taskBoard"
-                Icon={SquareKanbanIcon}
-                // It takes the focus.
-                onClick={() => view && insertTaskBoard(view)}
-              />
               <ToolbarButton
                 label="formatBoard"
                 Icon={ShapesIcon}

@@ -412,6 +412,7 @@ Paste or drop an image to add it
   formatLink: "Link",
   formatComment: "Comment",
   formatFootnote: "Footnote",
+  formatTasks: "Tasks",
   formatTaskList: "Task list",
   formatBulletList: "Bullet list",
   formatNumberedList: "Numbered list",
