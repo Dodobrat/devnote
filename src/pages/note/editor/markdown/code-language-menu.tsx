@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import { createRoot, type Root } from "react-dom/client";
 import { useTranslation } from "react-i18next";
-import { EditorView, WidgetType } from "@uiw/react-codemirror";
+import { EditorView } from "@uiw/react-codemirror";
 import { CheckIcon, ChevronDownIcon, CopyIcon, PlayIcon } from "lucide-react";
 
 import { IconActionButton } from "~/components/buttons/icon-action-button";
@@ -14,9 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { toast } from "~/components/ui/toast";
-import { TooltipProvider } from "~/components/ui/tooltip";
 import { EDITOR_KEYS } from "~/constants/keyboard";
-import { TOOLTIP_DELAY_MS } from "~/constants/tooltip";
 import { getShortcutLabel } from "~/lib/keyboard";
 
 import { isRunnable, runCodeBlock } from "../code-runner/code-results";
@@ -25,11 +22,11 @@ import {
   getBlockCode,
   setCodeLanguage,
 } from "../formatting/code-blocks";
+import { ReactWidget, type WidgetProps } from "../react-widget";
 
-const roots = new WeakMap<HTMLElement, Root>();
-
-// The bar on top of a code block, at the end of its first line. A React root of its own, as the search panel is.
-export class CodeLanguageWidget extends WidgetType {
+// The bar on top of a code block, at the end of its first line. It stays in the line, as CodeMirror draws a cursor at the end of the line
+// where this is. Only what is in it is the bar.
+export class CodeLanguageWidget extends ReactWidget {
   readonly tag: string;
 
   constructor(tag: string) {
@@ -41,49 +38,33 @@ export class CodeLanguageWidget extends WidgetType {
     return this.tag === other.tag;
   }
 
-  toDOM(view: EditorView) {
-    // Stays in the line, as CodeMirror draws a cursor at the end of the line where this is. Only what is in it is the bar.
-    const dom = document.createElement("span");
-    roots.set(dom, createRoot(dom));
-    this.updateDOM(dom, view);
-    return dom;
-  }
-
-  updateDOM(dom: HTMLElement, view: EditorView) {
-    roots.get(dom)?.render(
-      <TooltipProvider delay={TOOLTIP_DELAY_MS}>
-        <span className="cm-code-bar">
-          {/* In a preview the code can only be copied. */}
-          <span
-            className="contents"
-            inert={!view.state.facet(EditorView.editable)}
-          >
-            <CodeLanguageMenu
-              tag={this.tag}
-              onChange={(tag) => {
-                const pos = view.posAtDOM(dom);
-                setCodeLanguage({ view, range: { from: pos, to: pos }, tag });
-              }}
-              finalFocus={() => view.contentDOM}
-            />
-            {isRunnable(this.tag) && (
-              <RunCodeButton
-                onRun={() => runCodeBlock(view, view.posAtDOM(dom))}
-              />
-            )}
-          </span>
-          <CopyCodeButton
-            getCode={() => getBlockCode(view.state, view.posAtDOM(dom)) ?? ""}
+  render({ view, dom }: WidgetProps) {
+    return (
+      <span className="cm-code-bar">
+        {/* In a preview the code can only be copied. */}
+        <span
+          className="contents"
+          inert={!view.state.facet(EditorView.editable)}
+        >
+          <CodeLanguageMenu
+            tag={this.tag}
+            onChange={(tag) => {
+              const pos = view.posAtDOM(dom);
+              setCodeLanguage({ view, range: { from: pos, to: pos }, tag });
+            }}
+            finalFocus={() => view.contentDOM}
           />
+          {isRunnable(this.tag) && (
+            <RunCodeButton
+              onRun={() => runCodeBlock(view, view.posAtDOM(dom))}
+            />
+          )}
         </span>
-      </TooltipProvider>,
+        <CopyCodeButton
+          getCode={() => getBlockCode(view.state, view.posAtDOM(dom)) ?? ""}
+        />
+      </span>
     );
-    return true;
-  }
-
-  destroy(dom: HTMLElement) {
-    // Not during the render of React's that may have removed it.
-    queueMicrotask(() => roots.get(dom)?.unmount());
   }
 }
 

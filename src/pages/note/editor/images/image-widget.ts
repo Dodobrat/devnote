@@ -44,6 +44,86 @@ export function readImageSize({
   });
 }
 
+type DrawnImage = {
+  address: string;
+  layout: ImageLayout;
+  description: string;
+  // As a tag gives it.
+  size?: Pick<ImageInText, "width" | "height">;
+};
+
+// An image as it is drawn in the text, without what a click on it does.
+export function createImageElement({
+  view,
+  address,
+  layout,
+  description,
+  size: tagSize = {},
+}: DrawnImage & { view: EditorView }) {
+  const wrapper = document.createElement("span");
+  wrapper.className = "cm-image";
+  wrapper.dataset.layout = layout;
+  const image = document.createElement("img");
+  image.alt = description;
+  image.referrerPolicy = "no-referrer";
+  image.draggable = false;
+  wrapper.append(image);
+
+  const setSize = () => {
+    const size = imageSizes.get(address);
+    if (!size) return;
+    const ratio = size.width / size.height;
+    const { height, width = height ? height * ratio : size.width } = tagSize;
+    image.style.aspectRatio = String(ratio);
+    wrapper.style.setProperty(
+      "--image-width",
+      `min(100%, ${width}px, ${ratio} * 70svh)`,
+    );
+  };
+  const showMissing = () => {
+    const missing = document.createElement("del");
+    missing.className = "cm-image-missing";
+    missing.textContent = description || address;
+    wrapper.replaceChildren(missing);
+    view.requestMeasure();
+  };
+  const id = getImageId(address);
+
+  setSize();
+  // Only in a place that has its size.
+  const icon = imageSizes.has(address) ? createImageIcon() : null;
+  if (icon) wrapper.append(icon);
+  image.onload = () => {
+    // The browser keeps what it has shown.
+    if (id) URL.revokeObjectURL(image.src);
+    rememberSize(address, image);
+    icon?.remove();
+    setSize();
+    view.requestMeasure();
+  };
+  image.onerror = showMissing;
+
+  if (id)
+    view.state
+      .facet(noteImagesFacet)
+      ?.loadImage(id)
+      .then(async (blob) => {
+        if (!blob) {
+          showMissing();
+          return;
+        }
+        if (await isBoard(blob)) {
+          rememberBoard(id);
+          wrapper.dataset.board = "";
+        }
+        image.src = URL.createObjectURL(blob);
+      })
+      .catch(showMissing);
+  else if (REMOTE_IMAGE.test(address)) image.src = address;
+  else showMissing();
+  return wrapper;
+}
+
 export class ImageWidget extends WidgetType {
   readonly address: string;
   readonly layout: ImageLayout;
@@ -105,70 +185,14 @@ export class ImageWidget extends WidgetType {
   }
 
   toDOM(view: EditorView) {
-    const wrapper = document.createElement("span");
-    wrapper.className = "cm-image";
-    wrapper.dataset.layout = this.layout;
+    const wrapper = createImageElement({
+      view,
+      address: this.address,
+      layout: this.layout,
+      description: this.description,
+      size: this.size,
+    });
     wrapper.classList.toggle("cm-image-selected", this.isSelected);
-    const image = document.createElement("img");
-    image.alt = this.description;
-    image.referrerPolicy = "no-referrer";
-    image.draggable = false;
-    wrapper.append(image);
-
-    const setSize = () => {
-      const size = imageSizes.get(this.address);
-      if (!size) return;
-      const ratio = size.width / size.height;
-      const { height, width = height ? height * ratio : size.width } =
-        this.size;
-      image.style.aspectRatio = String(ratio);
-      wrapper.style.setProperty(
-        "--image-width",
-        `min(100%, ${width}px, ${ratio} * 70svh)`,
-      );
-    };
-    const showMissing = () => {
-      const missing = document.createElement("del");
-      missing.className = "cm-image-missing";
-      missing.textContent = this.description || this.address;
-      wrapper.replaceChildren(missing);
-      view.requestMeasure();
-    };
-    const id = getImageId(this.address);
-
-    setSize();
-    // Only in a place that has its size.
-    const icon = imageSizes.has(this.address) ? createImageIcon() : null;
-    if (icon) wrapper.append(icon);
-    image.onload = () => {
-      // The browser keeps what it has shown.
-      if (id) URL.revokeObjectURL(image.src);
-      rememberSize(this.address, image);
-      icon?.remove();
-      setSize();
-      view.requestMeasure();
-    };
-    image.onerror = showMissing;
-
-    if (id)
-      view.state
-        .facet(noteImagesFacet)
-        ?.loadImage(id)
-        .then(async (blob) => {
-          if (!blob) {
-            showMissing();
-            return;
-          }
-          if (await isBoard(blob)) {
-            rememberBoard(id);
-            wrapper.dataset.board = "";
-          }
-          image.src = URL.createObjectURL(blob);
-        })
-        .catch(showMissing);
-    else if (REMOTE_IMAGE.test(this.address)) image.src = this.address;
-    else showMissing();
-
     wrapper.onmousedown = (event) => {
       event.preventDefault();
       view.focus();

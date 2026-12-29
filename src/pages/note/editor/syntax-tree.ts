@@ -28,6 +28,8 @@ export type NodeName =
   | "LinkMark"
   | "ListItem"
   | "ListMark"
+  | "OrderedList"
+  | "Paragraph"
   | "QuoteMark"
   | "Strikethrough"
   | "StrongEmphasis"

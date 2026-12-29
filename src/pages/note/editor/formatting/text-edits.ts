@@ -46,15 +46,22 @@ export function insertSnippet(template: string): Command {
   };
 }
 
+// What goes between a line and a block that is added at its end.
+export function getSpaceBeforeBlock(
+  { doc }: EditorState,
+  line: ReturnType<EditorState["doc"]["lineAt"]>,
+) {
+  if (line.text.trim()) return "\n\n";
+  const hasTextAbove = line.number > 1 && doc.line(line.number - 1).text.trim();
+  return hasTextAbove ? "\n" : "";
+}
+
 // On lines of its own, with an empty one before it: a rule right under a text would make that text a heading.
 export function insertBlock(template: string): Command {
   return (view) => {
-    const { doc, selection } = view.state;
-    const line = doc.lineAt(selection.main.to);
-    const isLineEmpty = !line.text.trim();
-    const hasTextAbove =
-      line.number > 1 && doc.line(line.number - 1).text.trim();
-    const before = isLineEmpty ? (hasTextAbove ? "\n" : "") : "\n\n";
+    const { state } = view;
+    const line = state.doc.lineAt(state.selection.main.to);
+    const before = getSpaceBeforeBlock(state, line);
     snippet(`${before}${template}`)(view, null, line.to, line.to);
     return true;
   };

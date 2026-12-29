@@ -7,7 +7,12 @@ import {
   selectedCompletion,
   snippet,
 } from "@codemirror/autocomplete";
-import { type Command, type Extension, Prec } from "@uiw/react-codemirror";
+import {
+  type Command,
+  type EditorView,
+  type Extension,
+  Prec,
+} from "@uiw/react-codemirror";
 import type { TFunction } from "i18next";
 
 import { createKeymap } from "../create-keymap";
@@ -21,6 +26,7 @@ import {
   MESSAGE_COMPLETION,
 } from "../links/note-links";
 import { findCodeBlock, isNode } from "../syntax-tree";
+import { insertTaskBoard } from "../task-boards/task-boards";
 
 const TYPED_WORD = /\S*$/;
 
@@ -33,6 +39,7 @@ type Snippet = {
   // The template of a snippet, or what to do instead.
   apply: string | ApplyCompletion;
   detail: string;
+  boost?: number;
 };
 
 // The editor closes a bracket when it is typed, and what is inserted brings its own.
@@ -43,10 +50,12 @@ const replaceClosedBracket =
     apply(view, completion, from, isInBrackets ? to + 1 : to);
   };
 
-const applyFootnote: ApplyCompletion = (view, _completion, from, to) => {
-  view.dispatch({ changes: { from, to } });
-  insertFootnote(view);
-};
+const replaceWith =
+  (insert: (view: EditorView) => void): ApplyCompletion =>
+  (view, _completion, from, to) => {
+    view.dispatch({ changes: { from, to } });
+    insert(view);
+  };
 
 const createSnippets = (t: TFunction) => {
   const table = (separator: string) =>
@@ -94,10 +103,18 @@ const createSnippets = (t: TFunction) => {
           apply: "- [-] #{task}",
           detail: t("completionTaskStarted"),
         },
+        {
+          label: "- [ ] Task board",
+          apply: replaceWith(insertTaskBoard),
+          detail: t("completionTaskBoard"),
+          // Below the list, which is what a typed `-` most often starts.
+          boost: -1,
+        },
       ],
     },
     {
       name: t("completionFormatting"),
+      isInline: true,
       snippets: [
         {
           label: "*Italic text*",
@@ -143,6 +160,7 @@ const createSnippets = (t: TFunction) => {
     },
     {
       name: t("completionLinks"),
+      isInline: true,
       snippets: [
         {
           label: "[Link](url)",
@@ -171,7 +189,7 @@ const createSnippets = (t: TFunction) => {
         },
         {
           label: "[^1] Footnote",
-          apply: applyFootnote,
+          apply: replaceWith(insertFootnote),
           detail: t("completionFootnote"),
         },
         {
@@ -197,7 +215,7 @@ const createSnippets = (t: TFunction) => {
         },
       ],
     },
-  ] satisfies { name: string; snippets: Snippet[] }[];
+  ] satisfies { name: string; isInline?: true; snippets: Snippet[] }[];
 };
 
 // Code is not markdown. The first line of a fenced block is no code yet: its language is still being typed there.
@@ -206,6 +224,10 @@ const isInCode = ({ state, pos }: CompletionContext) => {
   if (!block) return false;
   return isNode(block, "CodeBlock") || state.doc.lineAt(block.from).to < pos;
 };
+
+// What is typed in a card of a task board is a change of the note too, but not where its cursor is.
+const isTypedElsewhere = ({ view }: CompletionContext) =>
+  view !== undefined && !view.hasFocus;
 
 // A message is not there to be picked, so the key goes on to do what it does in the text.
 const closeMessage: Command = (view) => {
@@ -216,8 +238,18 @@ const closeMessage: Command = (view) => {
 
 // Links to other notes, and snippets for the elements of markdown. They open by themselves only after a typed mark, and with
 // the shortcut anywhere. All of them are offered each time: CodeMirror filters by the typed word.
-export function markdownCompletions(t: TFunction): Extension {
-  const options = createSnippets(t).flatMap(({ name, snippets }, rank) =>
+export function markdownCompletions({
+  t,
+  isInline = false,
+}: {
+  t: TFunction;
+  // Only what can be a part of a line.
+  isInline?: boolean;
+}): Extension {
+  const groups = createSnippets(t).filter(
+    (group) => !isInline || group.isInline,
+  );
+  const options = groups.flatMap(({ name, snippets }, rank) =>
     snippets.map(({ apply, ...completion }): Completion => ({
       ...completion,
       apply: replaceClosedBracket(
@@ -250,7 +282,10 @@ export function markdownCompletions(t: TFunction): Extension {
     ),
     autocompletion({
       override: [completeNoteLink(t), complete].map(
-        (source) => (context) => (isInCode(context) ? null : source(context)),
+        (source) => (context) =>
+          isInCode(context) || isTypedElsewhere(context)
+            ? null
+            : source(context),
       ),
       activateOnTyping: true,
       activateOnCompletion: ({ type }) => type === FOLDER_COMPLETION,

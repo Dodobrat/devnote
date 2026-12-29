@@ -77,4 +77,6 @@ export const EDITOR_KEYS = {
   // As in a notebook. Only in a block of code that can be run: everywhere else it is a new line.
   runCode: "Shift-Enter",
   selectLine: "Mod-l",
+  // A list of tasks as text or as a board. Takes the place of the bookmarks bar of a browser, or of its toolbar.
+  taskView: "Mod-Shift-b",
 } as const satisfies Record<string, EditorKey>;

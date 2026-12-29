@@ -86,13 +86,30 @@ export const FORMATTING = {
 } as const satisfies Record<string, FormattingCommand>;
 export type FormattingAction = keyof typeof FORMATTING;
 
+// What can be a part of a line.
+const INLINE_ACTIONS = [
+  "bold",
+  "italic",
+  "strikethrough",
+  "highlight",
+  "inlineCode",
+  "link",
+  "comment",
+] as const satisfies readonly FormattingAction[];
+
 // Over CodeMirror's own keys. The app has some of these too (the sidebar), so the event stops here.
-export const formattingKeyBindings: Extension = Prec.high(
-  createKeymap(
-    Object.values<FormattingCommand>(FORMATTING).flatMap(({ key, run }) =>
-      key ? [{ key, run, preventDefault: true, stopPropagation: true }] : [],
+const bindFormatting = (commands: readonly FormattingCommand[]): Extension =>
+  Prec.high(
+    createKeymap(
+      commands.flatMap(({ key, run }) =>
+        key ? [{ key, run, preventDefault: true, stopPropagation: true }] : [],
+      ),
     ),
-  ),
+  );
+
+export const formattingKeyBindings = bindFormatting(Object.values(FORMATTING));
+export const inlineFormattingKeyBindings = bindFormatting(
+  INLINE_ACTIONS.map((action) => FORMATTING[action]),
 );
 
 // The formats of the text at the cursor, or of all the selected text.

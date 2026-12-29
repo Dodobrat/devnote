@@ -14,7 +14,6 @@ import {
   LinkIcon,
   ListIcon,
   ListOrderedIcon,
-  ListTodoIcon,
   MessageSquareTextIcon,
   MinusIcon,
   ShapesIcon,
@@ -37,6 +36,7 @@ import {
 } from "../formatting/formatting";
 import { noteImagesFacet } from "../images/note-images";
 import { CodeBlockMenu } from "./code-block-menu";
+import { TaskMenu } from "./task-menu";
 import { TextStyleMenu } from "./text-style-menu";
 import {
   ToolbarButton,
@@ -45,38 +45,41 @@ import {
 } from "./toolbar-button";
 import { useHeldModifiers } from "./use-held-modifiers";
 
-// The formats that are on or off at the cursor.
-const TOGGLE_GROUPS = [
-  [
-    { action: "bold", label: "formatBold", Icon: BoldIcon },
-    { action: "italic", label: "formatItalic", Icon: ItalicIcon },
-    {
-      action: "strikethrough",
-      label: "formatStrikethrough",
-      Icon: StrikethroughIcon,
-    },
-    { action: "highlight", label: "formatHighlight", Icon: HighlighterIcon },
-    { action: "inlineCode", label: "formatInlineCode", Icon: CodeIcon },
-    { action: "link", label: "formatLink", Icon: LinkIcon },
-    { action: "comment", label: "formatComment", Icon: MessageSquareTextIcon },
-  ],
-  [
-    { action: "taskList", label: "formatTaskList", Icon: ListTodoIcon },
-    { action: "bulletList", label: "formatBulletList", Icon: ListIcon },
-    {
-      action: "numberedList",
-      label: "formatNumberedList",
-      Icon: ListOrderedIcon,
-    },
-    { action: "quote", label: "formatQuote", Icon: TextQuoteIcon },
-  ],
-] as const satisfies readonly (readonly (ToolbarItem & { action: Format })[])[];
+type Toggle = ToolbarItem & { action: Format };
+
+// The formats that are on or off at the cursor. These can be a part of a line.
+const INLINE_FORMATS = [
+  { action: "bold", label: "formatBold", Icon: BoldIcon },
+  { action: "italic", label: "formatItalic", Icon: ItalicIcon },
+  {
+    action: "strikethrough",
+    label: "formatStrikethrough",
+    Icon: StrikethroughIcon,
+  },
+  { action: "highlight", label: "formatHighlight", Icon: HighlighterIcon },
+  { action: "inlineCode", label: "formatInlineCode", Icon: CodeIcon },
+  { action: "link", label: "formatLink", Icon: LinkIcon },
+  { action: "comment", label: "formatComment", Icon: MessageSquareTextIcon },
+] as const satisfies readonly Toggle[];
+
+// These are whole lines, as the tasks beside them.
+const LINE_FORMATS = [
+  { action: "bulletList", label: "formatBulletList", Icon: ListIcon },
+  {
+    action: "numberedList",
+    label: "formatNumberedList",
+    Icon: ListOrderedIcon,
+  },
+  { action: "quote", label: "formatQuote", Icon: TextQuoteIcon },
+] as const satisfies readonly Toggle[];
 
 const INSERTS = [
   { action: "footnote", label: "formatFootnote", Icon: SuperscriptIcon },
   { action: "table", label: "formatTable", Icon: TableIcon },
   { action: "horizontalRule", label: "formatRule", Icon: MinusIcon },
 ] as const satisfies readonly ToolbarItem[];
+
+const GROUP_CLASS = "flex gap-0.5 inert:opacity-50";
 
 type EditorToolbarProps = {
   view: EditorView | null;
@@ -87,10 +90,13 @@ type EditorToolbarProps = {
 export function EditorToolbar({
   view,
   activeFormats,
+  isInline,
   hasLineNumbers,
   onLineNumbersChange,
-}: EditorToolbarProps &
-  Pick<
+}: EditorToolbarProps & {
+  // The text is part of a line, as that of a task in a board.
+  isInline: boolean;
+} & Pick<
     React.ComponentProps<typeof CodeEditor>,
     "hasLineNumbers" | "onLineNumbersChange"
   >) {
@@ -127,15 +133,29 @@ export function EditorToolbar({
               heldModifiers && "pb-5 delay-300",
             )}
           >
-            <TextStyleMenu
-              view={view}
-              activeFormats={activeFormats}
-              heldModifiers={heldModifiers}
-              onRun={run}
-            />
-            {TOGGLE_GROUPS.map((items) => (
-              <Toolbar.Group key={items[0].action} className="flex gap-0.5">
+            <Toolbar.Group inert={isInline} className={GROUP_CLASS}>
+              <TextStyleMenu
+                view={view}
+                activeFormats={activeFormats}
+                heldModifiers={heldModifiers}
+                onRun={run}
+              />
+            </Toolbar.Group>
+            {[INLINE_FORMATS, LINE_FORMATS].map((items) => (
+              <Toolbar.Group
+                key={items[0].action}
+                inert={isInline && items === LINE_FORMATS}
+                className={GROUP_CLASS}
+              >
                 <ToolbarSeparator />
+                {items === LINE_FORMATS && (
+                  <TaskMenu
+                    view={view}
+                    activeFormats={activeFormats}
+                    heldModifiers={heldModifiers}
+                    onRun={run}
+                  />
+                )}
                 {items.map(({ action, ...item }) => (
                   <ToolbarButton
                     key={action}
@@ -149,30 +169,34 @@ export function EditorToolbar({
               </Toolbar.Group>
             ))}
             <ToolbarSeparator />
-            <CodeBlockMenu view={view} activeFormats={activeFormats} />
-            <ToolbarButton
-              action="runnableCode"
-              label="formatRunnableCode"
-              Icon={SquarePlayIcon}
-              heldModifiers={heldModifiers}
-              onClick={() => run("runnableCode")}
-            />
-            <ImageButton view={view} />
-            <ToolbarButton
-              label="formatBoard"
-              Icon={ShapesIcon}
-              onClick={() =>
-                view?.state.facet(openBoardFacet)?.({ view, imageId: null })
-              }
-            />
-            {INSERTS.map((item) => (
+            <Toolbar.Group inert={isInline} className={GROUP_CLASS}>
+              <CodeBlockMenu view={view} activeFormats={activeFormats} />
               <ToolbarButton
-                key={item.action}
-                {...item}
+                action="runnableCode"
+                label="formatRunnableCode"
+                Icon={SquarePlayIcon}
                 heldModifiers={heldModifiers}
-                onClick={() => run(item.action)}
+                onClick={() => run("runnableCode")}
               />
-            ))}
+            </Toolbar.Group>
+            <ImageButton view={view} />
+            <Toolbar.Group inert={isInline} className={GROUP_CLASS}>
+              <ToolbarButton
+                label="formatBoard"
+                Icon={ShapesIcon}
+                onClick={() =>
+                  view?.state.facet(openBoardFacet)?.({ view, imageId: null })
+                }
+              />
+              {INSERTS.map((item) => (
+                <ToolbarButton
+                  key={item.action}
+                  {...item}
+                  heldModifiers={heldModifiers}
+                  onClick={() => run(item.action)}
+                />
+              ))}
+            </Toolbar.Group>
             <ToolbarSeparator />
             <ToolbarButton
               label="editorLineNumbers"

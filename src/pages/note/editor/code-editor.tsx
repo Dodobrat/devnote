@@ -1,7 +1,11 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHotkey } from "@tanstack/react-hotkeys";
-import CodeMirror, { EditorView } from "@uiw/react-codemirror";
+import CodeMirror, {
+  basicSetup,
+  EditorView,
+  ViewPlugin,
+} from "@uiw/react-codemirror";
 import { cn } from "cn";
 import { useAtomValue } from "jotai";
 
@@ -20,6 +24,7 @@ import {
   type Format,
   formattingKeyBindings,
   getActiveFormats,
+  inlineFormattingKeyBindings,
 } from "./formatting/formatting";
 import { imageToolbar } from "./images/image-toolbar";
 import { noteImages } from "./images/note-images";
@@ -31,11 +36,15 @@ import { linkPreviews } from "./links/link-previews";
 import { noteLinks } from "./links/note-links";
 import { useNoteLinks } from "./links/use-note-links";
 import { markdownCompletions } from "./markdown/markdown-completions";
-import { markdownLanguageSupport } from "./markdown/markdown-language";
+import {
+  inlineMarkdownSupport,
+  markdownLanguageSupport,
+} from "./markdown/markdown-language";
 import { markdownPreview } from "./markdown/markdown-preview";
 import { startedTasks } from "./markdown/tasks";
 import { goToLinePanel } from "./panels/go-to-line-panel";
 import { searchPanel } from "./panels/search-panel";
+import { taskEditorFacet } from "./task-boards/task-text-editor";
 import { EditorToolbar } from "./toolbar/editor-toolbar";
 import { useEditorText } from "./use-editor-text";
 
@@ -51,6 +60,17 @@ const BASIC_SETUP = {
   autocompletion: false,
 } as const;
 
+// Of the editor of a task in a board. Undo is that of the note.
+const TASK_SETUP = {
+  ...BASIC_SETUP,
+  history: false,
+  historyKeymap: false,
+  searchKeymap: false,
+  highlightActiveLine: false,
+  highlightSelectionMatches: false,
+  highlightActiveLineGutter: false,
+} as const;
+
 // Where a line that is scrolled to stops. At the top below the toolbar, which is over the text and has its height as padding, and
 // at the bottom before the edge of the screen. CodeMirror does not read `scroll-padding` by itself.
 const editorScrollMargins = EditorView.scrollMargins.of(({ scrollDOM }) => {
@@ -63,6 +83,31 @@ const editorScrollMargins = EditorView.scrollMargins.of(({ scrollDOM }) => {
 
 const hasSameItems = (one: readonly Format[], other: readonly Format[]) =>
   one.length === other.length && one.every((item) => other.includes(item));
+
+type TaskEditor = { view: EditorView; activeFormats: Format[] };
+
+// Tells which task is edited, for the toolbar.
+const reportTaskEditor = (
+  setTaskEditor: React.Dispatch<React.SetStateAction<TaskEditor | null>>,
+) =>
+  ViewPlugin.define((view) => {
+    const report = () => {
+      const activeFormats = getActiveFormats(view.state);
+      setTaskEditor((current) =>
+        current?.view === view &&
+        hasSameItems(current.activeFormats, activeFormats)
+          ? current
+          : { view, activeFormats },
+      );
+    };
+    report();
+    return {
+      update: report,
+      // Another one can be open by now.
+      destroy: () =>
+        setTaskEditor((current) => (current?.view === view ? null : current)),
+    };
+  });
 
 type CodeEditorProps = {
   value: string;
@@ -104,6 +149,18 @@ export function CodeEditor({
     if (view) reportReady(view);
   }, [view]);
   const [activeFormats, setActiveFormats] = useState<Format[]>([]);
+  const [taskEditor, setTaskEditor] = useState<TaskEditor | null>(null);
+
+  // What the text of a task in a board has too.
+  const inlineExtensions = [
+    hyperlinks,
+    noteLinks,
+    linkedNotes,
+    linkPreviews,
+    noteImages,
+    storedImages,
+    editorKeyBindings,
+  ];
 
   // On the document: saving also works with the focus outside the editor.
   useHotkey(APP_HOTKEYS.saveNote, () => onSave());
@@ -111,8 +168,9 @@ export function CodeEditor({
   return (
     <div className="relative h-full">
       <EditorToolbar
-        view={view}
-        activeFormats={activeFormats}
+        view={taskEditor?.view ?? view}
+        activeFormats={taskEditor?.activeFormats ?? activeFormats}
+        isInline={taskEditor !== null}
         hasLineNumbers={hasLineNumbers}
         onLineNumbersChange={onLineNumbersChange}
       />
@@ -133,19 +191,24 @@ export function CodeEditor({
         placeholder={placeholder ?? t("editorPlaceholder")}
         extensions={[
           // First, so that Enter picks a completion before it continues a task.
-          markdownCompletions(t),
+          markdownCompletions({ t }),
           markdownLanguageSupport,
           markdownPreview,
-          hyperlinks,
-          noteLinks,
-          linkedNotes,
-          linkPreviews,
+          ...inlineExtensions,
           footnotes,
           footnotePreviews,
           startedTasks,
           codeResults,
-          noteImages,
-          storedImages,
+          taskEditorFacet.of([
+            markdownCompletions({ t, isInline: true }),
+            inlineMarkdownSupport,
+            markdownPreview,
+            ...inlineExtensions,
+            inlineFormattingKeyBindings,
+            EDITOR_THEMES[resolvedTheme],
+            basicSetup(TASK_SETUP),
+            reportTaskEditor(setTaskEditor),
+          ]),
           openBoardFacet.of(setOpenedBoard),
           imageToolbar,
           dropZone(t),
@@ -153,7 +216,6 @@ export function CodeEditor({
           searchPanel,
           goToLinePanel,
           editorScrollMargins,
-          editorKeyBindings,
           formattingKeyBindings,
           // On the text field itself: a prop would name the element around it.
           EditorView.contentAttributes.of({ "aria-label": t("editorLabel") }),

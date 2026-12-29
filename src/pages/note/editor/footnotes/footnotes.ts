@@ -61,6 +61,14 @@ const goTo = (view: EditorView, pos: number) => {
   return true;
 };
 
+export const goToFootnote = (view: EditorView, label: string) => {
+  const textFrom = findDefinition({
+    definitions: view.state.field(footnoteDefinitions),
+    label,
+  });
+  return textFrom !== undefined && goTo(view, textFrom);
+};
+
 // From a reference to its footnote, and from anywhere in a footnote to the first reference to it.
 const followFootnote = (view: EditorView, pos: number) => {
   const { state } = view;

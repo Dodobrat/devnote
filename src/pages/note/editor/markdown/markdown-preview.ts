@@ -15,6 +15,7 @@ import {
 
 import { createKeymap } from "../create-keymap";
 import { footnoteDefinitions } from "../footnotes/footnote-syntax";
+import { taskBoards } from "../task-boards/task-boards";
 import { createPreview, type Preview } from "./preview-decorations";
 
 // A text that is only shown has no cursor.
@@ -146,6 +147,7 @@ const deleteTaskMark: Command = (view) => {
 export const markdownPreview: Extension = [
   footnoteDefinitions,
   previewPlugin,
+  taskBoards,
   Prec.highest(
     createKeymap([
       { key: "Backspace", run: deleteHeadingMark },
