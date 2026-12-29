@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { type NoteDialog, NoteDialogs } from "~/components/notes/note-dialogs";
+import { RestoreBackupDialog } from "~/components/notes/restore-backup-dialog";
 import { ShortcutKey } from "~/components/shortcuts/shortcut-key";
 import { ShortcutsDialog } from "~/components/shortcuts/shortcuts-dialog";
 import {
@@ -44,6 +45,7 @@ export function CommandPalette() {
   // What an action opened: the palette is closed by then.
   const [isNewFolderOpen, setIsNewFolderOpen] = useState(false);
   const [isImportOpen, setIsImportOpen] = useState(false);
+  const [isRestoreOpen, setIsRestoreOpen] = useState(false);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   // With the note it is for, so it never shows for another one that opens meanwhile.
   const [noteDialog, setNoteDialog] = useState<{
@@ -126,6 +128,7 @@ export function CommandPalette() {
                 onFindInNotes={() => openWith(TEXTS_PREFIX)}
                 onNewFolder={() => setIsNewFolderOpen(true)}
                 onImport={() => setIsImportOpen(true)}
+                onRestoreBackup={() => setIsRestoreOpen(true)}
                 onShowShortcuts={() => setIsShortcutsOpen(true)}
               />
             )}
@@ -142,6 +145,10 @@ export function CommandPalette() {
       <ImportNotesDialog
         open={isImportOpen}
         onClose={() => setIsImportOpen(false)}
+      />
+      <RestoreBackupDialog
+        open={isRestoreOpen}
+        onClose={() => setIsRestoreOpen(false)}
       />
       <ShortcutsDialog
         open={isShortcutsOpen}

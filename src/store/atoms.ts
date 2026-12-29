@@ -15,6 +15,7 @@ import {
   sidebarSideSchema,
   sidebarWidthSchema,
   themeSchema,
+  timestampSchema,
 } from "~/schemas/preferences";
 
 import { atomWithValidatedStorage } from "./utils";
@@ -34,6 +35,8 @@ const storeKeys = {
   containedWidth: "devnote.editor.containedWidth",
   numberedNotes: "devnote.editor.numberedNotes",
   passkeyId: "devnote.notes.passkeyId",
+  lastBackupAt: "devnote.notes.lastBackupAt",
+  backupRemindedAt: "devnote.notes.backupRemindedAt",
 } as const;
 
 // Persisted atoms
@@ -108,6 +111,19 @@ export const passkeyIdAtom = atomWithValidatedStorage(
   storeKeys.passkeyId,
   passkeyIdSchema,
   "",
+);
+
+// 0 when there was none yet, as the next one.
+export const lastBackupAtAtom = atomWithValidatedStorage(
+  storeKeys.lastBackupAt,
+  timestampSchema,
+  0,
+);
+
+export const backupRemindedAtAtom = atomWithValidatedStorage(
+  storeKeys.backupRemindedAt,
+  timestampSchema,
+  0,
 );
 
 // Setters

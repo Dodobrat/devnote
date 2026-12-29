@@ -39,6 +39,7 @@ import { useShowFoundText } from "../hooks/use-show-found-text";
 import { continueSavedNewNote } from "../lib/saved-new-note";
 import { LinkedFromMenu } from "./linked-from-menu";
 import { LockedNote } from "./locked-note";
+import { NoteConflict } from "./note-conflict";
 import { NoteEditor } from "./note-editor";
 import { SaveNoteButton } from "./save-note-button";
 import { UnsavedChangesGuard } from "./unsaved-changes-guard";
@@ -47,14 +48,17 @@ const routeApi = getRouteApi("/note/$noteId");
 
 // Puts a note whose text was saved in the cache as it is, so an autosave does not read every note again. Its title, folder
 // and order did not change, so the list stays in order.
-const updateSavedNoteInCache = ({
+const updateSavedNoteInCache = async ({
   queryClient,
   note,
 }: {
   queryClient: QueryClient;
   note: Note;
 }) => {
-  queryClient.setQueryData(noteQueryKeys.detail(note.id), note);
+  const queryKey = noteQueryKeys.detail(note.id);
+  // One that started before the save would put the older text back.
+  await queryClient.cancelQueries({ queryKey });
+  queryClient.setQueryData(queryKey, note);
   queryClient.setQueryData(notesQueryOptions().queryKey, (notes) =>
     notes?.map((other) => (other.id === note.id ? note : other)),
   );
@@ -85,7 +89,9 @@ function SavedNote({ note }: { note: Note }) {
   const isAutosaveOn = useAtomValue(autosaveAtom);
   const hasLineNumbers = useAtomValue(numberedNotesAtom).includes(note.id);
   const setNoteNumbered = useSetAtom(setNoteNumberedAtom);
-  const { draft, setDraft, isDirty, addSentText } = useDraft(note.note);
+  const { draft, setDraft, isDirty, hasConflict, addSentText } = useDraft(
+    note.note,
+  );
   const [isTitleDialogOpen, setIsTitleDialogOpen] = useState(false);
   const [view, setView] = useState<EditorView | null>(null);
   useShowFoundText({ noteId: note.id, view });
@@ -113,7 +119,9 @@ function SavedNote({ note }: { note: Note }) {
     if (isDirty) saveMutation.mutate(changes);
   };
 
-  useAutosave({ draft, enabled: isAutosaveOn && isDirty, onSave: save });
+  // With a conflict only the user decides which text stays.
+  const canAutosave = isAutosaveOn && !hasConflict;
+  useAutosave({ draft, enabled: canAutosave && isDirty, onSave: save });
 
   return (
     <>
@@ -137,6 +145,11 @@ function SavedNote({ note }: { note: Note }) {
           </>
         }
         saveError={saveMutation.error}
+        notice={
+          hasConflict && (
+            <NoteConflict onShowOther={() => setDraft(note.note)} />
+          )
+        }
         lockedNote={
           note.isLocked && !isUnlocked ? (
             <LockedNote
@@ -165,7 +178,7 @@ function SavedNote({ note }: { note: Note }) {
       <UnsavedChangesGuard
         isDirty={isDirty}
         saveBeforeLeaving={
-          isAutosaveOn ? () => saveMutation.mutateAsync(changes) : undefined
+          canAutosave ? () => saveMutation.mutateAsync(changes) : undefined
         }
       />
     </>

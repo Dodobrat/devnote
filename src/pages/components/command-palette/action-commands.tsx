@@ -4,6 +4,8 @@ import { useMatchRoute, useNavigate } from "@tanstack/react-router";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import {
   AppWindowMacIcon,
+  ArchiveIcon,
+  ArchiveRestoreIcon,
   DownloadIcon,
   FolderPlusIcon,
   FoldHorizontalIcon,
@@ -28,6 +30,7 @@ import { BUILT_IN_FOLDERS } from "~/components/notes/built-in-folders";
 import type { NoteDialog } from "~/components/notes/note-dialogs";
 import { useSidebar } from "~/components/ui/sidebar";
 import { SAVE_NOTE_BUTTON_ID } from "~/constants/note-editor";
+import { useBackup } from "~/hooks/notes/use-backup";
 import { useNoteActions } from "~/hooks/notes/use-note-actions";
 import { useTemplates } from "~/hooks/notes/use-templates";
 import { useTheme } from "~/hooks/use-theme";
@@ -59,6 +62,7 @@ type ActionCommandsProps = {
   onFindInNotes: () => void;
   onNewFolder: () => void;
   onImport: () => void;
+  onRestoreBackup: () => void;
   onShowShortcuts: () => void;
 };
 
@@ -69,6 +73,7 @@ export function ActionCommands({
   onFindInNotes,
   onNewFolder,
   onImport,
+  onRestoreBackup,
   onShowShortcuts,
 }: ActionCommandsProps) {
   const { t } = useTranslation();
@@ -78,6 +83,7 @@ export function ActionCommands({
   const openSidebar = useOpenSidebar();
   const focusNotesSearch = useFocusNotesSearch();
   const { theme, setTheme } = useTheme();
+  const { mutate: backUp } = useBackup();
   const { builtInTemplates, ownTemplates } = useTemplates();
   // Not suspense: the other actions do not need the folders.
   const { data: folders = [] } = useQuery(foldersQueryOptions());
@@ -165,6 +171,16 @@ export function ActionCommands({
             Icon: UploadIcon,
             run: () => startSelection("export"),
             isDisabled: selection !== null,
+          },
+          {
+            label: t("backupCreate"),
+            Icon: ArchiveIcon,
+            run: () => backUp(),
+          },
+          {
+            label: t("backupRestoreTitle"),
+            Icon: ArchiveRestoreIcon,
+            run: onRestoreBackup,
           },
           {
             label: t("notesBulkDelete"),

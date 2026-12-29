@@ -40,10 +40,26 @@ only as `react-data.md` says. What is read from local storage may be old, hand-e
 - What reads the text of every note to change or keep something reads those in the trash too: the titles in links, and the images
   in use. A restored note has to be as good as one never deleted.
 
+## Backup
+
+- A backup (`lib/notes/backup.ts`) is a zip with everything in the database, to get it back as it was, with the same ids. An export is
+  for other apps, and loses folders, looks and links. A new store, or a new field, goes in `schemas/notes/backup.ts` too.
+  The settings are not in it.
+- Restoring only adds (`backupApi.restore`). A note whose text is another one by now stays, and the text of the backup comes beside it as a
+  copy. A note that is in the trash comes back, and stays in the trash too when its text there is another one.
+- The reminder shows once every `BACKUP_REMINDER_DAYS`, and only with a change since the last backup.
+
+## Other windows
+
+- `writeInTransaction` tells the other tabs and windows which stores it wrote, and `useOtherWindows` reads those again there. So a
+  write needs nothing of its own for it.
+- A note open in two windows never loses text without a question: the draft is saved when its window loses the focus, and with changes in
+  both, autosave stops until the user picks a text (`hasConflict` of `useDraft`).
+
 ## Activity
 
 - The `activity` store has one entry per day, by the local date: the ids of the notes worked on and the seconds the app was used. It is
-  what the activity page shows, and never leaves the browser.
+  what the activity page shows, and leaves the browser only in a backup the user makes.
 - What was done with a note is not stored: the timeline works it out from these days, the date a note was created, and the trash. So a
   note deleted for good is only a number in it.
 - The requests of the notes record a note in their own transaction. Only a new note, text or title counts, and a note counts once a

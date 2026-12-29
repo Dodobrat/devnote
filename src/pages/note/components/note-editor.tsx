@@ -20,6 +20,8 @@ type NoteEditorProps = {
   onEditTitle?: () => void;
   actions: React.ReactNode;
   saveError: unknown;
+  // Below the bar, as the error.
+  notice?: React.ReactNode;
   // Takes the place of the editor while the text is hidden.
   lockedNote?: React.ReactNode;
 } & React.ComponentProps<typeof CodeEditor>;
@@ -32,6 +34,7 @@ export function NoteEditor({
   folderId,
   actions,
   saveError,
+  notice,
   lockedNote,
   ...editorProps
 }: NoteEditorProps) {
@@ -65,7 +68,8 @@ export function NoteEditor({
         </div>
         <div className="flex items-center gap-2">{actions}</div>
       </PageHeaderBar>
-      <div className="px-4 not-empty:pb-2">
+      <div className="grid gap-2 px-4 not-empty:pb-2">
+        {!lockedNote && notice}
         <MutationError error={saveError} title={t("editorSaveFailed")} />
       </div>
       <div className="min-h-0 grow">

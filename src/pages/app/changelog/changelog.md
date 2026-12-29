@@ -2,6 +2,9 @@
 
 ### Added
 
+- Backup: one file with all your notes, folders, images, trash and activity, from the settings or the command palette. The app reminds you once a month, when something changed since the last one
+- Restore a backup: what is missing comes back in its folder, with its icon, color and links. Nothing you have now is changed or deleted: a note with another text in the backup gets that one beside it, as a copy
+- Changes show right away in the other tabs and windows of the app. With changes to a note in two of them, the app asks which text to keep
 - Task board: a list of tasks has a switch beside its first line that shows it as a board, with the columns `Open`, `In progress` and `Done`. Each list has its own, and the text around it stays as it is. Drag a task to another place or column, use its menu, or click it and press `Alt` with the arrows: it moves and is checked or marked in the text too. The tasks nested in it are in its card, where you can check them, and move with it. A comment on the line right above the list, `<!-- Sprint 12 -->`, is the title of its board. To edit a task in its card, click its text twice, or press `Enter` on it: the formats, shortcuts, completions and links of the editor work there too, and `Enter` or `Esc` ends it. `Cmd/Ctrl + Shift + B` switches the list of the cursor between text and board. The up and down arrows go from the text into a board, from card to card and out again. The note is still markdown: a board is a list between two comments
 - Add tasks on a board: `Add task` below a column opens an empty card. `Enter` goes on with the next one, and `Esc` ends it. `Delete` on a card, or its menu, deletes the task with those nested in it, and undo brings it back
 - Add nested tasks from the menu of a card: `Enter` goes on with the next one there too
@@ -25,6 +28,8 @@
 
 ### Fixed
 
+- A note open in two windows could lose what was written in one of them
+- A message that stays on the screen no longer keeps a locked note from locking itself again
 - The cursor after a link to a note is at the end of the link, no longer after its `@`
 - The copy button of the code in the preview of a note works
 - A dragged link to a note stays such a link, instead of its address

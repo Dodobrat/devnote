@@ -17,6 +17,9 @@ export const en = {
   errorStorageFolderNotFound: "This folder no longer exists.",
   errorStorageImageType:
     "This kind of image is not supported. Use PNG, JPEG, GIF, WebP, AVIF or SVG.",
+  errorStorageIsBackup:
+    "This is a backup. Restore it from the settings, or with the command palette.",
+  errorStorageNotBackup: "This file is not a backup of DevNote.",
   errorStorageNoteNotFound: "This note no longer exists.",
   errorNotUnlocked: "It was cancelled, or the passkey is gone.",
   notFoundTitle: "Not found",
@@ -334,6 +337,11 @@ export const en = {
   noteClone: "Clone",
   noteCloneFailed: "Failed to clone the note",
 
+  noteConflictTitle: "This note was changed in another window",
+  noteConflictDescription:
+    "Save to keep the text you see here, or show the other one. Undo brings yours back.",
+  noteConflictShowOther: "Show the other text",
+
   // Locked notes
   noteLock: "Lock",
   noteLockNow: "Lock now",
@@ -515,6 +523,38 @@ Paste or drop an image to add it
   completionTableLeft: "Left Aligned Table",
   completionTableRight: "Right Aligned Table",
   completionTableCenter: "Center Aligned Table",
+
+  // Backup
+  backupTitle: "Backup",
+  backupCreate: "Back up everything",
+  backupCreating: "Backing up...",
+  backupNever:
+    "Your notes are only in this browser. A backup is a file with all of them, and their folders and images",
+  backupLast: "Last backup: {{date}}",
+  backupButton: "Back up",
+  backupCreated: "Backup downloaded",
+  backupFailed: "Failed to back up",
+  backupReminder: "Time for a backup",
+  backupReminderDescription:
+    "Your notes are only in this browser. Keep a copy of them in a file.",
+  backupRestoreTitle: "Restore a backup",
+  backupRestoreDescription:
+    "Brings back what is missing. Nothing you have now is changed or deleted: a note with another text in the backup gets that one beside it, as a copy.",
+  backupRestoreSetting: "Bring back notes from a backup file",
+  backupRestoreFile: "Backup file",
+  backupRestoreReadFailed: "Failed to read the backup",
+  backupRestoreFrom: "From {{date}}",
+  backupRestoreNotes_one: "{{count}} note",
+  backupRestoreNotes_other: "{{count}} notes",
+  backupRestoreFolders_one: "{{count}} folder",
+  backupRestoreFolders_other: "{{count}} folders",
+  backupRestoreImages_one: "{{count}} image",
+  backupRestoreImages_other: "{{count}} images",
+  backupRestore: "Restore",
+  backupRestoring: "Restoring...",
+  backupRestored_one: "{{count}} note restored",
+  backupRestored_other: "{{count}} notes restored",
+  backupRestoredNone: "No notes were missing",
 
   // Settings
   settingsAppearance: "Appearance",

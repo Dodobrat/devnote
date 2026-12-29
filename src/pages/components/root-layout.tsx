@@ -13,7 +13,9 @@ import { Toaster } from "~/components/ui/toast";
 import { TooltipProvider } from "~/components/ui/tooltip";
 import { APP_HOTKEYS } from "~/constants/keyboard";
 import { TOOLTIP_DELAY_MS } from "~/constants/tooltip";
+import { useBackupReminder } from "~/hooks/notes/use-backup-reminder";
 import { useConnectivityToasts } from "~/hooks/use-connectivity-toasts";
+import { useOtherWindows } from "~/hooks/use-other-windows";
 import { useServiceWorkerPrompt } from "~/hooks/use-service-worker-prompt";
 import { useApplyTheme } from "~/hooks/use-theme";
 import { sidebarSideAtom, sidebarWidthAtom } from "~/store/atoms";
@@ -29,6 +31,8 @@ export function RootLayout() {
   useApplyTheme();
   useConnectivityToasts();
   useServiceWorkerPrompt();
+  useOtherWindows();
+  useBackupReminder();
   useHotkey(APP_HOTKEYS.newNote, () => void navigate({ to: "/note/new" }));
 
   return (

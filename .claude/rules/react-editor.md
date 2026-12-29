@@ -25,7 +25,7 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
   between them is in the page, never a check of the route inside a shared component.
 - `useDraft(savedText)` holds the text being edited, and is the only copy of stored data in state. Text saved elsewhere comes in
   only while the user has no changes of their own. A text the page itself sends to be saved goes to `addSentText`, so it is not
-  taken for one from elsewhere when it comes back. A page is keyed by the note's id, so no draft reaches another note.
+  taken for one from elsewhere when it comes back. With changes in both, `hasConflict` holds the autosave until the user decides. A page is keyed by the note's id, so no draft reaches another note.
 - Nothing may lose what was typed: a save that fails shows an error and keeps the draft, and `UnsavedChangesGuard` holds a
   navigation until the draft is saved (autosave on) or the user decides (off). Code that navigates away on purpose, after a
   create or a delete, passes `ignoreBlocker`.

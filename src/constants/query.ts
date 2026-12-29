@@ -1,5 +1,5 @@
-// Every query not given its own `staleTime`. The app invalidates what it changes, so this only bounds how old the changes
-// of another tab can get before a focus reads them.
+// Every query not given its own `staleTime`. The app invalidates what it changes, also in its other windows, so this is only for
+// a window that missed that, as a phone can stop one in the background.
 export const DEFAULT_STALE_TIME = 30_000;
 
 export const NOTES_PAGE_SIZE = 50;

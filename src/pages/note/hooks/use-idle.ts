@@ -26,8 +26,10 @@ export function useIdle({
     const restart = () => {
       window.clearTimeout(timeout);
       timeout = window.setTimeout(() => {
-        // Not under an open dialog: a drawing that is not saved yet would be lost with the editor it is in.
-        if (document.querySelector("[role=dialog]")) restart();
+        // Not under an open dialog: a drawing that is not saved yet would be lost with the editor it is in. A toast has the same
+        // role, and can stay for as long as the user leaves it.
+        if (document.querySelector("[role=dialog]:not([data-slot=toast])"))
+          restart();
         else handleIdle();
       }, idleMs);
     };
