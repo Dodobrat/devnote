@@ -14,7 +14,7 @@
 - The cursor after a link to a note is at the end of the link, no longer after its `@`
 - The copy button of the code in the preview of a note works
 - A dragged link to a note stays such a link, instead of its address
-- A note with damaged data no longer keeps the other notes from showing, or new ones from being saved. It is listed with what can be read of it
+- A note or folder with damaged data no longer keeps the others from showing, or new ones from being saved. It is listed with what can be read of it
 - The path of a link typed after `@` only goes up with `../` as far as there are folders
 
 ---
