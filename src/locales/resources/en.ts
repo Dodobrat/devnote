@@ -97,6 +97,10 @@ export const en = {
   shortcutsToggleFolder: "Open or close a folder",
   shortcutsMoveItem: "Move a note or folder",
   shortcutsNearestNote: "Go to the nearest note on that side",
+  shortcutsTaskView: "Switch a task list between text and board",
+  shortcutsWalkTasks: "Go from card to card",
+  shortcutsMoveTask: "Move a task to the column on that side",
+  shortcutsReorderTask: "Move a task up or down in its column",
   shortcutsHeadings: "Headings 1 to 6",
   shortcutsTaskDone: "Check or uncheck a task",
   shortcutsTaskStarted: "Mark a task as in progress",
@@ -232,6 +236,24 @@ export const en = {
   mapZoomIn: "Zoom in",
   mapZoomOut: "Zoom out",
   mapShowAll: "Show the whole map",
+
+  // Task board
+  taskBoard: "Task board",
+  taskView: "Show the tasks as",
+  taskViewText: "Text",
+  taskViewBoard: "Board",
+  tasksOpen: "Open",
+  tasksStarted: "In progress",
+  tasksDone: "Done",
+  tasksActions: "Actions for {{task}}",
+  tasksEdit: "Edit text",
+  tasksNoText: "No text",
+  tasksOtherText:
+    "This list has more than tasks. Show it as text to see the rest.",
+  tasksMoveUp: "Move up",
+  tasksMoveDown: "Move down",
+  tasksProgress: "{{done}} of {{total}} done",
+  tasksMoved: "{{task}}: {{column}}, {{position}} of {{total}}",
 
   // Activity
   activityMinutes: "{{minutes}}m",

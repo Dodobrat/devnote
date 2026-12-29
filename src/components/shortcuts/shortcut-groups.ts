@@ -60,6 +60,24 @@ export const SHORTCUT_GROUPS = [
     ],
   },
   {
+    title: "taskBoard",
+    shortcuts: [
+      { label: "shortcutsTaskView", keys: [EDITOR_KEYS.taskView] },
+      {
+        label: "shortcutsWalkTasks",
+        keys: ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"],
+      },
+      {
+        label: "shortcutsMoveTask",
+        keys: ["Alt-ArrowLeft", "Alt-ArrowRight"],
+      },
+      {
+        label: "shortcutsReorderTask",
+        keys: ["Alt-ArrowUp", "Alt-ArrowDown"],
+      },
+    ],
+  },
+  {
     title: "editorToolbar",
     shortcuts: [
       { label: "formatBold", keys: [FORMATTING_KEYS.bold] },

@@ -1,0 +1,198 @@
+import { syntaxTree } from "@codemirror/language";
+import type { EditorState } from "@uiw/react-codemirror";
+
+import { getTaskState, type TaskState } from "../markdown/tasks";
+import {
+  getChild,
+  getChildren,
+  isNode,
+  listNodes,
+  type SyntaxNode,
+  type TextRange,
+} from "../syntax-tree";
+
+// A list between these two comments is drawn as a board. The one after it keeps what is typed below the board out of the last task.
+export const BOARD_START = "<!-- task-board -->";
+export const BOARD_END = "<!-- /task-board -->";
+
+export type TaskList = {
+  // Whole lines, with the title and the marks of a board.
+  from: number;
+  to: number;
+  // Whole lines, with the marks of a board.
+  marked: TextRange;
+  // Whole lines, without them.
+  list: TextRange;
+  title: string | null;
+  hasBoard: boolean;
+  node: SyntaxNode;
+};
+
+export type TaskItem = {
+  // Where the character in its brackets is, from the start of the board: a change of the text above does not change it.
+  markOffset: number;
+  text: string;
+  state: TaskState;
+};
+
+// A card: a task, with those nested in it.
+export type BoardTask = TaskItem & {
+  // Stays the same when the task moves.
+  id: string;
+  // Where its list starts. It changes places only with the tasks of that.
+  listOffset: number;
+  // Of the item without a checkbox it is nested in.
+  parentText: string | null;
+  // `depth` is from 0, for those right below the task.
+  subtasks: (TaskItem & { depth: number })[];
+};
+
+const COMMENT = /^<!--((?:(?!-->)[^])*)-->$/;
+
+const isTaskList = (node: SyntaxNode) =>
+  (isNode(node, "BulletList") || isNode(node, "OrderedList")) &&
+  getChildren(node, "ListItem").some((item) => getChild(item, "Task"));
+
+// The lists with tasks at the top level of the text. One in a quote is not a whole number of lines.
+export function listTaskLists(state: EditorState): TaskList[] {
+  const { doc } = state;
+  const isMark = (node: SyntaxNode | null, mark: string) =>
+    isNode(node, "CommentBlock") &&
+    node !== null &&
+    doc.lineAt(node.from).text === mark;
+
+  // The comment on the line right above, as a title is above the list also when that is text.
+  const findTitle = ({ prevSibling: comment }: SyntaxNode, below: number) => {
+    if (!comment || !isNode(comment, "CommentBlock")) return null;
+    const { from } = doc.lineAt(comment.from);
+    const { to } = doc.lineAt(comment.to);
+    const text = doc.sliceString(from, to).trim();
+    if (to + 1 !== below || text === BOARD_START || text === BOARD_END)
+      return null;
+    const title = COMMENT.exec(text)?.[1]?.trim();
+    return title ? { from, title } : null;
+  };
+
+  const taskLists: TaskList[] = [];
+  let node = syntaxTree(state).topNode.firstChild;
+  for (; node; node = node.nextSibling) {
+    if (!isTaskList(node)) continue;
+    const { prevSibling: start, nextSibling: end } = node;
+    const list = {
+      from: doc.lineAt(node.from).from,
+      to: doc.lineAt(node.to).to,
+    };
+    const hasBoard = isMark(start, BOARD_START) && isMark(end, BOARD_END);
+    const marked = {
+      from: hasBoard && start ? start.from : list.from,
+      to: hasBoard && end ? doc.lineAt(end.from).to : list.to,
+    };
+    const title = findTitle(hasBoard && start ? start : node, marked.from);
+    taskLists.push({
+      from: title?.from ?? marked.from,
+      to: marked.to,
+      marked,
+      list,
+      title: title?.title ?? null,
+      hasBoard,
+      node,
+    });
+  }
+  return taskLists;
+}
+
+const listNestedLists = (item: SyntaxNode) => {
+  const lists: SyntaxNode[] = [];
+  for (let child = item.firstChild; child; child = child.nextSibling)
+    if (isNode(child, "BulletList") || isNode(child, "OrderedList"))
+      lists.push(child);
+  return lists;
+};
+
+export function listBoardTasks({
+  state,
+  taskList: { from, node },
+}: {
+  state: EditorState;
+  taskList: TaskList;
+}): BoardTask[] {
+  // Without its line breaks and indents, which change when it moves.
+  const readText = (start: number, end: number) =>
+    state.sliceDoc(start, end).replace(/\s+/g, " ").trim();
+
+  const readTask = (item: SyntaxNode): TaskItem | null => {
+    const task = getChild(item, "Task");
+    const marker = getChild(task, "TaskMarker");
+    if (!task || !marker) return null;
+    const markAt = marker.from + 1;
+    return {
+      markOffset: markAt - from,
+      text: readText(marker.to, task.to),
+      state: getTaskState(state.sliceDoc(markAt, markAt + 1)),
+    };
+  };
+
+  const listSubtasks = (
+    item: SyntaxNode,
+    depth: number,
+  ): BoardTask["subtasks"] =>
+    listNestedLists(item)
+      .flatMap((list) => getChildren(list, "ListItem"))
+      .flatMap((nested) => {
+        const task = readTask(nested);
+        return task
+          ? [{ ...task, depth }, ...listSubtasks(nested, depth + 1)]
+          : listSubtasks(nested, depth);
+      });
+
+  // Tasks can have the same text.
+  const textCounts = new Map<string, number>();
+  const createId = (text: string) => {
+    const count = textCounts.get(text) ?? 0;
+    textCounts.set(text, count + 1);
+    return `${count}:${text}`;
+  };
+
+  const listCards = (
+    list: SyntaxNode,
+    parentText: string | null,
+  ): BoardTask[] =>
+    getChildren(list, "ListItem").flatMap((item) => {
+      const task = readTask(item);
+      if (task)
+        return {
+          ...task,
+          id: createId(task.text),
+          listOffset: list.from - from,
+          parentText,
+          subtasks: listSubtasks(item, 0),
+        };
+      const paragraph = getChild(item, "Paragraph");
+      const text = paragraph && readText(paragraph.from, paragraph.to);
+      return listNestedLists(item).flatMap((nested) => listCards(nested, text));
+    });
+
+  return listCards(node, null);
+}
+
+// Whether the list has more than tasks, which a board does not show.
+export function hasOtherText({
+  state,
+  taskList: { node },
+}: {
+  state: EditorState;
+  taskList: TaskList;
+}) {
+  return listNodes({ state, range: node, names: ["ListItem"] }).some((item) => {
+    if (!getChild(item, "Task")) return true;
+    for (let child = item.firstChild; child; child = child.nextSibling)
+      if (
+        !isNode(child, "ListMark") &&
+        !isNode(child, "Task") &&
+        !isNode(child, "BulletList") &&
+        !isNode(child, "OrderedList")
+      )
+        return true;
+    return false;
+  });
+}

@@ -2,6 +2,7 @@
 
 ### Added
 
+- Task board: a list of tasks has a switch beside its first line that shows it as a board, with the columns `Open`, `In progress` and `Done`. Each list has its own, and the text around it stays as it is. Drag a task to another place or column, use its menu, or click it and press `Alt` with the arrows: it moves and is checked or marked in the text too. The tasks nested in it are in its card, where you can check them, and move with it. A comment on the line right above the list, `<!-- Sprint 12 -->`, is the title of its board. `Cmd/Ctrl + Shift + B` switches the list of the cursor between text and board, and the arrow keys go from card to card. The note is still markdown: a board is a list between two comments
 - Map of notes: all your notes and folders, with a line for each link between two notes. Hover a note to see what it is linked to, click it to open it, and drag it to move it. Scroll to move the map, and pinch or hold `Cmd/Ctrl` to zoom. The arrow keys go from note to note. It is in the menu next to `Notes` and in the command palette
 - A note that others link to has a button with the list of them, next to its save button
 

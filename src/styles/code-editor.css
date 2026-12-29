@@ -17,6 +17,8 @@
   & .cm-editor .cm-scroller {
     /* Room for the toolbar, which is over the text and has the same on its sides. */
     padding: 3.75rem 1rem 1rem;
+    /* What gets the focus in the text, as a card of a task board, is not left below the toolbar. */
+    scroll-padding-top: 3.75rem;
     /* How far from the bottom the line being written stays. No percentage: code-editor.tsx reads it, and a browser gives that as it
        is written, not in pixels. */
     scroll-padding-bottom: min(8rem, 25svh);
@@ -471,6 +473,15 @@
       vertical-align: text-bottom;
       cursor: pointer;
     }
+  }
+
+  /* Beside the first task of a list (task-boards/task-view-toggle.tsx). As high as its line, so the text goes around it in that line only. */
+  & .cm-editor .cm-task-view {
+    display: flex;
+    align-items: center;
+    float: right;
+    height: 1lh;
+    margin-inline-start: 0.5rem;
   }
 
   /* What a click on the checkbox would do. No transparent line the rest of the time: selected text would show it. */

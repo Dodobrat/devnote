@@ -17,6 +17,7 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 - `markdown/`: the language, its completions, and how it is drawn.
 - `links/` and `images/`: all there is about each, with the hook that gives them the stored notes and images.
 - `boards/`: the drawings, made with Excalidraw.
+- `task-boards/`: draws a list of tasks as a board.
 - `footnotes/`: their syntax, the commands and the preview.
 - `code-runner/`: runs the JavaScript blocks and shows their results.
 
@@ -69,6 +70,23 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
   in percent: `code-editor.tsx` reads it, and would get no number.
 - A comment is an HTML one, `<!-- text -->`, which other apps leave out. It is drawn as `// text`. Its command is not CodeMirror's own, which
   only takes whole lines (`formatting/comments.ts`).
+
+## Task boards
+
+- A board is a list of tasks between the comments `<!-- task-board -->` and `<!-- /task-board -->` (`task-boards/`): the text stays valid markdown, and
+  which lists are boards is kept, exported and undone with it. Nothing else is stored, so the order in a column is that of the lines.
+- A card is a task with those nested in it, so what is dragged is what moves in the text. Its own state never follows from theirs. A task nested in an
+  item without a checkbox is a card too, and changes places only with its siblings.
+- A comment on the line right above the list is the title of the board. It is an ordinary comment, outside the marks, so it stays with the list when
+  that is shown as text.
+- A move changes the character in the brackets of the task, and puts its lines next to those of a neighbor in its new column (`move-task.ts`), only when
+  they are not already in that order. The numbers and empty lines of the list stay in their places. Where a drag lands is decided in `task-drop.ts`, not by dnd-kit.
+- A click on a card focuses it, one beside the cards leaves the focus in the text. The keys of a focused board never reach the text: those that
+  should work there too, as undo, are bindings with the scope `BOARD_KEYS`.
+- The second comment is there for markdown: without it, a line typed below the list would be a part of its last task.
+- The marks stay on lines of their own (`keepMarksOnOwnLines`). A selection that ends in the board shows its text, so nothing hidden is typed
+  over: a match of the search, or a task that is edited.
+- Only lists at the top level of a note, not one in a quote.
 
 ## Footnotes
 
@@ -138,6 +156,6 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
   same keys, the editor's is turned off in `key-bindings.ts`.
 - Nodes of the parsed text are looked up with `isNode`, `getChild` and `getChildren` (`syntax-tree.ts`). Their names are the union
   `NodeName`: add a name there first.
-- The panels, the menu of a code block and the toolbar of an image are React roots of their own inside the editor. CodeMirror
+- The panels, the toolbar of an image and the widgets of `react-widget.tsx` are React roots of their own inside the editor. CodeMirror
   owns their state: they read it from the view, dispatch changes to it, and render on its updates. App providers do not reach them.
 - The look is in `styles/code-editor.css`, with the theme's tokens. `editor-themes.ts` only has the styles of the syntax.
