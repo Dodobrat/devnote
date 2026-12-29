@@ -12,6 +12,7 @@ import {
   type Extension,
   Prec,
   type StateCommand,
+  StateEffect,
   StateField,
 } from "@uiw/react-codemirror";
 
@@ -80,6 +81,9 @@ const showText = ({ view, taskList: { to, marked, list, node } }: ShownList) =>
         },
   );
 
+// How high the text of a list is that becomes a board, which takes its place.
+const setTextHeight = StateEffect.define<number>();
+
 const showBoard = ({
   view,
   taskList: { from, to, marked, hasBoard },
@@ -101,6 +105,9 @@ const showBoard = ({
   const isInList = [anchor, head].some((end) => from <= end && end <= to);
   view.dispatch({
     changes,
+    effects: setTextHeight.of(
+      view.lineBlockAt(to).bottom - view.lineBlockAt(from).top,
+    ),
     // To the line below: with the cursor in the list, the board shows its text.
     selection: isInList
       ? { anchor: Math.min(changes.mapPos(to, 1) + 1, changes.newLength) }
@@ -258,13 +265,26 @@ type BoardContent = Pick<
   "title" | "tasks" | "hasOtherText" | "isSelected"
 > & { deletedNoteIds: readonly Note["id"][] };
 
+// As it was last measured, in pixels, or as its text was. A board keeps it when its content changes.
+type BoardSize = { height: number };
+
+const UNKNOWN_HEIGHT = -1;
+
 class TaskBoardWidget extends ReactWidget {
   readonly tagName = "div";
   readonly content: BoardContent;
+  readonly size: BoardSize;
 
-  constructor(content: BoardContent) {
+  constructor({ content, size }: Pick<TaskBoardWidget, "content" | "size">) {
     super();
     this.content = content;
+    this.size = size;
+  }
+
+  // Each change makes a new widget. Taken to be as high as a line, a tall board that is scrolled down would be out of view to CodeMirror,
+  // which then removes it, with the focus and the text that is edited in it.
+  get estimatedHeight() {
+    return this.size.height;
   }
 
   eq(other: TaskBoardWidget) {
@@ -295,7 +315,10 @@ class TaskBoardWidget extends ReactWidget {
               markAt: getMarkPosition({ markOffset }),
             })
           }
-          onResize={() => view.requestMeasure()}
+          onResize={() => {
+            this.size.height = dom.offsetHeight;
+            view.requestMeasure();
+          }}
           onKey={(event) => {
             const isShortcut = runScopeHandlers(view, event, BOARD_KEYS);
             // An undo can bring the text back.
@@ -378,16 +401,29 @@ class TaskBoardWidget extends ReactWidget {
 }
 
 type TaskBoards = {
-  boards: readonly TaskList[];
+  boards: readonly (TaskList & { size: BoardSize })[];
   decorations: DecorationSet;
   // Only the boards, which the cursor goes over as one character.
   atomicRanges: DecorationSet;
   selection: EditorSelection;
 };
 
-const createTaskBoards = (state: EditorState): TaskBoards => {
+const createTaskBoards = (
+  state: EditorState,
+  {
+    findSize,
+    textHeight = UNKNOWN_HEIGHT,
+  }: {
+    // Of the board that was at a place before.
+    findSize?: (from: number) => BoardSize | undefined;
+    textHeight?: number;
+  } = {},
+): TaskBoards => {
   const isEditable = state.facet(EditorView.editable);
-  const taskLists = listTaskLists(state);
+  const taskLists = listTaskLists(state).map((taskList) => ({
+    ...taskList,
+    size: findSize?.(taskList.from) ?? { height: textHeight },
+  }));
   // As with the address of a link: a selection that ends in the text shows it, so nothing hidden is typed over. That is where a match of
   // the search is.
   const isTextShown = ({ from, to, hasBoard }: TaskList) =>
@@ -411,15 +447,18 @@ const createTaskBoards = (state: EditorState): TaskBoards => {
       Decoration.replace({
         block: true,
         widget: new TaskBoardWidget({
-          title: taskList.title,
-          tasks: listBoardTasks({ state, taskList }),
-          hasOtherText: hasOtherText({ state, taskList }),
-          deletedNoteIds: listDeletedNoteIds(taskList),
-          isSelected:
-            isEditable &&
-            state.selection.ranges.some(
-              ({ from, to }) => from <= taskList.from && taskList.to <= to,
-            ),
+          content: {
+            title: taskList.title,
+            tasks: listBoardTasks({ state, taskList }),
+            hasOtherText: hasOtherText({ state, taskList }),
+            deletedNoteIds: listDeletedNoteIds(taskList),
+            isSelected:
+              isEditable &&
+              state.selection.ranges.some(
+                ({ from, to }) => from <= taskList.from && taskList.to <= to,
+              ),
+          },
+          size: taskList.size,
         }),
       }).range(taskList.from, taskList.to),
     );
@@ -442,7 +481,7 @@ const createTaskBoards = (state: EditorState): TaskBoards => {
 
 // A field and not a view plugin, which cannot replace whole lines.
 const taskBoardsField = StateField.define<TaskBoards>({
-  create: createTaskBoards,
+  create: (state) => createTaskBoards(state),
   update(value, transaction) {
     const { state, startState, docChanged } = transaction;
     // While a mouse button is down the text does not move, or a click would select some of it. `markdownPreview` sends an empty
@@ -455,7 +494,14 @@ const taskBoardsField = StateField.define<TaskBoards>({
       syntaxTree(state) === syntaxTree(startState)
     )
       return value;
-    return createTaskBoards(state);
+    return createTaskBoards(state, {
+      findSize: (start) =>
+        value.boards.find(
+          ({ from }) => transaction.changes.mapPos(from, 1) === start,
+        )?.size,
+      textHeight: transaction.effects.find((effect) => effect.is(setTextHeight))
+        ?.value,
+    });
   },
   provide: (field) => [
     EditorView.decorations.from(field, ({ decorations }) => decorations),

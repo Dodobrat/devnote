@@ -93,6 +93,8 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 - The text of a card that is not edited is drawn by React (`task-text.tsx`), not by an editor. What its links and images need of the editor around the
   board comes through `TaskTextContext`.
 - While its text is edited, a task is known by where it is (`markOffset`), as its id has the text. When anything else in the board changes, the editor closes.
+- Each change of a board is a new widget to CodeMirror, which has to know how high it is (`estimatedHeight`): it takes what is out of view out of the
+  page, also a tall board whose end is in view, with the focus and the editor in it.
 - The second comment is there for markdown: without it, a line typed below the list would be a part of its last task.
 - The marks stay on lines of their own (`keepMarksOnOwnLines`). A selection that ends in the board, as a match of the search, shows its text, so
   nothing hidden is typed over.
