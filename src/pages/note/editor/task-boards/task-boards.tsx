@@ -22,14 +22,13 @@ import { ReactWidget, type WidgetProps } from "../react-widget";
 import {
   BOARD_SELECTOR,
   type BoardSide,
-  CARD_SELECTOR,
   focusBoardFrom,
   focusTask,
+  getMarkOffset,
 } from "./board-focus";
 import {
   BOARD_END,
   BOARD_START,
-  type BoardTask,
   hasOtherText,
   listBoardTasks,
   listTaskLists,
@@ -44,39 +43,31 @@ import {
   readTaskText,
 } from "./task-text-changes";
 import { taskEditorFacet } from "./task-text-editor";
-import { type TaskView, TaskViewToggle } from "./task-view-toggle";
+import { TaskViewToggle } from "./task-view-toggle";
 
 // Draws a list of tasks as a board, when it has the marks of one around it. The text stays a list: a move on the board changes the
 // character in the brackets of a task and where its lines are in the list, and nothing else.
 
-const setTaskView = ({
-  view,
-  pos,
-  taskView,
-}: {
-  view: EditorView;
-  // Where the list is, or its board.
-  pos: number;
-  taskView: TaskView;
-}) => {
-  const { state } = view;
-  const taskList = listTaskLists(state).find(
-    ({ from, to }) => from <= pos && pos <= to,
-  );
-  if (!taskList) return;
-  const { from, to, marked, list, hasBoard } = taskList;
-  if (taskView === "text") {
-    if (!hasBoard) return;
-    view.dispatch({
-      changes: [
-        { from: marked.from, to: list.from },
-        { from: list.to, to },
-      ],
-      userEvent: "input",
-    });
-    return;
-  }
+// The list at a place in the text, or its board.
+const findTaskList = (state: EditorState, pos: number) =>
+  listTaskLists(state).find(({ from, to }) => from <= pos && pos <= to);
 
+type ShownList = { view: EditorView; taskList: TaskList };
+
+const showText = ({ view, taskList: { to, marked, list } }: ShownList) =>
+  view.dispatch({
+    changes: [
+      { from: marked.from, to: list.from },
+      { from: list.to, to },
+    ],
+    userEvent: "input",
+  });
+
+const showBoard = ({
+  view,
+  taskList: { from, to, marked, hasBoard },
+}: ShownList) => {
+  const { state } = view;
   const changes = state.changes(
     hasBoard
       ? []
@@ -106,50 +97,39 @@ const findBoard = (view: EditorView, from: number) =>
     (board) => view.posAtDOM(board) === from,
   );
 
-// Shows a list as a board, with the focus on the card of the task the cursor was in.
-const showBoardWithFocus = ({
-  view,
-  taskList: { from, list },
-}: {
-  view: EditorView;
-  taskList: TaskList;
-}) => {
-  const { doc, selection } = view.state;
-  const cursorOffset = doc.lineAt(selection.main.head).to - list.from;
-  // The cards are rendered by React, and have to be there for the focus.
-  flushSync(() => setTaskView({ view, pos: from, taskView: "board" }));
-
+// With the focus on the card of the task the cursor was in.
+const showBoardWithFocus = ({ view, taskList }: ShownList) => {
   const { state } = view;
-  const taskList = listTaskLists(state).find((other) => other.from === from);
-  if (!taskList) return;
+  const { from } = taskList;
+  const lineEnd = state.doc.lineAt(state.selection.main.head).to;
   const tasks = listBoardTasks({ state, taskList });
   const task =
-    tasks.findLast(
-      ({ markOffset }) =>
-        from + markOffset <= taskList.list.from + cursorOffset,
-    ) ?? tasks[0];
+    tasks.findLast(({ markOffset }) => from + markOffset <= lineEnd) ??
+    tasks[0];
+  // The cards are rendered by React, and have to be there for the focus.
+  flushSync(() => showBoard({ view, taskList }));
   if (task) focusTask({ board: findBoard(view, from), id: task.id });
 };
 
 // The list of the cursor, or the one right above or below it: the cursor is never in a board that is drawn.
 const switchTaskView: Command = (view) => {
-  const { head } = view.state.selection.main;
-  const taskLists = listTaskLists(view.state);
+  const { state } = view;
+  const { head } = state.selection.main;
   const taskList =
-    taskLists.find(({ from, to }) => from <= head && head <= to) ??
-    taskLists.find(({ from, to }) => from - 1 <= head && head <= to + 1);
+    findTaskList(state, head) ??
+    findTaskList(state, head - 1) ??
+    findTaskList(state, head + 1);
   if (!taskList) return false;
   const { from, to, hasBoard } = taskList;
   const isTextShown = !hasBoard || (from < head && head < to);
   if (isTextShown) showBoardWithFocus({ view, taskList });
-  else setTaskView({ view, pos: from, taskView: "text" });
+  else showText({ view, taskList });
   return true;
 };
 
 const findFocusedBoard = (view: EditorView) => {
   const board = document.activeElement?.closest(BOARD_SELECTOR);
-  const pos = board && view.posAtDOM(board);
-  return listTaskLists(view.state).find(({ from }) => from === pos);
+  return board && findTaskList(view.state, view.posAtDOM(board));
 };
 
 // An undo scrolls to the cursor, which can be far from the board that has the focus.
@@ -180,50 +160,22 @@ const runInPlace =
     });
   };
 
-// From the board that has the focus, with the cursor in the task of the focused card.
+// From the board that has the focus, with the cursor in the task that has it there.
 const switchToText: Command = (view) => {
-  const { state } = view;
-  const id =
-    document.activeElement?.closest<HTMLElement>(CARD_SELECTOR)?.dataset.task;
   const taskList = findFocusedBoard(view);
   if (!taskList) return false;
-  const task = listBoardTasks({ state, taskList }).find(
-    (other) => other.id === id,
-  );
-  if (task)
+  const markOffset =
+    document.activeElement && getMarkOffset(document.activeElement);
+  if (markOffset !== null)
     view.dispatch({
       selection: {
-        anchor: state.doc.lineAt(taskList.from + task.markOffset).to,
+        anchor: view.state.doc.lineAt(taskList.from + markOffset).to,
       },
       scrollIntoView: true,
     });
-  setTaskView({ view, pos: taskList.from, taskView: "text" });
+  showText({ view, taskList });
   view.focus();
   return true;
-};
-
-const moveBesideBoard = ({
-  view,
-  from,
-  side,
-}: {
-  view: EditorView;
-  // Of the board.
-  from: number;
-  side: BoardSide;
-}) => {
-  const { doc } = view.state;
-  const board = listTaskLists(view.state).find((other) => other.from === from);
-  if (!board) return;
-  view.dispatch({
-    selection: {
-      anchor:
-        side === "above"
-          ? Math.max(board.from - 1, 0)
-          : Math.min(board.to + 1, doc.length),
-    },
-    scrollIntoView: true,
-  });
 };
 
 class TaskViewWidget extends ReactWidget {
@@ -236,15 +188,13 @@ class TaskViewWidget extends ReactWidget {
       <span className="cm-task-view">
         <TaskViewToggle
           taskView="text"
-          onChange={(taskView) => {
-            const pos = view.posAtDOM(dom);
-            const taskList = listTaskLists(view.state).find(
-              ({ list }) => list.from === pos,
-            );
+          onChange={() => {
+            const taskList = findTaskList(view.state, view.posAtDOM(dom));
+            if (!taskList) return;
             // Not after a click, which leaves it in the text.
             const hadFocus = dom.contains(document.activeElement);
-            if (hadFocus && taskList) showBoardWithFocus({ view, taskList });
-            else setTaskView({ view, pos, taskView });
+            if (hadFocus) showBoardWithFocus({ view, taskList });
+            else showBoard({ view, taskList });
           }}
         />
       </span>
@@ -252,33 +202,22 @@ class TaskViewWidget extends ReactWidget {
   }
 }
 
+type BoardContent = Pick<
+  React.ComponentProps<typeof TaskBoard>,
+  "title" | "tasks" | "hasOtherText" | "isSelected"
+>;
+
 class TaskBoardWidget extends ReactWidget {
   readonly tagName = "div";
-  readonly title: string | null;
-  readonly tasks: readonly BoardTask[];
-  readonly hasOtherText: boolean;
-  readonly isSelected: boolean;
+  readonly content: BoardContent;
 
-  constructor({
-    title,
-    tasks,
-    hasOtherText,
-    isSelected,
-  }: Pick<TaskBoardWidget, "title" | "tasks" | "hasOtherText" | "isSelected">) {
+  constructor(content: BoardContent) {
     super();
-    this.title = title;
-    this.tasks = tasks;
-    this.hasOtherText = hasOtherText;
-    this.isSelected = isSelected;
+    this.content = content;
   }
 
   eq(other: TaskBoardWidget) {
-    return (
-      this.title === other.title &&
-      this.hasOtherText === other.hasOtherText &&
-      this.isSelected === other.isSelected &&
-      JSON.stringify(this.tasks) === JSON.stringify(other.tasks)
-    );
+    return JSON.stringify(this.content) === JSON.stringify(other.content);
   }
 
   render({ view, dom }: WidgetProps) {
@@ -287,10 +226,7 @@ class TaskBoardWidget extends ReactWidget {
 
     return (
       <TaskBoard
-        title={this.title}
-        tasks={this.tasks}
-        hasOtherText={this.hasOtherText}
-        isSelected={this.isSelected}
+        {...this.content}
         // In a preview a change would not be saved.
         isReadOnly={!view.state.facet(EditorView.editable)}
         editorExtensions={view.state.facet(taskEditorFacet)}
@@ -308,12 +244,23 @@ class TaskBoardWidget extends ReactWidget {
           return isShortcut;
         }}
         onLeave={(side) => {
-          if (side) moveBesideBoard({ view, from: view.posAtDOM(dom), side });
+          const board = side && findTaskList(view.state, view.posAtDOM(dom));
+          if (board)
+            view.dispatch({
+              selection: {
+                anchor:
+                  side === "above"
+                    ? Math.max(board.from - 1, 0)
+                    : Math.min(board.to + 1, view.state.doc.length),
+              },
+              scrollIntoView: true,
+            });
           view.focus();
         }}
         onShowText={() => {
           const hadFocus = dom.contains(document.activeElement);
-          setTaskView({ view, pos: view.posAtDOM(dom), taskView: "text" });
+          const taskList = findTaskList(view.state, view.posAtDOM(dom));
+          if (taskList) showText({ view, taskList });
           if (hadFocus) view.focus();
         }}
         onTextChange={({ markOffset, text, userEvent }) => {

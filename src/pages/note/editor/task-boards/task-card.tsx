@@ -112,7 +112,7 @@ export function TaskCard({
       : null;
     if (markOffset !== null && currentTarget.contains(document.activeElement))
       onEdit({ markOffset, clickedAt: { x: clientX, y: clientY } });
-    else focusClickedCard(event);
+    else focusClickedCard({ card: currentTarget, target });
   };
 
   return (
@@ -216,7 +216,7 @@ export function TaskCardContent({
   editing = null,
   onSubtaskChange,
 }: {
-  textId: string;
+  textId?: string;
   task: BoardTask;
   editing?: TaskEditing | null;
   onSubtaskChange?: (change: SubtaskChange) => void;

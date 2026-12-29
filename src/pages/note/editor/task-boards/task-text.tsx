@@ -34,7 +34,7 @@ export function TaskText({
   text,
   state,
 }: {
-  id: string;
+  id?: string;
   text: string;
   state: TaskState;
 }) {

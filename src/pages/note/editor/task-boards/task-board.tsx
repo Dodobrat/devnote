@@ -68,14 +68,12 @@ const describeOthers = ({
   markOffset: TaskItem["markOffset"];
 }) => {
   const items: TaskItem[] = tasks.flatMap((task) => [task, ...task.subtasks]);
-  return items.some((item) => item.markOffset === markOffset)
-    ? JSON.stringify(
-        items.map(({ state, text, ...item }) => [
-          state,
-          item.markOffset === markOffset ? null : text,
-        ]),
-      )
-    : null;
+  return JSON.stringify(
+    items.map(({ state, text, ...item }) => [
+      state,
+      item.markOffset === markOffset ? null : text,
+    ]),
+  );
 };
 
 type CardProps = React.ComponentProps<typeof TaskCard>;
@@ -134,7 +132,6 @@ export function TaskBoard({
   }) => void;
 }) {
   const { t } = useTranslation();
-  const boardId = useId();
   const boardRef = useRef<HTMLDivElement>(null);
   const [announcement, setAnnouncement] = useState("");
   const [drop, setDrop] = useState<{ task: BoardTask; drop: TaskDrop } | null>(
@@ -147,7 +144,7 @@ export function TaskBoard({
   >(null);
   const [edited, setEdited] = useState<{
     markOffset: TaskItem["markOffset"];
-    others: string | null;
+    others: string;
     clickedAt: TaskPoint | null;
   } | null>(null);
   if (
@@ -162,13 +159,8 @@ export function TaskBoard({
     if (!task) return;
     taskToFocusRef.current = null;
     const board = boardRef.current;
-    if (isInTaskEditor(document.activeElement)) return;
     // Not when it went back to the text since.
-    if (
-      document.activeElement?.contains(board) &&
-      document.activeElement !== document.body
-    )
-      return;
+    if (document.activeElement?.matches(".cm-content")) return;
     const isFocused =
       "id" in task
         ? focusTask({ board, id: task.id })
@@ -342,7 +334,7 @@ export function TaskBoard({
                   inert
                   className="rounded-lg bg-popover font-sans whitespace-normal text-popover-foreground shadow-md ring-1 ring-foreground/10"
                 >
-                  <TaskCardContent textId={`${boardId}-dragged`} task={task} />
+                  <TaskCardContent task={task} />
                 </div>
               )
             );

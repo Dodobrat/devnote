@@ -49,8 +49,11 @@ export type BoardTask = TaskItem & {
 
 const COMMENT = /^<!--((?:(?!-->)[^])*)-->$/;
 
+const isList = (node: SyntaxNode) =>
+  isNode(node, "BulletList") || isNode(node, "OrderedList");
+
 const isTaskList = (node: SyntaxNode) =>
-  (isNode(node, "BulletList") || isNode(node, "OrderedList")) &&
+  isList(node) &&
   getChildren(node, "ListItem").some((item) => getChild(item, "Task"));
 
 // The lists with tasks at the top level of the text. One in a quote is not a whole number of lines.
@@ -104,8 +107,7 @@ export function listTaskLists(state: EditorState): TaskList[] {
 const listNestedLists = (item: SyntaxNode) => {
   const lists: SyntaxNode[] = [];
   for (let child = item.firstChild; child; child = child.nextSibling)
-    if (isNode(child, "BulletList") || isNode(child, "OrderedList"))
-      lists.push(child);
+    if (isList(child)) lists.push(child);
   return lists;
 };
 
@@ -189,8 +191,7 @@ export function hasOtherText({
       if (
         !isNode(child, "ListMark") &&
         !isNode(child, "Task") &&
-        !isNode(child, "BulletList") &&
-        !isNode(child, "OrderedList")
+        !isList(child)
       )
         return true;
     return false;

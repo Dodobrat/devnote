@@ -75,19 +75,14 @@ export function getTaskStep({
 }): TaskDrop | null {
   const { state } = task;
   const others = listOtherTasks({ tasks, task, state });
-  const passed =
-    step === "up"
-      ? others.findLast(
-          (other) =>
-            other.listOffset === task.listOffset &&
-            other.markOffset < task.markOffset,
-        )
-      : others.find(
-          (other) =>
-            other.listOffset === task.listOffset &&
-            other.markOffset > task.markOffset,
-        );
+  const isUp = step === "up";
+  const isOnThatSide = (other: BoardTask) =>
+    other.listOffset === task.listOffset &&
+    other.markOffset < task.markOffset === isUp;
+  const passed = isUp
+    ? others.findLast(isOnThatSide)
+    : others.find(isOnThatSide);
   if (!passed) return null;
-  const index = others.indexOf(passed) + (step === "up" ? 0 : 1);
+  const index = others.indexOf(passed) + (isUp ? 0 : 1);
   return getTaskDrop({ tasks, task, state, index });
 }

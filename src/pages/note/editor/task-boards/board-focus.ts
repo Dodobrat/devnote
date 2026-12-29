@@ -70,11 +70,12 @@ export function focusBoardFrom({
 
 // A click on the board leaves the focus in the text. One on a card takes it, for the keys that move the card.
 export function focusClickedCard({
+  card,
   target,
-  currentTarget: card,
-}: React.MouseEvent<HTMLElement>) {
-  // React also sends the clicks in the open menu here.
-  if (!(target instanceof HTMLElement) || !card.contains(target)) return;
+}: {
+  card: HTMLElement;
+  target: Element;
+}) {
   if (target.closest("button")) return;
   if (target instanceof HTMLInputElement) target.focus();
   else focusCard(card);

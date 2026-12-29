@@ -76,11 +76,9 @@ export function TaskTextEditor({
       leave(null);
       return true;
     };
-    const doc = readText();
     return new EditorView({
       parent: container,
-      doc,
-      selection: { anchor: doc.length },
+      doc: readText(),
       extensions: [
         extensions,
         // Over the keys of the text, but after those of the completions.
@@ -121,18 +119,18 @@ export function TaskTextEditor({
     });
   });
 
-  const moveToClick = useEffectEvent((view: EditorView) => {
-    const anchor = clickedAt && view.posAtCoords(clickedAt);
-    if (anchor !== null) view.dispatch({ selection: { anchor } });
+  const placeCursor = useEffectEvent((view: EditorView) => {
+    const anchor =
+      (clickedAt && view.posAtCoords(clickedAt)) ?? view.state.doc.length;
+    view.dispatch({ selection: { anchor }, scrollIntoView: true });
   });
 
   useEffect(() => {
     if (!containerRef.current) return;
     const view = createEditor(containerRef.current);
     viewRef.current = view;
-    moveToClick(view);
+    placeCursor(view);
     view.focus();
-    view.dispatch({ scrollIntoView: true });
     return () => {
       viewRef.current = null;
       view.destroy();

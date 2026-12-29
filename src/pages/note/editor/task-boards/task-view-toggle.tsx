@@ -16,14 +16,13 @@ const TASK_VIEWS = [
   label: ParseKeysWithoutVariables;
   Icon: LucideIcon;
 }[];
-export type TaskView = (typeof TASK_VIEWS)[number]["value"];
 
 export function TaskViewToggle({
   taskView,
   onChange,
 }: {
-  taskView: TaskView;
-  onChange: (taskView: TaskView) => void;
+  taskView: (typeof TASK_VIEWS)[number]["value"];
+  onChange: () => void;
 }) {
   const { t } = useTranslation();
 
@@ -34,8 +33,7 @@ export function TaskViewToggle({
       value={[taskView]}
       onValueChange={([pressed]) => {
         // Nothing is pressed after a click on the current view, which stays.
-        const picked = TASK_VIEWS.find(({ value }) => value === pressed);
-        if (picked) onChange(picked.value);
+        if (pressed) onChange();
       }}
       // The text keeps the focus and its cursor.
       onMouseDown={(event) => event.preventDefault()}
