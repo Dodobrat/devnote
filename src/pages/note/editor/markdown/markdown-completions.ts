@@ -7,7 +7,12 @@ import {
   selectedCompletion,
   snippet,
 } from "@codemirror/autocomplete";
-import { type Command, type Extension, Prec } from "@uiw/react-codemirror";
+import {
+  type Command,
+  type EditorView,
+  type Extension,
+  Prec,
+} from "@uiw/react-codemirror";
 import type { TFunction } from "i18next";
 
 import { createKeymap } from "../create-keymap";
@@ -21,6 +26,7 @@ import {
   MESSAGE_COMPLETION,
 } from "../links/note-links";
 import { findCodeBlock, isNode } from "../syntax-tree";
+import { insertTaskBoard } from "../task-boards/task-boards";
 
 const TYPED_WORD = /\S*$/;
 
@@ -33,6 +39,7 @@ type Snippet = {
   // The template of a snippet, or what to do instead.
   apply: string | ApplyCompletion;
   detail: string;
+  boost?: number;
 };
 
 // The editor closes a bracket when it is typed, and what is inserted brings its own.
@@ -43,10 +50,12 @@ const replaceClosedBracket =
     apply(view, completion, from, isInBrackets ? to + 1 : to);
   };
 
-const applyFootnote: ApplyCompletion = (view, _completion, from, to) => {
-  view.dispatch({ changes: { from, to } });
-  insertFootnote(view);
-};
+const replaceWith =
+  (insert: (view: EditorView) => void): ApplyCompletion =>
+  (view, _completion, from, to) => {
+    view.dispatch({ changes: { from, to } });
+    insert(view);
+  };
 
 const createSnippets = (t: TFunction) => {
   const table = (separator: string) =>
@@ -93,6 +102,13 @@ const createSnippets = (t: TFunction) => {
           label: "- [-] Task list in progress",
           apply: "- [-] #{task}",
           detail: t("completionTaskStarted"),
+        },
+        {
+          label: "- [ ] Task board",
+          apply: replaceWith(insertTaskBoard),
+          detail: t("completionTaskBoard"),
+          // Below the list, which is what a typed `-` most often starts.
+          boost: -1,
         },
       ],
     },
@@ -173,7 +189,7 @@ const createSnippets = (t: TFunction) => {
         },
         {
           label: "[^1] Footnote",
-          apply: applyFootnote,
+          apply: replaceWith(insertFootnote),
           detail: t("completionFootnote"),
         },
         {

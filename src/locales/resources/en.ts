@@ -100,6 +100,7 @@ export const en = {
   shortcutsTaskView: "Switch a task list between text and board",
   shortcutsWalkTasks: "Go into a board, from card to card, and out",
   shortcutsEditTask: "Edit the text of a task, and go back to its card",
+  shortcutsDeleteTask: "Delete a task",
   shortcutsMoveTask: "Move a task to the column on that side",
   shortcutsReorderTask: "Move a task up or down in its column",
   shortcutsHeadings: "Headings 1 to 6",
@@ -247,6 +248,7 @@ export const en = {
   tasksStarted: "In progress",
   tasksDone: "Done",
   tasksActions: "Actions",
+  tasksAdd: "Add task",
   tasksEdit: "Edit",
   tasksEditText: "Text of the task",
   tasksNoText: "No text",
@@ -255,6 +257,7 @@ export const en = {
   tasksMoveUp: "Move up",
   tasksMoveDown: "Move down",
   tasksProgress: "{{done}} of {{total}} done",
+  tasksDeleted: "{{task}}: deleted",
   tasksMoved: "{{task}}: {{column}}, {{position}} of {{total}}",
 
   // Activity
@@ -489,6 +492,7 @@ Paste or drop an image to add it
   completionTask: "Task list item (unchecked)",
   completionTaskDone: "Task list item (checked)",
   completionTaskStarted: "Task list item (in progress)",
+  completionTaskBoard: "Task board without tasks",
   completionItalic: "Italic formatting",
   completionBold: "Bold formatting",
   completionStrikethrough: "Strikethrough formatting",

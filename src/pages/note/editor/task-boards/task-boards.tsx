@@ -16,9 +16,15 @@ import {
 } from "@uiw/react-codemirror";
 
 import { EDITOR_KEYS } from "~/constants/keyboard";
+import { listLinkedIds } from "~/lib/notes/note-links";
+import type { Note } from "~/schemas/notes/notes";
 
 import { createKeymap } from "../create-keymap";
+import { getSpaceBeforeBlock } from "../formatting/text-edits";
+import { createImageElement } from "../images/image-widget";
+import { noteLinksFacet } from "../links/note-links";
 import { ReactWidget, type WidgetProps } from "../react-widget";
+import { createTaskAddition, EMPTY_TASK } from "./add-task";
 import {
   BOARD_SELECTOR,
   type BoardSide,
@@ -26,6 +32,7 @@ import {
   focusTask,
   getMarkOffset,
 } from "./board-focus";
+import { createTaskDeletion } from "./delete-task";
 import {
   BOARD_END,
   BOARD_START,
@@ -42,6 +49,7 @@ import {
   getTaskTextRange,
   readTaskText,
 } from "./task-text-changes";
+import { TaskTextContext } from "./task-text-context";
 import { taskEditorFacet } from "./task-text-editor";
 import { TaskViewToggle } from "./task-view-toggle";
 
@@ -54,14 +62,23 @@ const findTaskList = (state: EditorState, pos: number) =>
 
 type ShownList = { view: EditorView; taskList: TaskList };
 
-const showText = ({ view, taskList: { to, marked, list } }: ShownList) =>
-  view.dispatch({
-    changes: [
-      { from: marked.from, to: list.from },
-      { from: list.to, to },
-    ],
-    userEvent: "input",
-  });
+const showText = ({ view, taskList: { to, marked, list, node } }: ShownList) =>
+  view.dispatch(
+    node
+      ? {
+          changes: [
+            { from: marked.from, to: list.from },
+            { from: list.to, to },
+          ],
+          userEvent: "input",
+        }
+      : {
+          // Without a list there would be nothing left to switch back.
+          changes: { from: marked.from, to, insert: EMPTY_TASK },
+          selection: { anchor: marked.from + EMPTY_TASK.length },
+          userEvent: "input",
+        },
+  );
 
 const showBoard = ({
   view,
@@ -108,7 +125,41 @@ const showBoardWithFocus = ({ view, taskList }: ShownList) => {
     tasks[0];
   // The cards are rendered by React, and have to be there for the focus.
   flushSync(() => showBoard({ view, taskList }));
-  if (task) focusTask({ board: findBoard(view, from), id: task.id });
+  const board = findBoard(view, from);
+  if (task) focusTask({ board, id: task.id });
+  else focusBoardFrom({ board, side: "above" });
+};
+
+// A board without tasks on lines of its own, with the focus on the button that adds the first one. A list with the cursor in it becomes
+// a board instead.
+export const insertTaskBoard = (view: EditorView) => {
+  const { state } = view;
+  const { to: end, head } = state.selection.main;
+  const taskList = findTaskList(state, head);
+  if (
+    taskList &&
+    (!taskList.hasBoard || (taskList.from < head && head < taskList.to))
+  ) {
+    showBoardWithFocus({ view, taskList });
+    return;
+  }
+  const line = state.doc.lineAt(taskList?.to ?? end);
+  const isEmpty = !line.text.trim();
+  const from = isEmpty ? line.from : line.to;
+  const space = getSpaceBeforeBlock(state, line);
+  const insert = `${space}${BOARD_START}\n${BOARD_END}\n`;
+  flushSync(() =>
+    view.dispatch({
+      changes: { from, to: line.to, insert },
+      selection: { anchor: from + insert.length },
+      scrollIntoView: true,
+      userEvent: "input",
+    }),
+  );
+  focusBoardFrom({
+    board: findBoard(view, from + space.length),
+    side: "above",
+  });
 };
 
 // The list of the cursor, or the one right above or below it: the cursor is never in a board that is drawn.
@@ -205,7 +256,7 @@ class TaskViewWidget extends ReactWidget {
 type BoardContent = Pick<
   React.ComponentProps<typeof TaskBoard>,
   "title" | "tasks" | "hasOtherText" | "isSelected"
->;
+> & { deletedNoteIds: readonly Note["id"][] };
 
 class TaskBoardWidget extends ReactWidget {
   readonly tagName = "div";
@@ -221,76 +272,107 @@ class TaskBoardWidget extends ReactWidget {
   }
 
   render({ view, dom }: WidgetProps) {
+    const { deletedNoteIds, ...content } = this.content;
     const getMarkPosition = ({ markOffset }: Pick<TaskItem, "markOffset">) =>
       view.posAtDOM(dom) + markOffset;
 
     return (
-      <TaskBoard
-        {...this.content}
-        // In a preview a change would not be saved.
-        isReadOnly={!view.state.facet(EditorView.editable)}
-        editorExtensions={view.state.facet(taskEditorFacet)}
-        readText={(markOffset) =>
-          readTaskText({
-            state: view.state,
-            markAt: getMarkPosition({ markOffset }),
-          })
-        }
-        onResize={() => view.requestMeasure()}
-        onKey={(event) => {
-          const isShortcut = runScopeHandlers(view, event, BOARD_KEYS);
-          // An undo can bring the text back.
-          if (isShortcut && !dom.isConnected) view.focus();
-          return isShortcut;
+      <TaskTextContext
+        value={{
+          deletedNoteIds,
+          openPath: (path) => view.state.facet(noteLinksFacet)?.openPath(path),
+          createImage: (image) => createImageElement({ view, ...image }),
         }}
-        onLeave={(side) => {
-          const board = side && findTaskList(view.state, view.posAtDOM(dom));
-          if (board)
-            view.dispatch({
-              selection: {
-                anchor:
-                  side === "above"
-                    ? Math.max(board.from - 1, 0)
-                    : Math.min(board.to + 1, view.state.doc.length),
-              },
-              scrollIntoView: true,
-            });
-          view.focus();
-        }}
-        onShowText={() => {
-          const hadFocus = dom.contains(document.activeElement);
-          const taskList = findTaskList(view.state, view.posAtDOM(dom));
-          if (taskList) showText({ view, taskList });
-          if (hadFocus) view.focus();
-        }}
-        onTextChange={({ markOffset, text, userEvent }) => {
-          const { state } = view;
-          const markAt = getMarkPosition({ markOffset });
-          const { from, to } = getTaskTextRange({ state, markAt });
-          view.dispatch({
-            changes: createTextChange({
-              from,
-              before: state.sliceDoc(from, to),
-              after: text,
-            }),
-            userEvent,
-          });
-        }}
-        onMoveTask={({ task, state, beside }) =>
-          view.dispatch({
-            changes: createTaskMove({
+      >
+        <TaskBoard
+          {...content}
+          // In a preview a change would not be saved.
+          isReadOnly={!view.state.facet(EditorView.editable)}
+          editorExtensions={view.state.facet(taskEditorFacet)}
+          readText={(markOffset) =>
+            readTaskText({
               state: view.state,
-              markAt: getMarkPosition(task),
-              taskState: state,
-              beside: beside && {
-                markAt: getMarkPosition(beside.task),
-                placement: beside.placement,
-              },
-            }),
-            userEvent: "input",
-          })
-        }
-      />
+              markAt: getMarkPosition({ markOffset }),
+            })
+          }
+          onResize={() => view.requestMeasure()}
+          onKey={(event) => {
+            const isShortcut = runScopeHandlers(view, event, BOARD_KEYS);
+            // An undo can bring the text back.
+            if (isShortcut && !dom.isConnected) view.focus();
+            return isShortcut;
+          }}
+          onLeave={(side) => {
+            const board = side && findTaskList(view.state, view.posAtDOM(dom));
+            if (board)
+              view.dispatch({
+                selection: {
+                  anchor:
+                    side === "above"
+                      ? Math.max(board.from - 1, 0)
+                      : Math.min(board.to + 1, view.state.doc.length),
+                },
+                scrollIntoView: true,
+              });
+            view.focus();
+          }}
+          onShowText={() => {
+            const hadFocus = dom.contains(document.activeElement);
+            const taskList = findTaskList(view.state, view.posAtDOM(dom));
+            if (taskList) showText({ view, taskList });
+            if (hadFocus) view.focus();
+          }}
+          onTextChange={({ markOffset, text, userEvent }) => {
+            const { state } = view;
+            const markAt = getMarkPosition({ markOffset });
+            const { from, to } = getTaskTextRange({ state, markAt });
+            view.dispatch({
+              changes: createTextChange({
+                from,
+                before: state.sliceDoc(from, to),
+                after: text,
+              }),
+              userEvent,
+            });
+          }}
+          onMoveTask={({ task, state, beside }) =>
+            view.dispatch({
+              changes: createTaskMove({
+                state: view.state,
+                markAt: getMarkPosition(task),
+                taskState: state,
+                beside: beside && {
+                  markAt: getMarkPosition(beside.task),
+                  placement: beside.placement,
+                },
+              }),
+              userEvent: "input",
+            })
+          }
+          onAddTask={(taskState) => {
+            const { state } = view;
+            const from = view.posAtDOM(dom);
+            const taskList = findTaskList(state, from);
+            if (!taskList) return null;
+            const { changes, markAt } = createTaskAddition({
+              state,
+              taskList,
+              taskState,
+            });
+            view.dispatch({ changes, userEvent: "input" });
+            return markAt - from;
+          }}
+          onDeleteTask={(markOffset) =>
+            view.dispatch({
+              changes: createTaskDeletion({
+                state: view.state,
+                markAt: getMarkPosition({ markOffset }),
+              }),
+              userEvent: "delete",
+            })
+          }
+        />
+      </TaskTextContext>
     );
   }
 }
@@ -315,6 +397,14 @@ const createTaskBoards = (state: EditorState): TaskBoards => {
         [anchor, head].some((end) => from < end && end < to),
       ));
 
+  const notes = state.facet(noteLinksFacet)?.notes;
+  const listDeletedNoteIds = ({ from, to }: TaskList) =>
+    notes
+      ? listLinkedIds(state.sliceDoc(from, to)).filter(
+          (linkedId) => !notes.some(({ id }) => id === linkedId),
+        )
+      : [];
+
   const boards = taskLists
     .filter((taskList) => !isTextShown(taskList))
     .map((taskList) =>
@@ -324,6 +414,7 @@ const createTaskBoards = (state: EditorState): TaskBoards => {
           title: taskList.title,
           tasks: listBoardTasks({ state, taskList }),
           hasOtherText: hasOtherText({ state, taskList }),
+          deletedNoteIds: listDeletedNoteIds(taskList),
           isSelected:
             isEditable &&
             state.selection.ranges.some(
@@ -360,6 +451,7 @@ const taskBoardsField = StateField.define<TaskBoards>({
     if (
       !docChanged &&
       state.selection.eq(value.selection) &&
+      state.facet(noteLinksFacet) === startState.facet(noteLinksFacet) &&
       syntaxTree(state) === syntaxTree(startState)
     )
       return value;

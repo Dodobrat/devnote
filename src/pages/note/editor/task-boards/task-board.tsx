@@ -11,18 +11,22 @@ import {
 } from "@dnd-kit/react";
 import type { Extension } from "@uiw/react-codemirror";
 import { cn } from "cn";
+import { PlusIcon } from "lucide-react";
 
 import { ITEM_COLORS } from "~/components/notes/item-icon";
+import { Button } from "~/components/ui/button";
 import { isKey } from "~/lib/keyboard";
 
 import type { TaskState } from "../markdown/tasks";
 import {
   type BoardSide,
   CARD_SELECTOR,
+  focusColumn,
   focusTask,
   focusTaskAt,
   getMarkOffset,
   listCards,
+  walkCards,
 } from "./board-focus";
 import type { BoardTask, TaskItem } from "./find-task-lists";
 import { TaskCard, TaskCardContent, type TaskMove } from "./task-card";
@@ -64,7 +68,7 @@ const describeOthers = ({
   tasks,
   markOffset,
 }: {
-  tasks: readonly BoardTask[];
+  tasks: readonly (TaskItem & { subtasks: readonly TaskItem[] })[];
   markOffset: TaskItem["markOffset"];
 }) => {
   const items: TaskItem[] = tasks.flatMap((task) => [task, ...task.subtasks]);
@@ -77,6 +81,14 @@ const describeOthers = ({
 };
 
 type CardProps = React.ComponentProps<typeof TaskCard>;
+
+type EditedTask = {
+  markOffset: TaskItem["markOffset"];
+  others: string;
+  clickedAt: TaskPoint | null;
+  // The column it was just added to. It goes away again when nothing is typed.
+  addedTo: TaskState | null;
+};
 
 const findDrop = ({
   operation,
@@ -107,6 +119,8 @@ export function TaskBoard({
   onShowText,
   onTextChange,
   onMoveTask,
+  onAddTask,
+  onDeleteTask,
 }: {
   title: string | null;
   tasks: readonly BoardTask[];
@@ -130,6 +144,9 @@ export function TaskBoard({
     text: string;
     userEvent: string;
   }) => void;
+  // Below all the others, without text. Gives where it is.
+  onAddTask: (state: TaskState) => TaskItem["markOffset"] | null;
+  onDeleteTask: (markOffset: TaskItem["markOffset"]) => void;
 }) {
   const { t } = useTranslation();
   const boardRef = useRef<HTMLDivElement>(null);
@@ -140,13 +157,12 @@ export function TaskBoard({
 
   // A card loses the focus when it moves: it is a new element in another column, and taken out for a moment in the same one.
   const taskToFocusRef = useRef<
-    Pick<BoardTask, "id"> | Pick<TaskItem, "markOffset"> | null
+    | Pick<BoardTask, "id">
+    | Pick<TaskItem, "markOffset">
+    | { state: TaskState; index: number | null }
+    | null
   >(null);
-  const [edited, setEdited] = useState<{
-    markOffset: TaskItem["markOffset"];
-    others: string;
-    clickedAt: TaskPoint | null;
-  } | null>(null);
+  const [edited, setEdited] = useState<EditedTask | null>(null);
   if (
     edited &&
     describeOthers({ tasks, markOffset: edited.markOffset }) !== edited.others
@@ -161,12 +177,65 @@ export function TaskBoard({
     const board = boardRef.current;
     // Not when it went back to the text since.
     if (document.activeElement?.matches(".cm-content")) return;
-    const isFocused =
-      "id" in task
-        ? focusTask({ board, id: task.id })
-        : focusTaskAt({ board, markOffset: task.markOffset });
+    const focusTarget = () => {
+      if ("id" in task) return focusTask({ board, ...task });
+      if ("state" in task) return focusColumn({ board, ...task });
+      return focusTaskAt({ board, ...task });
+    };
+    const isFocused = focusTarget();
     if (!isFocused) leaveBoard();
   }, [tasks, edited]);
+
+  // An added task without text is deleted when its editor closes. Gives the tasks that are left.
+  const discardEmptyTask = () => {
+    if (!edited?.addedTo || readText(edited.markOffset).trim()) return tasks;
+    onDeleteTask(edited.markOffset);
+    return tasks.filter(({ markOffset }) => markOffset !== edited.markOffset);
+  };
+
+  const stopEditing = (focused: Element | null) => {
+    if (!edited) return;
+    const isDiscarded = discardEmptyTask() !== tasks;
+    setEdited(null);
+    // It can be in another board, or in the text.
+    if (focused && !boardRef.current?.contains(focused)) return;
+    if (!focused && isDiscarded && edited.addedTo) {
+      taskToFocusRef.current = { state: edited.addedTo, index: null };
+      return;
+    }
+    // The card that was edited is a new element after it.
+    const markOffset = focused ? getMarkOffset(focused) : edited.markOffset;
+    if (markOffset !== null) taskToFocusRef.current = { markOffset };
+  };
+
+  const addTask = (state: TaskState) => {
+    const others = discardEmptyTask();
+    const markOffset = onAddTask(state);
+    if (markOffset === null) return;
+    const added = { markOffset, state, text: "", subtasks: [] };
+    setEdited({
+      markOffset,
+      others: describeOthers({ tasks: [...others, added], markOffset }),
+      clickedAt: null,
+      addedTo: state,
+    });
+  };
+
+  const deleteTask = (markOffset: TaskItem["markOffset"]) => {
+    const isDeleted = (task: TaskItem) => task.markOffset === markOffset;
+    const card = tasks.find(
+      (task) => isDeleted(task) || task.subtasks.some(isDeleted),
+    );
+    if (!card) return;
+    const { id, state, subtasks } = card;
+    const column = tasks.filter((task) => task.state === state);
+    taskToFocusRef.current = isDeleted(card)
+      ? { state, index: column.indexOf(card) }
+      : { id };
+    onDeleteTask(markOffset);
+    const { text } = subtasks.find(isDeleted) ?? card;
+    setAnnouncement(t("tasksDeleted", { task: text }));
+  };
 
   const editing: TaskEditing | null = edited && {
     markOffset: edited.markOffset,
@@ -180,16 +249,13 @@ export function TaskBoard({
         onChange={(change) =>
           onTextChange({ markOffset: edited.markOffset, ...change })
         }
-        onLeave={(focused) => {
-          setEdited(null);
-          // It can be in another board, or in the text.
-          if (focused && !boardRef.current?.contains(focused)) return;
-          // The card that was edited is a new element after it.
-          const markOffset = focused
-            ? getMarkOffset(focused)
-            : edited.markOffset;
-          if (markOffset !== null) taskToFocusRef.current = { markOffset };
+        onEnter={() => {
+          // Goes on with the next one.
+          if (edited.addedTo && readText(edited.markOffset).trim())
+            addTask(edited.addedTo);
+          else stopEditing(null);
         }}
+        onLeave={stopEditing}
       />
     ),
   };
@@ -319,8 +385,16 @@ export function TaskBoard({
                   markOffset,
                   others: describeOthers({ tasks, markOffset }),
                   clickedAt,
+                  addedTo: null,
                 })
               }
+              onAdd={isReadOnly ? null : addTask}
+              onDelete={deleteTask}
+              // It keeps the focus.
+              onMenuOpen={() => {
+                discardEmptyTask();
+                setEdited(null);
+              }}
               onLeave={onLeave}
             />
           ))}
@@ -355,10 +429,12 @@ function TaskColumn({
   state,
   tasks,
   getDropLine,
+  onAdd,
   ...cardProps
 }: {
   state: TaskState;
   getDropLine: (card: BoardTask) => CardProps["dropLine"];
+  onAdd: ((state: TaskState) => void) | null;
 } & Omit<CardProps, "task" | "dropLine">) {
   const cards = tasks.filter((task) => task.state === state);
   const { t } = useTranslation();
@@ -404,6 +480,26 @@ function TaskColumn({
             />
           ))}
         </ul>
+      )}
+      {onAdd && (
+        <Button
+          data-add-task
+          aria-describedby={titleId}
+          variant="ghost"
+          size="sm"
+          className="justify-start text-muted-foreground"
+          onClick={() => onAdd(state)}
+          onKeyDown={(event) => {
+            const { altKey, ctrlKey, metaKey, shiftKey } = event;
+            if (altKey || ctrlKey || metaKey || shiftKey) return;
+            if (!walkCards({ event, onLeave: cardProps.onLeave })) return;
+            event.preventDefault();
+            event.stopPropagation();
+          }}
+        >
+          <PlusIcon />
+          {t("tasksAdd")}
+        </Button>
       )}
     </section>
   );

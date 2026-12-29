@@ -75,18 +75,23 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 
 - A board is a list of tasks between the comments `<!-- task-board -->` and `<!-- /task-board -->` (`task-boards/`): the text stays valid markdown, and
   which lists are boards is kept, exported and undone with it. Nothing else is stored, so the order in a column is that of the lines.
+- A board can have no tasks: then nothing is between the comments. As text it becomes a list with one empty task, or there would be nothing left to switch back.
+- An added task is a line after all the others, so it is the last of its column too. It is in the note right away, and is deleted again when its
+  editor closes without text (`discardEmptyTask`). Whatever closes that editor on purpose has to call it.
 - A card is a task with those nested in it, so what is dragged is what moves in the text. Its own state never follows from theirs. A task nested in an
   item without a checkbox is a card too, and changes places only with its siblings.
 - A comment on the line right above the list is the title of the board. It is an ordinary comment, outside the marks, so it stays with the list when
   that is shown as text.
 - A move changes the character in the brackets of the task, and puts its lines next to those of a neighbor in its new column (`move-task.ts`), only when
-  they are not already in that order. The numbers and empty lines of the list stay in their places. Where a drag lands is decided in `task-drop.ts`, not by dnd-kit.
+  they are not already in that order. The numbers and empty lines of the list stay in their places, also when a task is deleted. Where a drag lands is decided in `task-drop.ts`, not by dnd-kit.
 - A click on a card focuses it, one beside the cards leaves the focus in the text. The up and down arrows go from the text into a board, and out of it
-  past the first or last card of a column. The keys of a focused board never reach the text: those that should work there too, as undo, are bindings
+  past the first card of a column, or the button below its last one that adds a task. The keys of a focused board never reach the text: those that should work there too, as undo, are bindings
   with the scope `BOARD_KEYS`.
 - The text of a task is edited in its card, in a CodeMirror of its own (`task-text-editor.tsx`). The note gets each change right away, so nothing waits
   to be saved, and the undo history is that of the note. What this editor has of the one around it comes from `code-editor.tsx` through
   `taskEditorFacet`: only what can be a part of a line, and the toolbar acts on it while it is open.
+- The text of a card that is not edited is drawn by React (`task-text.tsx`), not by an editor. What its links and images need of the editor around the
+  board comes through `TaskTextContext`.
 - While its text is edited, a task is known by where it is (`markOffset`), as its id has the text. When anything else in the board changes, the editor closes.
 - The second comment is there for markdown: without it, a line typed below the list would be a part of its last task.
 - The marks stay on lines of their own (`keepMarksOnOwnLines`). A selection that ends in the board, as a match of the search, shows its text, so

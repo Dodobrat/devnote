@@ -11,7 +11,7 @@ import {
   type TextRange,
 } from "../syntax-tree";
 
-// A list between these two comments is drawn as a board. The one after it keeps what is typed below the board out of the last task.
+// A list between these two comments is drawn as a board, and so is nothing between them. The one after it keeps what is typed below the board out of the last task.
 export const BOARD_START = "<!-- task-board -->";
 export const BOARD_END = "<!-- /task-board -->";
 
@@ -21,11 +21,12 @@ export type TaskList = {
   to: number;
   // Whole lines, with the marks of a board.
   marked: TextRange;
-  // Whole lines, without them.
+  // Whole lines, without them. Of a board without a list, where its first task goes.
   list: TextRange;
   title: string | null;
   hasBoard: boolean;
-  node: SyntaxNode;
+  // `null` for a board without a list.
+  node: SyntaxNode | null;
 };
 
 export type TaskItem = {
@@ -79,17 +80,27 @@ export function listTaskLists(state: EditorState): TaskList[] {
   const taskLists: TaskList[] = [];
   let node = syntaxTree(state).topNode.firstChild;
   for (; node; node = node.nextSibling) {
-    if (!isTaskList(node)) continue;
-    const { prevSibling: start, nextSibling: end } = node;
-    const list = {
-      from: doc.lineAt(node.from).from,
-      to: doc.lineAt(node.to).to,
-    };
-    const hasBoard = isMark(start, BOARD_START) && isMark(end, BOARD_END);
+    const { prevSibling, nextSibling } = node;
+    const isEmptyBoard =
+      isMark(node, BOARD_START) && isMark(nextSibling, BOARD_END);
+    const start = isEmptyBoard ? node : prevSibling;
+    const hasBoard =
+      isEmptyBoard ||
+      (isList(node) &&
+        isMark(prevSibling, BOARD_START) &&
+        isMark(nextSibling, BOARD_END));
+    if (!hasBoard && !isTaskList(node)) continue;
     const marked = {
-      from: hasBoard && start ? start.from : list.from,
-      to: hasBoard && end ? doc.lineAt(end.from).to : list.to,
+      from: doc.lineAt(hasBoard && start ? start.from : node.from).from,
+      to: doc.lineAt(hasBoard && nextSibling ? nextSibling.from : node.to).to,
     };
+    const listFrom = doc.lineAt(node.to).to + 1;
+    const list = isEmptyBoard
+      ? {
+          from: listFrom,
+          to: Math.max(listFrom, doc.lineAt(marked.to).from - 1),
+        }
+      : { from: doc.lineAt(node.from).from, to: doc.lineAt(node.to).to };
     const title = findTitle(hasBoard && start ? start : node, marked.from);
     taskLists.push({
       from: title?.from ?? marked.from,
@@ -98,7 +109,7 @@ export function listTaskLists(state: EditorState): TaskList[] {
       list,
       title: title?.title ?? null,
       hasBoard,
-      node,
+      node: isEmptyBoard ? null : node,
     });
   }
   return taskLists;
@@ -174,7 +185,7 @@ export function listBoardTasks({
       return listNestedLists(item).flatMap((nested) => listCards(nested, text));
     });
 
-  return listCards(node, null);
+  return node ? listCards(node, null) : [];
 }
 
 // Whether the list has more than tasks, which a board does not show.
@@ -185,6 +196,7 @@ export function hasOtherText({
   state: EditorState;
   taskList: TaskList;
 }) {
+  if (!node) return false;
   return listNodes({ state, range: node, names: ["ListItem"] }).some((item) => {
     if (!getChild(item, "Task")) return true;
     for (let child = item.firstChild; child; child = child.nextSibling)

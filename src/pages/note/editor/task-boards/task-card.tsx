@@ -7,6 +7,7 @@ import {
   ArrowUpIcon,
   EllipsisVerticalIcon,
   PencilIcon,
+  Trash2Icon,
 } from "lucide-react";
 
 import { IconMenuTrigger } from "~/components/buttons/icon-menu-trigger";
@@ -48,6 +49,8 @@ export function TaskCard({
   onMove,
   onSubtaskChange,
   onEdit,
+  onDelete,
+  onMenuOpen,
   onLeave,
 }: {
   task: BoardTask;
@@ -64,6 +67,9 @@ export function TaskCard({
     markOffset: TaskItem["markOffset"];
     clickedAt: TaskPoint | null;
   }) => void;
+  // As `onEdit`.
+  onDelete: (markOffset: TaskItem["markOffset"]) => void;
+  onMenuOpen: () => void;
   onLeave: (side: BoardSide) => void;
 }) {
   const { t } = useTranslation();
@@ -89,13 +95,25 @@ export function TaskCard({
     if (isInTaskEditor(target)) return;
     if (!altKey) {
       const markOffset = getMarkOffset(target);
+      // The browser opens a link that has the focus.
+      if (isKey(event, "Enter") && target.closest("a")) return;
       if (isKey(event, "Enter") && markOffset !== null)
         onEdit({ markOffset, clickedAt: null });
+      else if (
+        (isKey(event, "Delete") || isKey(event, "Backspace")) &&
+        markOffset !== null
+      )
+        onDelete(markOffset);
       else if (!walkCards({ event, onLeave })) return;
     } else if (isKey(event, "ArrowLeft")) moveToColumn(-1);
     else if (isKey(event, "ArrowRight")) moveToColumn(1);
     else if (isKey(event, "ArrowUp")) move(stepUp);
     else if (isKey(event, "ArrowDown")) move(stepDown);
+    else if (isKey(event, "Enter"))
+      target
+        .closest("[data-mark-offset]")
+        ?.querySelector<HTMLElement>("[data-task-text] a")
+        ?.click();
     else return;
     // Enter and an arrow open the menu, and an arrow with Alt is the history of the browser.
     event.preventDefault();
@@ -106,7 +124,7 @@ export function TaskCard({
   const focusOrEdit = (event: React.MouseEvent<HTMLElement>) => {
     const { target, currentTarget, clientX, clientY } = event;
     if (!(target instanceof Element && currentTarget.contains(target))) return;
-    if (isInTaskEditor(target)) return;
+    if (isInTaskEditor(target) || target.closest("a")) return;
     const markOffset = target.closest("[data-task-text]")
       ? getMarkOffset(target)
       : null;
@@ -134,7 +152,11 @@ export function TaskCard({
         editing={editing}
         onSubtaskChange={onSubtaskChange}
       />
-      <DropdownMenu>
+      <DropdownMenu
+        onOpenChange={(isOpen) => {
+          if (isOpen) onMenuOpen();
+        }}
+      >
         <IconMenuTrigger
           label={t("tasksActions")}
           aria-describedby={textId}
@@ -177,6 +199,14 @@ export function TaskCard({
             <PencilIcon />
             {t("tasksEdit")}
             <ItemShortcut keys="Enter" />
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            variant="destructive"
+            onClick={() => onDelete(task.markOffset)}
+          >
+            <Trash2Icon />
+            {t("delete")}
+            <ItemShortcut keys="Delete" />
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

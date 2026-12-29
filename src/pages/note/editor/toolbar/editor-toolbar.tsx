@@ -18,6 +18,7 @@ import {
   MessageSquareTextIcon,
   MinusIcon,
   ShapesIcon,
+  SquareKanbanIcon,
   SquarePlayIcon,
   StrikethroughIcon,
   SuperscriptIcon,
@@ -36,6 +37,7 @@ import {
   type FormattingAction,
 } from "../formatting/formatting";
 import { noteImagesFacet } from "../images/note-images";
+import { insertTaskBoard } from "../task-boards/task-boards";
 import { CodeBlockMenu } from "./code-block-menu";
 import { TextStyleMenu } from "./text-style-menu";
 import {
@@ -173,6 +175,12 @@ export function EditorToolbar({
             </Toolbar.Group>
             <ImageButton view={view} />
             <Toolbar.Group inert={isInline} className={GROUP_CLASS}>
+              <ToolbarButton
+                label="taskBoard"
+                Icon={SquareKanbanIcon}
+                // It takes the focus.
+                onClick={() => view && insertTaskBoard(view)}
+              />
               <ToolbarButton
                 label="formatBoard"
                 Icon={ShapesIcon}

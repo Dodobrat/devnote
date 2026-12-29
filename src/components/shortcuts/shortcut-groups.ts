@@ -68,6 +68,7 @@ export const SHORTCUT_GROUPS = [
         keys: ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"],
       },
       { label: "shortcutsEditTask", keys: ["Enter"] },
+      { label: "shortcutsDeleteTask", keys: ["Delete", "Backspace"] },
       {
         label: "shortcutsMoveTask",
         keys: ["Alt-ArrowLeft", "Alt-ArrowRight"],

@@ -54,6 +54,7 @@ export function TaskTextEditor({
   clickedAt,
   readText,
   onChange,
+  onEnter,
   onLeave,
 }: {
   label: string;
@@ -63,16 +64,22 @@ export function TaskTextEditor({
   // From the note as it is now: what React last rendered can be older than what was typed since.
   readText: () => string;
   onChange: (change: { text: string; userEvent: string }) => void;
-  // `focused` is what in the note has the focus now, or `null` after the keys that end it.
+  onEnter: () => void;
+  // `focused` is what in the note has the focus now, or `null` after Escape.
   onLeave: (focused: Element | null) => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const reportChange = useEffectEvent(onChange);
+  const enter = useEffectEvent(onEnter);
   const leave = useEffectEvent(onLeave);
 
   const createEditor = useEffectEvent((container: HTMLElement) => {
-    const finish = () => {
+    const runEnter = () => {
+      enter();
+      return true;
+    };
+    const runEscape = () => {
       leave(null);
       return true;
     };
@@ -84,8 +91,8 @@ export function TaskTextEditor({
         // Over the keys of the text, but after those of the completions.
         Prec.high(
           createKeymap([
-            { key: "Enter", run: finish, shift: finish },
-            { key: "Escape", run: finish },
+            { key: "Enter", run: runEnter, shift: runEnter },
+            { key: "Escape", run: runEscape },
           ]),
         ),
         keepOnOneLine,
