@@ -67,6 +67,7 @@ export const SHORTCUT_GROUPS = [
         label: "shortcutsWalkTasks",
         keys: ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"],
       },
+      { label: "shortcutsEditTask", keys: ["Enter"] },
       {
         label: "shortcutsMoveTask",
         keys: ["Alt-ArrowLeft", "Alt-ArrowRight"],

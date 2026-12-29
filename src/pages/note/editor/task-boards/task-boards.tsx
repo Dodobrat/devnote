@@ -11,6 +11,7 @@ import {
   EditorView,
   type Extension,
   Prec,
+  type StateCommand,
   StateField,
 } from "@uiw/react-codemirror";
 
@@ -18,7 +19,13 @@ import { EDITOR_KEYS } from "~/constants/keyboard";
 
 import { createKeymap } from "../create-keymap";
 import { ReactWidget, type WidgetProps } from "../react-widget";
-import { BOARD_SELECTOR, CARD_SELECTOR, focusTask } from "./board-focus";
+import {
+  BOARD_SELECTOR,
+  type BoardSide,
+  CARD_SELECTOR,
+  focusBoardFrom,
+  focusTask,
+} from "./board-focus";
 import {
   BOARD_END,
   BOARD_START,
@@ -31,6 +38,12 @@ import {
 } from "./find-task-lists";
 import { createTaskMove } from "./move-task";
 import { TaskBoard } from "./task-board";
+import {
+  createTextChange,
+  getTaskTextRange,
+  readTaskText,
+} from "./task-text-changes";
+import { taskEditorFacet } from "./task-text-editor";
 import { type TaskView, TaskViewToggle } from "./task-view-toggle";
 
 // Draws a list of tasks as a board, when it has the marks of one around it. The text stays a list: a move on the board changes the
@@ -118,7 +131,7 @@ const showBoardWithFocus = ({
   if (task) focusTask({ board: findBoard(view, from), id: task.id });
 };
 
-// The list of the cursor, or the one right above or below it: with the arrows the cursor goes past a board, never into it.
+// The list of the cursor, or the one right above or below it: the cursor is never in a board that is drawn.
 const switchTaskView: Command = (view) => {
   const { head } = view.state.selection.main;
   const taskLists = listTaskLists(view.state);
@@ -133,14 +146,46 @@ const switchTaskView: Command = (view) => {
   return true;
 };
 
+const findFocusedBoard = (view: EditorView) => {
+  const board = document.activeElement?.closest(BOARD_SELECTOR);
+  const pos = board && view.posAtDOM(board);
+  return listTaskLists(view.state).find(({ from }) => from === pos);
+};
+
+// An undo scrolls to the cursor, which can be far from the board that has the focus.
+const runInPlace =
+  (command: StateCommand): Command =>
+  (view) => {
+    const { state } = view;
+    const board = findFocusedBoard(view);
+    const scroll = view.scrollSnapshot();
+    return command({
+      state,
+      dispatch(transaction) {
+        const { changes } = transaction;
+        const isInBoard =
+          board && changes.touchesRange(board.from, board.to) !== false;
+        // In one update: scrolled away in between, the board would be drawn again without its focus.
+        view.dispatch(
+          isInBoard
+            ? [
+                transaction,
+                transaction.state.update({
+                  effects: scroll.map(changes) ?? [],
+                }),
+              ]
+            : [transaction],
+        );
+      },
+    });
+  };
+
 // From the board that has the focus, with the cursor in the task of the focused card.
 const switchToText: Command = (view) => {
   const { state } = view;
-  const focused = document.activeElement;
-  const board = focused?.closest(BOARD_SELECTOR);
-  const id = focused?.closest<HTMLElement>(CARD_SELECTOR)?.dataset.task;
-  const pos = board && view.posAtDOM(board);
-  const taskList = listTaskLists(state).find(({ from }) => from === pos);
+  const id =
+    document.activeElement?.closest<HTMLElement>(CARD_SELECTOR)?.dataset.task;
+  const taskList = findFocusedBoard(view);
   if (!taskList) return false;
   const task = listBoardTasks({ state, taskList }).find(
     (other) => other.id === id,
@@ -155,6 +200,30 @@ const switchToText: Command = (view) => {
   setTaskView({ view, pos: taskList.from, taskView: "text" });
   view.focus();
   return true;
+};
+
+const moveBesideBoard = ({
+  view,
+  from,
+  side,
+}: {
+  view: EditorView;
+  // Of the board.
+  from: number;
+  side: BoardSide;
+}) => {
+  const { doc } = view.state;
+  const board = listTaskLists(view.state).find((other) => other.from === from);
+  if (!board) return;
+  view.dispatch({
+    selection: {
+      anchor:
+        side === "above"
+          ? Math.max(board.from - 1, 0)
+          : Math.min(board.to + 1, doc.length),
+    },
+    scrollIntoView: true,
+  });
 };
 
 class TaskViewWidget extends ReactWidget {
@@ -213,7 +282,7 @@ class TaskBoardWidget extends ReactWidget {
   }
 
   render({ view, dom }: WidgetProps) {
-    const getMarkPosition = ({ markOffset }: TaskItem) =>
+    const getMarkPosition = ({ markOffset }: Pick<TaskItem, "markOffset">) =>
       view.posAtDOM(dom) + markOffset;
 
     return (
@@ -224,6 +293,13 @@ class TaskBoardWidget extends ReactWidget {
         isSelected={this.isSelected}
         // In a preview a change would not be saved.
         isReadOnly={!view.state.facet(EditorView.editable)}
+        editorExtensions={view.state.facet(taskEditorFacet)}
+        readText={(markOffset) =>
+          readTaskText({
+            state: view.state,
+            markAt: getMarkPosition({ markOffset }),
+          })
+        }
         onResize={() => view.requestMeasure()}
         onKey={(event) => {
           const isShortcut = runScopeHandlers(view, event, BOARD_KEYS);
@@ -231,16 +307,27 @@ class TaskBoardWidget extends ReactWidget {
           if (isShortcut && !dom.isConnected) view.focus();
           return isShortcut;
         }}
-        onLeave={() => view.focus()}
+        onLeave={(side) => {
+          if (side) moveBesideBoard({ view, from: view.posAtDOM(dom), side });
+          view.focus();
+        }}
         onShowText={() => {
           const hadFocus = dom.contains(document.activeElement);
           setTaskView({ view, pos: view.posAtDOM(dom), taskView: "text" });
           if (hadFocus) view.focus();
         }}
-        onEditTask={(task) => {
-          const { to } = view.state.doc.lineAt(getMarkPosition(task));
-          view.dispatch({ selection: { anchor: to }, scrollIntoView: true });
-          view.focus();
+        onTextChange={({ markOffset, text, userEvent }) => {
+          const { state } = view;
+          const markAt = getMarkPosition({ markOffset });
+          const { from, to } = getTaskTextRange({ state, markAt });
+          view.dispatch({
+            changes: createTextChange({
+              from,
+              before: state.sliceDoc(from, to),
+              after: text,
+            }),
+            userEvent,
+          });
         }}
         onMoveTask={({ task, state, beside }) =>
           view.dispatch({
@@ -273,7 +360,7 @@ const createTaskBoards = (state: EditorState): TaskBoards => {
   const isEditable = state.facet(EditorView.editable);
   const taskLists = listTaskLists(state);
   // As with the address of a link: a selection that ends in the text shows it, so nothing hidden is typed over. That is where a match of
-  // the search is, or a task that is being edited.
+  // the search is.
   const isTextShown = ({ from, to, hasBoard }: TaskList) =>
     !hasBoard ||
     (isEditable &&
@@ -389,10 +476,30 @@ const typeBesideBoard = EditorView.domEventHandlers({
 const BOARD_KEYS = "task-board";
 const boardKeyBindings = createKeymap([
   { key: EDITOR_KEYS.taskView, run: switchToText, scope: BOARD_KEYS },
-  { key: "Mod-z", run: undo, scope: BOARD_KEYS },
-  { key: "Mod-Shift-z", run: redo, scope: BOARD_KEYS },
-  { key: "Mod-y", run: redo, scope: BOARD_KEYS },
+  { key: "Mod-z", run: runInPlace(undo), scope: BOARD_KEYS },
+  { key: "Mod-Shift-z", run: runInPlace(redo), scope: BOARD_KEYS },
+  { key: "Mod-y", run: runInPlace(redo), scope: BOARD_KEYS },
 ]);
+
+// The arrows go from the text into a board, where they go from card to card and out again on the other side.
+const enterBoard =
+  (side: BoardSide): Command =>
+  (view) => {
+    const { main, ranges } = view.state.selection;
+    if (!main.empty || ranges.length > 1) return false;
+    const { head } = main;
+    const isAbove = side === "above";
+    const next = view.moveVertically(main, isAbove).head;
+    const board = view.state
+      .field(taskBoardsField)
+      .boards.find(({ from, to }) =>
+        isAbove
+          ? head === from || (head < from && from <= next)
+          : head === to || (to < head && next <= to),
+      );
+    if (!board) return false;
+    return focusBoardFrom({ board: findBoard(view, board.from), side });
+  };
 
 // Before a board is deleted it is selected, as it can be a lot of text.
 const selectBoardBeside =
@@ -419,6 +526,13 @@ export const taskBoards: Extension = [
   createKeymap([
     { key: EDITOR_KEYS.taskView, run: switchTaskView, preventDefault: true },
   ]),
+  // Over the keys that move the cursor, but after those of the completions.
+  Prec.high(
+    createKeymap([
+      { key: "ArrowDown", run: enterBoard("above") },
+      { key: "ArrowUp", run: enterBoard("below") },
+    ]),
+  ),
   Prec.highest(
     createKeymap([
       { key: "Backspace", run: selectBoardBeside("before") },

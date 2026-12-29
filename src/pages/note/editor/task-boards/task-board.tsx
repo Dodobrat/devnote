@@ -9,24 +9,39 @@ import {
   PointerSensor,
   useDroppable,
 } from "@dnd-kit/react";
+import type { Extension } from "@uiw/react-codemirror";
 import { cn } from "cn";
 
 import { ITEM_COLORS } from "~/components/notes/item-icon";
 import { isKey } from "~/lib/keyboard";
 
 import type { TaskState } from "../markdown/tasks";
-import { CARD_SELECTOR, focusTask, listCards } from "./board-focus";
+import {
+  type BoardSide,
+  CARD_SELECTOR,
+  focusTask,
+  focusTaskAt,
+  getMarkOffset,
+  listCards,
+} from "./board-focus";
 import type { BoardTask, TaskItem } from "./find-task-lists";
 import { TaskCard, TaskCardContent, type TaskMove } from "./task-card";
 import { TASK_COLUMNS, TASK_STATES } from "./task-columns";
 import { getTaskDrop, listOtherTasks, type TaskDrop } from "./task-drop";
+import {
+  isInTaskEditor,
+  type TaskEditing,
+  type TaskPoint,
+  TaskTextEditor,
+} from "./task-text-editor";
 import { TaskViewToggle } from "./task-view-toggle";
 
 // The pointer only, as in the notes tree: with keys, a task moves from its menu or with Alt and the arrows.
 const SENSORS = [
   PointerSensor.configure({
     preventActivation: ({ target }) =>
-      target instanceof Element && target.closest("button, input") !== null,
+      target instanceof Element &&
+      (target.closest("button, input") !== null || isInTaskEditor(target)),
   }),
 ];
 const withoutAccessibility = <Plugin,>(plugins: Plugin[]) =>
@@ -43,6 +58,25 @@ const getTargetState = ({
 }: {
   target: { data: { state?: TaskState } } | null;
 }) => target?.data.state;
+
+// All of the tasks but the text of the one that is edited. When something else changes too, as with an undo, it may be another one.
+const describeOthers = ({
+  tasks,
+  markOffset,
+}: {
+  tasks: readonly BoardTask[];
+  markOffset: TaskItem["markOffset"];
+}) => {
+  const items: TaskItem[] = tasks.flatMap((task) => [task, ...task.subtasks]);
+  return items.some((item) => item.markOffset === markOffset)
+    ? JSON.stringify(
+        items.map(({ state, text, ...item }) => [
+          state,
+          item.markOffset === markOffset ? null : text,
+        ]),
+      )
+    : null;
+};
 
 type CardProps = React.ComponentProps<typeof TaskCard>;
 
@@ -67,11 +101,13 @@ export function TaskBoard({
   hasOtherText,
   isSelected,
   isReadOnly,
+  editorExtensions,
+  readText,
   onResize,
   onKey,
   onLeave,
   onShowText,
-  onEditTask,
+  onTextChange,
   onMoveTask,
 }: {
   title: string | null;
@@ -79,17 +115,26 @@ export function TaskBoard({
   hasOtherText: boolean;
   isSelected: boolean;
   isReadOnly: boolean;
+  editorExtensions: Extension;
+  // The text of a task in the note as it is now.
+  readText: (markOffset: TaskItem["markOffset"]) => string;
   onResize: () => void;
   // Says if it was a shortcut.
   onKey: (event: KeyboardEvent) => boolean;
-  onLeave: () => void;
+  // Back to where the cursor is, or to the text on that side.
+  onLeave: (side: BoardSide | null) => void;
   onShowText: () => void;
   onMoveTask: (
     move: Omit<TaskMove, "index" | "task"> & { task: TaskItem },
   ) => void;
-  onEditTask: CardProps["onEdit"];
+  onTextChange: (change: {
+    markOffset: TaskItem["markOffset"];
+    text: string;
+    userEvent: string;
+  }) => void;
 }) {
   const { t } = useTranslation();
+  const boardId = useId();
   const boardRef = useRef<HTMLDivElement>(null);
   const [announcement, setAnnouncement] = useState("");
   const [drop, setDrop] = useState<{ task: BoardTask; drop: TaskDrop } | null>(
@@ -97,19 +142,65 @@ export function TaskBoard({
   );
 
   // A card loses the focus when it moves: it is a new element in another column, and taken out for a moment in the same one.
-  const taskToFocusRef = useRef<BoardTask["id"] | null>(null);
+  const taskToFocusRef = useRef<
+    Pick<BoardTask, "id"> | Pick<TaskItem, "markOffset"> | null
+  >(null);
+  const [edited, setEdited] = useState<{
+    markOffset: TaskItem["markOffset"];
+    others: string | null;
+    clickedAt: TaskPoint | null;
+  } | null>(null);
+  if (
+    edited &&
+    describeOthers({ tasks, markOffset: edited.markOffset }) !== edited.others
+  )
+    setEdited(null);
+
+  const leaveBoard = useEffectEvent(() => onLeave(null));
   useEffect(() => {
-    const id = taskToFocusRef.current;
-    if (id === null) return;
+    const task = taskToFocusRef.current;
+    if (!task) return;
     taskToFocusRef.current = null;
+    const board = boardRef.current;
+    if (isInTaskEditor(document.activeElement)) return;
     // Not when it went back to the text since.
     if (
-      document.activeElement?.contains(boardRef.current) &&
+      document.activeElement?.contains(board) &&
       document.activeElement !== document.body
     )
       return;
-    focusTask({ board: boardRef.current, id });
-  }, [tasks]);
+    const isFocused =
+      "id" in task
+        ? focusTask({ board, id: task.id })
+        : focusTaskAt({ board, markOffset: task.markOffset });
+    if (!isFocused) leaveBoard();
+  }, [tasks, edited]);
+
+  const editing: TaskEditing | null = edited && {
+    markOffset: edited.markOffset,
+    editor: (
+      <TaskTextEditor
+        key={edited.markOffset}
+        label={t("tasksEditText")}
+        extensions={editorExtensions}
+        clickedAt={edited.clickedAt}
+        readText={() => readText(edited.markOffset)}
+        onChange={(change) =>
+          onTextChange({ markOffset: edited.markOffset, ...change })
+        }
+        onLeave={(focused) => {
+          setEdited(null);
+          // It can be in another board, or in the text.
+          if (focused && !boardRef.current?.contains(focused)) return;
+          // The card that was edited is a new element after it.
+          const markOffset = focused
+            ? getMarkOffset(focused)
+            : edited.markOffset;
+          if (markOffset !== null) taskToFocusRef.current = { markOffset };
+        }}
+      />
+    ),
+  };
 
   // CodeMirror has to know where the text below the board is.
   const reportResize = useEffectEvent(onResize);
@@ -160,13 +251,13 @@ export function TaskBoard({
     const { target, currentTarget, nativeEvent } = event;
     // React also sends the keys of an open menu here.
     if (!(target instanceof Element && currentTarget.contains(target))) return;
-    if (isKey(event, "Escape")) {
-      onLeave();
+    if (isKey(event, "Escape") && !isInTaskEditor(target)) {
+      onLeave(null);
       return;
     }
     // An undo can move the card that has the focus.
-    taskToFocusRef.current =
-      target.closest<HTMLElement>(CARD_SELECTOR)?.dataset.task ?? null;
+    const id = target.closest<HTMLElement>(CARD_SELECTOR)?.dataset.task;
+    taskToFocusRef.current = id === undefined ? null : { id };
     if (onKey(nativeEvent)) event.preventDefault();
     else taskToFocusRef.current = null;
   };
@@ -183,7 +274,9 @@ export function TaskBoard({
         isSelected && "outline-2 outline-offset-2 outline-primary",
       )}
       // The text keeps the focus and its cursor.
-      onMouseDown={(event) => event.preventDefault()}
+      onMouseDown={(event) => {
+        if (!isInTaskEditor(event.target)) event.preventDefault();
+      }}
       // While it goes down: the tooltip of the focused button closes with Escape, and then stops it.
       onKeyDownCapture={handleKeys}
     >
@@ -200,6 +293,10 @@ export function TaskBoard({
       <DragDropProvider
         sensors={SENSORS}
         plugins={withoutAccessibility}
+        // The text that is edited ends with it, as the task can be another one after the move.
+        onDragStart={() => {
+          if (edited) onLeave(null);
+        }}
         onDragMove={showDrop}
         onDragOver={showDrop}
         onDragEnd={({ canceled, operation }) => {
@@ -218,13 +315,21 @@ export function TaskBoard({
               getDropLine={getDropLine}
               onMove={(move) => {
                 // Not after a drag, when the focus stays in the text.
-                taskToFocusRef.current = move.task.id;
+                taskToFocusRef.current = { id: move.task.id };
                 moveTask(move);
               }}
               onSubtaskChange={({ task, state }) =>
                 onMoveTask({ task, state, beside: null })
               }
-              onEdit={onEditTask}
+              editing={editing}
+              onEdit={({ markOffset, clickedAt }) =>
+                setEdited({
+                  markOffset,
+                  others: describeOthers({ tasks, markOffset }),
+                  clickedAt,
+                })
+              }
+              onLeave={onLeave}
             />
           ))}
         </div>
@@ -237,7 +342,7 @@ export function TaskBoard({
                   inert
                   className="rounded-lg bg-popover font-sans whitespace-normal text-popover-foreground shadow-md ring-1 ring-foreground/10"
                 >
-                  <TaskCardContent task={task} />
+                  <TaskCardContent textId={`${boardId}-dragged`} task={task} />
                 </div>
               )
             );
@@ -294,7 +399,12 @@ function TaskColumn({
         <ul className="grid grid-cols-1 gap-2">
           {cards.map((task) => (
             <TaskCard
-              key={task.id}
+              // Its id has the text, which changes with each key.
+              key={
+                task.markOffset === cardProps.editing?.markOffset
+                  ? "edited"
+                  : task.id
+              }
               task={task}
               tasks={tasks}
               dropLine={getDropLine(task)}

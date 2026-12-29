@@ -47,6 +47,7 @@ import { useHeldModifiers } from "./use-held-modifiers";
 
 // The formats that are on or off at the cursor.
 const TOGGLE_GROUPS = [
+  // Those that can be a part of a line.
   [
     { action: "bold", label: "formatBold", Icon: BoldIcon },
     { action: "italic", label: "formatItalic", Icon: ItalicIcon },
@@ -78,6 +79,8 @@ const INSERTS = [
   { action: "horizontalRule", label: "formatRule", Icon: MinusIcon },
 ] as const satisfies readonly ToolbarItem[];
 
+const GROUP_CLASS = "flex gap-0.5 inert:opacity-50";
+
 type EditorToolbarProps = {
   view: EditorView | null;
   activeFormats: readonly Format[];
@@ -87,10 +90,13 @@ type EditorToolbarProps = {
 export function EditorToolbar({
   view,
   activeFormats,
+  isInline,
   hasLineNumbers,
   onLineNumbersChange,
-}: EditorToolbarProps &
-  Pick<
+}: EditorToolbarProps & {
+  // The text is part of a line, as that of a task in a board.
+  isInline: boolean;
+} & Pick<
     React.ComponentProps<typeof CodeEditor>,
     "hasLineNumbers" | "onLineNumbersChange"
   >) {
@@ -127,14 +133,20 @@ export function EditorToolbar({
               heldModifiers && "pb-5 delay-300",
             )}
           >
-            <TextStyleMenu
-              view={view}
-              activeFormats={activeFormats}
-              heldModifiers={heldModifiers}
-              onRun={run}
-            />
+            <Toolbar.Group inert={isInline} className={GROUP_CLASS}>
+              <TextStyleMenu
+                view={view}
+                activeFormats={activeFormats}
+                heldModifiers={heldModifiers}
+                onRun={run}
+              />
+            </Toolbar.Group>
             {TOGGLE_GROUPS.map((items) => (
-              <Toolbar.Group key={items[0].action} className="flex gap-0.5">
+              <Toolbar.Group
+                key={items[0].action}
+                inert={isInline && items !== TOGGLE_GROUPS[0]}
+                className={GROUP_CLASS}
+              >
                 <ToolbarSeparator />
                 {items.map(({ action, ...item }) => (
                   <ToolbarButton
@@ -149,30 +161,34 @@ export function EditorToolbar({
               </Toolbar.Group>
             ))}
             <ToolbarSeparator />
-            <CodeBlockMenu view={view} activeFormats={activeFormats} />
-            <ToolbarButton
-              action="runnableCode"
-              label="formatRunnableCode"
-              Icon={SquarePlayIcon}
-              heldModifiers={heldModifiers}
-              onClick={() => run("runnableCode")}
-            />
-            <ImageButton view={view} />
-            <ToolbarButton
-              label="formatBoard"
-              Icon={ShapesIcon}
-              onClick={() =>
-                view?.state.facet(openBoardFacet)?.({ view, imageId: null })
-              }
-            />
-            {INSERTS.map((item) => (
+            <Toolbar.Group inert={isInline} className={GROUP_CLASS}>
+              <CodeBlockMenu view={view} activeFormats={activeFormats} />
               <ToolbarButton
-                key={item.action}
-                {...item}
+                action="runnableCode"
+                label="formatRunnableCode"
+                Icon={SquarePlayIcon}
                 heldModifiers={heldModifiers}
-                onClick={() => run(item.action)}
+                onClick={() => run("runnableCode")}
               />
-            ))}
+            </Toolbar.Group>
+            <ImageButton view={view} />
+            <Toolbar.Group inert={isInline} className={GROUP_CLASS}>
+              <ToolbarButton
+                label="formatBoard"
+                Icon={ShapesIcon}
+                onClick={() =>
+                  view?.state.facet(openBoardFacet)?.({ view, imageId: null })
+                }
+              />
+              {INSERTS.map((item) => (
+                <ToolbarButton
+                  key={item.action}
+                  {...item}
+                  heldModifiers={heldModifiers}
+                  onClick={() => run(item.action)}
+                />
+              ))}
+            </Toolbar.Group>
             <ToolbarSeparator />
             <ToolbarButton
               label="editorLineNumbers"

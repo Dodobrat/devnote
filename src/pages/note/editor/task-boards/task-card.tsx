@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { useDraggable } from "@dnd-kit/react";
 import { cn } from "cn";
@@ -20,12 +21,22 @@ import type { EditorKey } from "~/constants/keyboard";
 import { getShortcutLabel, isKey } from "~/lib/keyboard";
 
 import type { TaskState } from "../markdown/tasks";
-import { focusClickedCard, walkCards } from "./board-focus";
-import type { BoardTask } from "./find-task-lists";
+import {
+  type BoardSide,
+  focusClickedCard,
+  getMarkOffset,
+  walkCards,
+} from "./board-focus";
+import type { BoardTask, TaskItem } from "./find-task-lists";
 import { type SubtaskChange, SubtaskList } from "./subtask-list";
 import { TASK_COLUMNS, TASK_STATES } from "./task-columns";
 import { getTaskDrop, getTaskStep, type TaskDrop } from "./task-drop";
 import { InlineMarkdown, TaskText } from "./task-text";
+import {
+  isInTaskEditor,
+  type TaskEditing,
+  type TaskPoint,
+} from "./task-text-editor";
 
 export type TaskMove = { task: BoardTask } & TaskDrop;
 
@@ -33,9 +44,11 @@ export function TaskCard({
   task,
   tasks,
   dropLine,
+  editing,
   onMove,
   onSubtaskChange,
   onEdit,
+  onLeave,
 }: {
   task: BoardTask;
   // All of the board.
@@ -44,9 +57,17 @@ export function TaskCard({
   dropLine: "before" | "after" | null;
   onMove: (move: TaskMove) => void;
   onSubtaskChange: (change: SubtaskChange) => void;
-  onEdit: (task: BoardTask) => void;
+  // Of any card of the board.
+  editing: TaskEditing | null;
+  // Of the task, or of one nested in it.
+  onEdit: (edit: {
+    markOffset: TaskItem["markOffset"];
+    clickedAt: TaskPoint | null;
+  }) => void;
+  onLeave: (side: BoardSide) => void;
 }) {
   const { t } = useTranslation();
+  const textId = useId();
   const { ref, isDragSource } = useDraggable({ id: task.id, data: { task } });
 
   const move = (drop: TaskDrop | null) => {
@@ -60,39 +81,63 @@ export function TaskCard({
     if (state) move(getTaskDrop({ tasks, task, state }));
   };
 
-  const moveOrWalk = (event: React.KeyboardEvent<HTMLElement>) => {
+  const handleKeys = (event: React.KeyboardEvent<HTMLElement>) => {
     const { altKey, ctrlKey, metaKey, shiftKey, target, currentTarget } = event;
     if (ctrlKey || metaKey || shiftKey) return;
     // React also sends the keys of the open menu here.
-    if (!(target instanceof Node && currentTarget.contains(target))) return;
+    if (!(target instanceof Element && currentTarget.contains(target))) return;
+    if (isInTaskEditor(target)) return;
     if (!altKey) {
-      if (!walkCards(event)) return;
+      const markOffset = getMarkOffset(target);
+      if (isKey(event, "Enter") && markOffset !== null)
+        onEdit({ markOffset, clickedAt: null });
+      else if (!walkCards({ event, onLeave })) return;
     } else if (isKey(event, "ArrowLeft")) moveToColumn(-1);
     else if (isKey(event, "ArrowRight")) moveToColumn(1);
     else if (isKey(event, "ArrowUp")) move(stepUp);
     else if (isKey(event, "ArrowDown")) move(stepDown);
     else return;
-    // An arrow opens the menu, and with Alt it is the history of the browser.
+    // Enter and an arrow open the menu, and an arrow with Alt is the history of the browser.
     event.preventDefault();
     event.stopPropagation();
+  };
+
+  // The first click focuses the card, for the keys that move it. One on the text of a focused card edits that, so a double click does too.
+  const focusOrEdit = (event: React.MouseEvent<HTMLElement>) => {
+    const { target, currentTarget, clientX, clientY } = event;
+    if (!(target instanceof Element && currentTarget.contains(target))) return;
+    if (isInTaskEditor(target)) return;
+    const markOffset = target.closest("[data-task-text]")
+      ? getMarkOffset(target)
+      : null;
+    if (markOffset !== null && currentTarget.contains(document.activeElement))
+      onEdit({ markOffset, clickedAt: { x: clientX, y: clientY } });
+    else focusClickedCard(event);
   };
 
   return (
     <li
       ref={ref}
       data-task={task.id}
+      data-mark-offset={task.markOffset}
       className={cn(
         "relative cursor-grab rounded-lg border bg-card text-card-foreground select-none [-webkit-touch-callout:none] focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/50 hover:border-ring",
         isDragSource && "opacity-50",
       )}
       // While it goes down: the button of the menu takes some of these keys.
-      onKeyDownCapture={moveOrWalk}
-      onClick={focusClickedCard}
+      onKeyDownCapture={handleKeys}
+      onClick={focusOrEdit}
     >
-      <TaskCardContent task={task} onSubtaskChange={onSubtaskChange} />
+      <TaskCardContent
+        textId={textId}
+        task={task}
+        editing={editing}
+        onSubtaskChange={onSubtaskChange}
+      />
       <DropdownMenu>
         <IconMenuTrigger
-          label={t("tasksActions", { task: task.text })}
+          label={t("tasksActions")}
+          aria-describedby={textId}
           variant="ghost"
           className="absolute top-1 right-1 size-8 text-muted-foreground"
         >
@@ -108,7 +153,7 @@ export function TaskCard({
               >
                 <Icon className={ITEM_COLORS[color].className} />
                 {t(label)}
-                <MoveShortcut
+                <ItemShortcut
                   keys={getColumnKeys({ from: task.state, to: state })}
                 />
               </DropdownMenuItem>
@@ -117,16 +162,21 @@ export function TaskCard({
           <DropdownMenuItem disabled={!stepUp} onClick={() => move(stepUp)}>
             <ArrowUpIcon />
             {t("tasksMoveUp")}
-            <MoveShortcut keys="Alt-ArrowUp" />
+            <ItemShortcut keys="Alt-ArrowUp" />
           </DropdownMenuItem>
           <DropdownMenuItem disabled={!stepDown} onClick={() => move(stepDown)}>
             <ArrowDownIcon />
             {t("tasksMoveDown")}
-            <MoveShortcut keys="Alt-ArrowDown" />
+            <ItemShortcut keys="Alt-ArrowDown" />
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => onEdit(task)}>
+          <DropdownMenuItem
+            onClick={() =>
+              onEdit({ markOffset: task.markOffset, clickedAt: null })
+            }
+          >
             <PencilIcon />
             {t("tasksEdit")}
+            <ItemShortcut keys="Enter" />
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -150,7 +200,7 @@ const getColumnKeys = ({ from, to }: { from: TaskState; to: TaskState }) => {
   return step === -1 ? "Alt-ArrowLeft" : null;
 };
 
-function MoveShortcut({ keys }: { keys: EditorKey | null }) {
+function ItemShortcut({ keys }: { keys: EditorKey | null }) {
   return (
     keys && (
       <DropdownMenuShortcut className="tracking-normal">
@@ -161,10 +211,14 @@ function MoveShortcut({ keys }: { keys: EditorKey | null }) {
 }
 
 export function TaskCardContent({
-  task: { state, text, parentText, subtasks },
+  textId,
+  task: { markOffset, state, text, parentText, subtasks },
+  editing = null,
   onSubtaskChange,
 }: {
+  textId: string;
   task: BoardTask;
+  editing?: TaskEditing | null;
   onSubtaskChange?: (change: SubtaskChange) => void;
 }) {
   return (
@@ -175,10 +229,18 @@ export function TaskCardContent({
             <InlineMarkdown>{parentText}</InlineMarkdown>
           </p>
         )}
-        <TaskText text={text} state={state} />
+        {editing?.markOffset === markOffset ? (
+          <div id={textId}>{editing.editor}</div>
+        ) : (
+          <TaskText id={textId} text={text} state={state} />
+        )}
       </div>
       {subtasks.length > 0 && (
-        <SubtaskList subtasks={subtasks} onChange={onSubtaskChange} />
+        <SubtaskList
+          subtasks={subtasks}
+          editing={editing}
+          onChange={onSubtaskChange}
+        />
       )}
     </div>
   );

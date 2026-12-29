@@ -81,11 +81,16 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
   that is shown as text.
 - A move changes the character in the brackets of the task, and puts its lines next to those of a neighbor in its new column (`move-task.ts`), only when
   they are not already in that order. The numbers and empty lines of the list stay in their places. Where a drag lands is decided in `task-drop.ts`, not by dnd-kit.
-- A click on a card focuses it, one beside the cards leaves the focus in the text. The keys of a focused board never reach the text: those that
-  should work there too, as undo, are bindings with the scope `BOARD_KEYS`.
+- A click on a card focuses it, one beside the cards leaves the focus in the text. The up and down arrows go from the text into a board, and out of it
+  past the first or last card of a column. The keys of a focused board never reach the text: those that should work there too, as undo, are bindings
+  with the scope `BOARD_KEYS`.
+- The text of a task is edited in its card, in a CodeMirror of its own (`task-text-editor.tsx`). The note gets each change right away, so nothing waits
+  to be saved, and the undo history is that of the note. What this editor has of the one around it comes from `code-editor.tsx` through
+  `taskEditorFacet`: only what can be a part of a line, and the toolbar acts on it while it is open.
+- While its text is edited, a task is known by where it is (`markOffset`), as its id has the text. When anything else in the board changes, the editor closes.
 - The second comment is there for markdown: without it, a line typed below the list would be a part of its last task.
-- The marks stay on lines of their own (`keepMarksOnOwnLines`). A selection that ends in the board shows its text, so nothing hidden is typed
-  over: a match of the search, or a task that is edited.
+- The marks stay on lines of their own (`keepMarksOnOwnLines`). A selection that ends in the board, as a match of the search, shows its text, so
+  nothing hidden is typed over.
 - Only lists at the top level of a note, not one in a quote.
 
 ## Footnotes

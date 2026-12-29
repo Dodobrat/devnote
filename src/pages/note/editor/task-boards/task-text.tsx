@@ -14,7 +14,9 @@ const TASK_TEXT_OPTIONS = {
   disableParsingRawHTML: true,
   overrides: {
     a: { component: "span", props: { href: undefined, title: undefined } },
-    code: { props: { className: "rounded-sm bg-muted px-1 font-mono" } },
+    // As in the text around the board.
+    code: { props: { className: "cm-inline-code font-mono" } },
+    mark: { props: { className: "cm-highlight text-inherit" } },
     img: ImageDescription,
   },
 } as const satisfies React.ComponentProps<typeof Markdown>["options"];
@@ -27,10 +29,20 @@ export function InlineMarkdown({ children }: { children: string }) {
   );
 }
 
-export function TaskText({ text, state }: { text: string; state: TaskState }) {
+export function TaskText({
+  id,
+  text,
+  state,
+}: {
+  id: string;
+  text: string;
+  state: TaskState;
+}) {
   const { t } = useTranslation();
   return (
     <div
+      id={id}
+      data-task-text
       className={cn(
         "min-w-0 wrap-anywhere",
         state === "done" && "text-muted-foreground line-through",
