@@ -1,10 +1,10 @@
 import type { Command, EditorState, EditorView } from "@uiw/react-codemirror";
 
 import {
+  findClosest,
   findNodeAround,
   getChild,
   getChildren,
-  isNode,
   parseWholeText,
   type SyntaxNode,
   type TextRange,
@@ -46,9 +46,7 @@ export function setCodeLanguage({
 }
 
 export function findBlockAt(state: EditorState, pos: number) {
-  let node: SyntaxNode | null = parseWholeText(state).resolveInner(pos, -1);
-  while (node && !isNode(node, "FencedCode")) node = node.parent;
-  return node;
+  return findClosest(parseWholeText(state).resolveInner(pos, -1), "FencedCode");
 }
 
 // Without a closing mark, a block goes on to the end of the text.

@@ -67,6 +67,13 @@ export function getChildren(node: SyntaxNode, name: NodeName) {
   return node.getChildren(name);
 }
 
+// The node itself, or the nearest one it is in.
+export function findClosest(node: SyntaxNode, name: NodeName) {
+  let closest: SyntaxNode | null = node;
+  while (closest && !isNode(closest, name)) closest = closest.parent;
+  return closest;
+}
+
 export type MarkdownExtension = NonNullable<
   NonNullable<Parameters<typeof markdown>[0]>["extensions"]
 >;

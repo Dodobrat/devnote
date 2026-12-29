@@ -118,15 +118,15 @@ export function startMapView({
   ).matches;
 
   const isFirst = layout.points.size === 0;
-  const points = nodes.map(({ id }, index) => {
-    const known = layout.points.get(id);
-    if (known) return known;
-    layout.heat = Math.max(layout.heat, isFirst ? 1 : LOW_HEAT);
-    return createStartPoint(index);
-  });
   layout.points = new Map(
-    points.map((point, index) => [nodes[index]?.id ?? "", point]),
+    nodes.map(({ id }, index) => {
+      const known = layout.points.get(id);
+      if (known) return [id, known];
+      layout.heat = Math.max(layout.heat, isFirst ? 1 : LOW_HEAT);
+      return [id, createStartPoint(index)];
+    }),
   );
+  const points = [...layout.points.values()];
   const springs = createSprings(edges, layout.points);
   // In the order of `nodes` and `edges`.
   const elements = [...canvas.querySelectorAll<HTMLElement>("[data-map-node]")];

@@ -1,9 +1,9 @@
 import { syntaxTree } from "@codemirror/language";
 import type { EditorState } from "@uiw/react-codemirror";
 
-import { getChild, isNode, type SyntaxNode } from "../syntax-tree";
+import { findClosest, getChild, type SyntaxNode } from "../syntax-tree";
 
-export type ListItem = {
+type ListItem = {
   // From its mark to the end of its last line, with all that is nested in it.
   from: number;
   to: number;
@@ -14,9 +14,7 @@ export type ListItem = {
 };
 
 export function findListItem(state: EditorState, pos: number) {
-  let node: SyntaxNode | null = syntaxTree(state).resolveInner(pos, 1);
-  while (node && !isNode(node, "ListItem")) node = node.parent;
-  return node;
+  return findClosest(syntaxTree(state).resolveInner(pos, 1), "ListItem");
 }
 
 export function readListItem(state: EditorState, node: SyntaxNode): ListItem {
