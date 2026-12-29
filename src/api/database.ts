@@ -244,6 +244,10 @@ const openDatabase = () =>
         database = undefined;
         (event.target as IDBDatabase).close();
       },
+      // The browser closed it by itself, as it may do to an app in the background. The next request opens it again.
+      terminated: () => {
+        database = undefined;
+      },
     }).then(resolve, reject);
   });
 

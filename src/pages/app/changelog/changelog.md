@@ -32,6 +32,8 @@
 - The menu next to `Notes` shows which of its pages is open
 - The path of a link typed after `@` only goes up with `../` as far as there are folders
 - The boxes around inline code no longer overlap when lines right below each other have one
+- When the browser closes the storage of the app, as it may do in the background, notes can be read and saved again without a reload
+- The addresses of the map, the activity and the trash in a note are links, as those of the other pages
 
 ---
 
