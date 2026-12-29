@@ -1,5 +1,12 @@
 ## 29 Dec 2026
 
+### Added
+
+- Map of notes: all your notes and folders, with a line for each link between two notes. Hover a note to see what it is linked to, click it to open it, and drag it to move it. Scroll to move the map, and pinch or hold `Cmd/Ctrl` to zoom. The arrow keys go from note to note. It is in the menu next to `Notes` and in the command palette
+- A note that others link to has a button with the list of them, next to its save button
+
+[Go to the map](/app/map)
+
 ### Changed
 
 - Drag a note or an image over the text of a note, and the text is highlighted and says what a drop does. The line that shows where it lands is easier to see, also in the dark theme and below the last line

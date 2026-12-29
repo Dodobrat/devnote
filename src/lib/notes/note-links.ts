@@ -70,6 +70,11 @@ export function renameNoteLinks({
   );
 }
 
+// The ids of the notes a text links to.
+export function listLinkedIds(text: string) {
+  return Array.from(text.matchAll(NOTE_LINK), ([, , id = ""]) => id);
+}
+
 // The notes with a link to one of these, without these themselves.
 export function listLinkingNotes({
   notes,
@@ -82,8 +87,6 @@ export function listLinkingNotes({
   return notes.filter(
     ({ id, note }) =>
       !linkedIds.has(id) &&
-      [...note.matchAll(NOTE_LINK)].some(([, , linkedId]) =>
-        Boolean(linkedId && linkedIds.has(linkedId)),
-      ),
+      listLinkedIds(note).some((linkedId) => linkedIds.has(linkedId)),
   );
 }

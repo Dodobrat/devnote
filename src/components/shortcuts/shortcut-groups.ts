@@ -51,6 +51,15 @@ export const SHORTCUT_GROUPS = [
     ],
   },
   {
+    title: "navMap",
+    shortcuts: [
+      {
+        label: "shortcutsNearestNote",
+        keys: ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"],
+      },
+    ],
+  },
+  {
     title: "editorToolbar",
     shortcuts: [
       { label: "formatBold", keys: [FORMATTING_KEYS.bold] },

@@ -12,6 +12,7 @@ import {
   Trash2Icon,
   UnfoldVerticalIcon,
   UploadIcon,
+  WaypointsIcon,
 } from "lucide-react";
 
 import { IconMenuTrigger } from "~/components/buttons/icon-menu-trigger";
@@ -96,6 +97,10 @@ export function NotesBulkMenu() {
             {t("notesBulkDelete")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
+          <DropdownMenuItem render={<Link to="/app/map" />}>
+            <WaypointsIcon />
+            {t("navMap")}
+          </DropdownMenuItem>
           <DropdownMenuItem render={<Link to="/app/activity" />}>
             <ActivityIcon />
             {t("navActivity")}
