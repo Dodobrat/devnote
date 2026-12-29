@@ -435,6 +435,7 @@ Paste or drop an image to add it
   editorReplaceAll: "Replace All",
 
   // Editor completions
+  completionNoNotes: "No notes at this path",
   completionHeadings: "Headings",
   completionLists: "Lists",
   completionFormatting: "Text Formatting",

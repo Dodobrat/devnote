@@ -1,9 +1,10 @@
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
-import type {
-  Completion,
-  CompletionContext,
-  CompletionResult,
+import {
+  closeCompletion,
+  type Completion,
+  type CompletionContext,
+  type CompletionResult,
 } from "@codemirror/autocomplete";
 import {
   Decoration,
@@ -17,6 +18,7 @@ import {
   type ViewUpdate,
   WidgetType,
 } from "@uiw/react-codemirror";
+import type { TFunction } from "i18next";
 import {
   FolderIcon,
   LayoutTemplateIcon,
@@ -296,6 +298,8 @@ export const noteLinks: Extension = [
 const TYPED_LINK = /(?<![^\s(])@((?!\s)[^@]*)$/;
 
 export const FOLDER_COMPLETION = "folder";
+// Not something to pick: it says that the typed path leads to no note.
+export const MESSAGE_COMPLETION = "message";
 
 // What the options are of, for their icons.
 const optionItems = new WeakMap<Completion, LinkedItem>();
@@ -308,17 +312,30 @@ export function createOptionIcon(option: Completion) {
   return icon;
 }
 
-export function completeNoteLink({
-  state,
-  pos,
-}: CompletionContext): CompletionResult | null {
-  const context = state.facet(noteLinksFacet);
-  const line = state.doc.lineAt(pos);
-  const typed = TYPED_LINK.exec(line.text.slice(0, pos - line.from))?.[1];
-  if (!context || typed === undefined) return null;
+export const completeNoteLink =
+  (t: TFunction) =>
+  ({ state, pos }: CompletionContext): CompletionResult | null => {
+    const context = state.facet(noteLinksFacet);
+    const line = state.doc.lineAt(pos);
+    const typed = TYPED_LINK.exec(line.text.slice(0, pos - line.from))?.[1];
+    if (!context || typed === undefined) return null;
 
-  const options = listLinkOptions({ context, typed }).map(
-    ({ path, item, note }) => {
+    const from = pos - typed.length - 1;
+    const { options: linkOptions, isPath } = listLinkOptions({
+      context,
+      typed,
+    });
+    if (linkOptions.length === 0) {
+      if (!isPath) return null;
+      const message: Completion = {
+        label: t("completionNoNotes"),
+        type: MESSAGE_COMPLETION,
+        apply: closeCompletion,
+      };
+      return { from, options: [message], filter: false };
+    }
+
+    const options = linkOptions.map(({ path, item, note }) => {
       const option: Completion = {
         label: `@${path}`,
         // A picked folder is only typed out, and what is in it is offered next.
@@ -328,8 +345,6 @@ export function completeNoteLink({
       };
       optionItems.set(option, item);
       return option;
-    },
-  );
-  if (options.length === 0) return null;
-  return { from: pos - typed.length - 1, options, filter: false };
-}
+    });
+    return { from, options, filter: false };
+  };

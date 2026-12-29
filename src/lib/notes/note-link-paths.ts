@@ -78,13 +78,14 @@ type LinkOption = { path: string; item: LinkedItem; note?: LinkTarget };
 
 // What a typed path can go on with, as in a file system: the folders and notes where it leads. A text that is no path yet
 // also finds the notes of every other folder by title.
+// `isPath` tells a path from other text after an `@`, such as a name: it has led to a folder, or its last word has a slash.
 export function listLinkOptions({
   context,
   typed,
 }: {
   context: LinkContext;
   typed: string;
-}): LinkOption[] {
+}): { options: LinkOption[]; isPath: boolean } {
   const { folders, notes, builtInFolders } = context;
   const getShownFolderId = (id: string) =>
     listPathFolders(context, id).at(-1)?.id ?? ROOT_FOLDER_ID;
@@ -133,7 +134,7 @@ export function listLinkOptions({
   const isInPlace = ({ folderId }: LinkTarget) =>
     getShownFolderId(folderId) === placeId;
 
-  return [
+  const options: LinkOption[] = [
     ...(canGoUp && "..".startsWith(rest)
       ? [
           {
@@ -164,4 +165,5 @@ export function listLinkOptions({
           )
       : []),
   ];
+  return { options, isPath: enteredPath !== "" || /^\S*\/\S*$/.test(rest) };
 }

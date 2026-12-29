@@ -852,6 +852,16 @@
       color: var(--foreground);
     }
 
+    & > ul > li.cm-completion-message {
+      background: none;
+      color: var(--muted-foreground);
+      cursor: default;
+
+      & .cm-completionLabel {
+        font-family: inherit;
+      }
+    }
+
     & :is(.cm-completionLabel, .cm-completionDetail) {
       overflow: hidden;
       text-overflow: ellipsis;

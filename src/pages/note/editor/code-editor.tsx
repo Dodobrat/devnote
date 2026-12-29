@@ -47,6 +47,8 @@ const BASIC_SETUP = {
   foldGutter: false,
   lintKeymap: false,
   dropCursor: false,
+  // `markdownCompletions` has it, and its keys have to come before those of this one.
+  autocompletion: false,
 } as const;
 
 // Where a line that is scrolled to stops. At the top below the toolbar, which is over the text and has its height as padding, and
@@ -130,6 +132,8 @@ export function CodeEditor({
         basicSetup={BASIC_SETUP}
         placeholder={placeholder ?? t("editorPlaceholder")}
         extensions={[
+          // First, so that Enter picks a completion before it continues a task.
+          markdownCompletions(t),
           markdownLanguageSupport,
           markdownPreview,
           hyperlinks,
@@ -151,7 +155,6 @@ export function CodeEditor({
           editorScrollMargins,
           editorKeyBindings,
           formattingKeyBindings,
-          markdownCompletions(t),
           // On the text field itself: a prop would name the element around it.
           EditorView.contentAttributes.of({ "aria-label": t("editorLabel") }),
         ]}

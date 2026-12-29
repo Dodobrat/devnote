@@ -7,6 +7,7 @@
 - Drag a link to a note to move it in the text
 - An added image has its place from the start, so the text below it no longer jumps when it shows
 - The notes and folders offered after `@` show their icons
+- A path typed after `@` that leads to no note says so, instead of showing nothing
 
 ### Fixed
 
