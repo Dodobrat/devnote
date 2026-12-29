@@ -11,7 +11,9 @@ import {
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { cn } from "cn";
 import { useAtomValue } from "jotai";
+import { FolderIcon, StickyNoteIcon } from "lucide-react";
 
+import { ItemIcon } from "~/components/notes/item-icon";
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -78,6 +80,7 @@ export function NotesTree() {
   const [drop, setDrop] = useState<Drop | null>(null);
   // The text of the open note, while a note is dragged over it.
   const textUnderDragRef = useRef<Element | null>(null);
+  const [isOverText, setIsOverText] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const moveMutation = useMoveTreeItem();
 
@@ -139,6 +142,7 @@ export function NotesTree() {
       // The operation still has the position before this move.
       position: to ?? operation.position.current,
     });
+    setIsOverText(textUnderDragRef.current !== null);
   };
 
   return (
@@ -146,6 +150,8 @@ export function NotesTree() {
       <DragDropProvider
         sensors={SENSORS}
         plugins={withoutAccessibility}
+        // Not when it ends, or its name shows again for a moment.
+        onDragStart={() => setIsOverText(false)}
         onDragMove={(event) => {
           dragOverText(event);
           showDrop(event);
@@ -182,11 +188,30 @@ export function NotesTree() {
       >
         <RootFolder />
         <DragOverlay dropAnimation={null}>
-          {(source) => (
-            <div className="w-fit max-w-full translate-x-8 translate-y-6 truncate rounded-md bg-popover px-2 py-1 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10">
-              {getDraggedItem({ source })?.name}
-            </div>
-          )}
+          {(source) => {
+            const item = getDraggedItem({ source });
+            const isNote = item?.type === "note";
+            const dragged = (isNote ? notes : folders).find(
+              ({ id }) => id === item?.id,
+            );
+            return (
+              <div
+                className={cn(
+                  "flex w-max max-w-full translate-x-8 translate-y-6 items-center gap-1.5 rounded-md bg-popover px-2 py-1 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 [&>svg]:size-4 [&>svg]:shrink-0",
+                  // The text shows the link it becomes.
+                  isOverText && "invisible",
+                )}
+              >
+                {dragged && (
+                  <ItemIcon
+                    item={dragged}
+                    DefaultIcon={isNote ? StickyNoteIcon : FolderIcon}
+                  />
+                )}
+                <span className="truncate">{item?.name}</span>
+              </div>
+            );
+          }}
         </DragOverlay>
       </DragDropProvider>
       <p role="status" className="sr-only">

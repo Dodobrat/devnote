@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { useTranslation } from "react-i18next";
-import { type EditorView, WidgetType } from "@uiw/react-codemirror";
+import { EditorView, WidgetType } from "@uiw/react-codemirror";
 import { CheckIcon, ChevronDownIcon, CopyIcon, PlayIcon } from "lucide-react";
 
 import { IconActionButton } from "~/components/buttons/icon-action-button";
@@ -53,19 +53,25 @@ export class CodeLanguageWidget extends WidgetType {
     roots.get(dom)?.render(
       <TooltipProvider delay={TOOLTIP_DELAY_MS}>
         <span className="cm-code-bar">
-          <CodeLanguageMenu
-            tag={this.tag}
-            onChange={(tag) => {
-              const pos = view.posAtDOM(dom);
-              setCodeLanguage({ view, range: { from: pos, to: pos }, tag });
-            }}
-            finalFocus={() => view.contentDOM}
-          />
-          {isRunnable(this.tag) && (
-            <RunCodeButton
-              onRun={() => runCodeBlock(view, view.posAtDOM(dom))}
+          {/* In a preview the code can only be copied. */}
+          <span
+            className="contents"
+            inert={!view.state.facet(EditorView.editable)}
+          >
+            <CodeLanguageMenu
+              tag={this.tag}
+              onChange={(tag) => {
+                const pos = view.posAtDOM(dom);
+                setCodeLanguage({ view, range: { from: pos, to: pos }, tag });
+              }}
+              finalFocus={() => view.contentDOM}
             />
-          )}
+            {isRunnable(this.tag) && (
+              <RunCodeButton
+                onRun={() => runCodeBlock(view, view.posAtDOM(dom))}
+              />
+            )}
+          </span>
           <CopyCodeButton
             getCode={() => getBlockCode(view.state, view.posAtDOM(dom)) ?? ""}
           />

@@ -1,4 +1,4 @@
-import { type EditorView, WidgetType } from "@uiw/react-codemirror";
+import { EditorView, WidgetType } from "@uiw/react-codemirror";
 
 import { TASK_MARKS, type TaskState } from "./tasks";
 
@@ -25,6 +25,8 @@ export class TaskWidget extends WidgetType {
     checkbox.checked = this.task === "done";
     checkbox.indeterminate = this.task === "started";
     checkbox.ariaLabel = this.label;
+    // In a preview the change would not be saved.
+    checkbox.inert = !view.state.facet(EditorView.editable);
     wrapper.append(checkbox);
     // Keeps the focus and the cursor in the text.
     checkbox.onmousedown = (event) => event.preventDefault();

@@ -60,8 +60,6 @@ export function createTextPreview({
   const dom = document.createElement("div");
   dom.className = "cm-note-preview";
   const content = document.createElement("div");
-  // Only to look at: a task checked here would not be saved. What is around it still scrolls.
-  content.inert = true;
   dom.append(content);
 
   const links = state.facet(noteLinksFacet);

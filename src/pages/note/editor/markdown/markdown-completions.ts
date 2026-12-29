@@ -11,7 +11,11 @@ import type { TFunction } from "i18next";
 import { insertFootnote } from "../footnotes/footnotes";
 import { CODE_BLOCKS } from "../formatting/code-blocks";
 import { HEADING_LEVELS } from "../formatting/line-formats";
-import { completeNoteLink, FOLDER_COMPLETION } from "../links/note-links";
+import {
+  completeNoteLink,
+  createOptionIcon,
+  FOLDER_COMPLETION,
+} from "../links/note-links";
 import { findCodeBlock, isNode } from "../syntax-tree";
 
 const TYPED_WORD = /\S*$/;
@@ -232,6 +236,8 @@ export function markdownCompletions(t: TFunction): Extension {
     activateOnCompletion: ({ type }) => type === FOLDER_COMPLETION,
     filterStrict: true,
     icons: false,
+    // Before the label.
+    addToOptions: [{ render: createOptionIcon, position: 20 }],
     tooltipClass: () => "shadow-md",
   });
 }

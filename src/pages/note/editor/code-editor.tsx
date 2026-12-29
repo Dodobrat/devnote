@@ -12,6 +12,7 @@ import { containedWidthAtom } from "~/store/atoms";
 import { BoardDialog } from "./boards/board-dialog";
 import { openBoardFacet, type OpenedBoard } from "./boards/note-boards";
 import { codeResults } from "./code-runner/code-results";
+import { dropZone } from "./drop-zone";
 import { EDITOR_THEMES } from "./editor-themes";
 import { footnotePreviews } from "./footnotes/footnote-previews";
 import { footnotes } from "./footnotes/footnotes";
@@ -45,6 +46,7 @@ const BASIC_SETUP = {
   foldKeymap: false,
   foldGutter: false,
   lintKeymap: false,
+  dropCursor: false,
 } as const;
 
 // Where a line that is scrolled to stops. At the top below the toolbar, which is over the text and has its height as padding, and
@@ -142,6 +144,7 @@ export function CodeEditor({
           storedImages,
           openBoardFacet.of(setOpenedBoard),
           imageToolbar,
+          dropZone(t),
           hasLineNumbers ? lineNumbers : [],
           searchPanel,
           goToLinePanel,

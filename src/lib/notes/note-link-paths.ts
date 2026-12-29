@@ -38,10 +38,19 @@ const listPathFolders = (
 };
 
 // A name in a path, with the note or folder it is of. The `..` is of none.
-export type LinkPart = {
-  name: string;
-  item?: Appearance & { type: "note" | "folder" | BuiltInFolderId };
+export type LinkPart = { name: string; item?: LinkedItem };
+export type LinkedItem = Appearance & {
+  type: "note" | "folder" | BuiltInFolderId;
 };
+
+const describeFolder = (
+  { builtInFolders }: Pick<LinkContext, "builtInFolders">,
+  { id, icon, color }: PathFolder,
+): LinkedItem => ({
+  type: builtInFolders.find((folder) => folder.id === id)?.id ?? "folder",
+  icon,
+  color,
+});
 
 // The path of a note from the folder of the links: `../API/Status codes`.
 export function listLinkParts({
@@ -57,21 +66,15 @@ export function listLinkParts({
   const sharedCount = firstOther === -1 ? from.length : firstOther;
   return [
     ...from.slice(sharedCount).map(() => ({ name: ".." })),
-    ...to.slice(sharedCount).map(({ id, name, icon, color }): LinkPart => ({
-      name,
-      item: {
-        type:
-          context.builtInFolders.find((folder) => folder.id === id)?.id ??
-          "folder",
-        icon,
-        color,
-      },
+    ...to.slice(sharedCount).map((folder) => ({
+      name: folder.name,
+      item: describeFolder(context, folder),
     })),
     { name: title, item: { type: "note", icon, color } },
   ];
 }
 
-type LinkOption = { path: string; note?: LinkTarget };
+type LinkOption = { path: string; item: LinkedItem; note?: LinkTarget };
 
 // What a typed path can go on with, as in a file system: the folders and notes where it leads. A text that is no path yet
 // also finds the notes of every other folder by title.
@@ -93,11 +96,14 @@ export function listLinkOptions({
   ];
 
   let place = listPathFolders(context, context.folderId);
+  // Only at the start of a path, and only as far as there are folders: any other way up leads back to where it was.
+  let canGoUp = place.length > 0;
   let rest = typed;
   const getPlaceId = () => place.at(-1)?.id ?? ROOT_FOLDER_ID;
   const enterFolder = () => {
-    if (rest.startsWith("../")) {
+    if (canGoUp && rest.startsWith("../")) {
       place = place.slice(0, -1);
+      canGoUp = place.length > 0;
       rest = rest.slice("../".length);
       return true;
     }
@@ -108,6 +114,7 @@ export function listLinkOptions({
     );
     if (!folder) return false;
     place = [...place, folder];
+    canGoUp = false;
     rest = rest.slice(folder.name.length + 1);
     return true;
   };
@@ -118,28 +125,43 @@ export function listLinkOptions({
   const foundNotes = notes.filter(({ title }) =>
     matchesSearch({ name: title, search: rest }),
   );
+  const createNoteOption = (path: string, note: LinkTarget): LinkOption => ({
+    path,
+    item: { type: "note", icon: note.icon, color: note.color },
+    note,
+  });
   const isInPlace = ({ folderId }: LinkTarget) =>
     getShownFolderId(folderId) === placeId;
 
   return [
-    ...(place.length > 0 && "..".startsWith(rest)
-      ? [{ path: `${enteredPath}../` }]
+    ...(canGoUp && "..".startsWith(rest)
+      ? [
+          {
+            path: `${enteredPath}../`,
+            item: { type: "folder", icon: null, color: null } as const,
+          },
+        ]
       : []),
     ...listFoldersIn(placeId)
       .filter(({ name }) => matchesSearch({ name, search: rest }))
-      .map(({ name }) => ({ path: `${enteredPath}${name}/` })),
+      .map((folder) => ({
+        path: `${enteredPath}${folder.name}/`,
+        item: describeFolder(context, folder),
+      })),
     ...foundNotes
       .filter(isInPlace)
-      .map((note) => ({ path: enteredPath + note.title, note })),
+      .map((note) => createNoteOption(enteredPath + note.title, note)),
     ...(rest && !enteredPath
       ? foundNotes
           .filter((note) => !isInPlace(note))
-          .map((note) => ({
-            path: listLinkParts({ context, target: note })
-              .map(({ name }) => name)
-              .join("/"),
-            note,
-          }))
+          .map((note) =>
+            createNoteOption(
+              listLinkParts({ context, target: note })
+                .map(({ name }) => name)
+                .join("/"),
+              note,
+            ),
+          )
       : []),
   ];
 }

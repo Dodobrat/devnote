@@ -20,7 +20,32 @@ export function createNoteLink({ id, title }: Pick<Note, "id" | "title">) {
 }
 
 // What a drag of a note carries: the link, for the text it is dropped in.
-export const NOTE_LINK_DRAG_TYPE = "application/x-devnote-note-link";
+const LINK_DRAG_TYPE = "application/x-devnote-note-link";
+// Before the id of the note, which is in the type itself: until the drop, a browser tells only the types of what is dragged.
+const ID_DRAG_TYPE = "application/x-devnote-note-id.";
+
+export function setDraggedLink({
+  data,
+  id,
+  link,
+}: {
+  data: DataTransfer;
+  id: Note["id"];
+  link: string;
+}) {
+  data.setData(LINK_DRAG_TYPE, link);
+  data.setData(ID_DRAG_TYPE + id, id);
+}
+
+export function getDraggedNoteId(data: DataTransfer | null) {
+  const type = data?.types.find((type) => type.startsWith(ID_DRAG_TYPE));
+  return type?.slice(ID_DRAG_TYPE.length) ?? null;
+}
+
+// Only known at the drop.
+export function getDroppedLink(data: DataTransfer | null) {
+  return data?.getData(LINK_DRAG_TYPE) ?? "";
+}
 
 // The title in a link, without the escapes it is stored with.
 export function unescapeLinkTitle(title: string) {

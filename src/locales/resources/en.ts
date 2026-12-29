@@ -345,6 +345,8 @@ Paste or drop an image to add it
 {{runnableCode}} adds JavaScript you can run
 {{actions}} finds every action
 {{save}} saves the note`,
+  editorDropNote: "Drop to put the link here",
+  editorDropImage: "Drop to add the image",
   editorSave: "Save note",
   editorSaveFailed: "Failed to save the note",
   editorUnsavedTitle: "Discard unsaved changes?",

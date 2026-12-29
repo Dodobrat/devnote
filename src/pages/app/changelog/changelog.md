@@ -1,3 +1,22 @@
+## 29 Dec 2026
+
+### Changed
+
+- Drag a note or an image over the text of a note, and the text is highlighted and says what a drop does. The line that shows where it lands is easier to see, also in the dark theme and below the last line
+- What you drag in the sidebar shows its icon, and a note over the text shows there as the link it becomes
+- Drag a link to a note to move it in the text
+- An added image has its place from the start, so the text below it no longer jumps when it shows
+- The notes and folders offered after `@` show their icons
+
+### Fixed
+
+- The cursor after a link to a note is at the end of the link, no longer after its `@`
+- The copy button of the code in the preview of a note works
+- A dragged link to a note stays such a link, instead of its address
+- The path of a link typed after `@` only goes up with `../` as far as there are folders
+
+---
+
 ## 24 Dec 2026
 
 ### Fixed

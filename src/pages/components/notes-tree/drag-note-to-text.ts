@@ -1,4 +1,4 @@
-import { createNoteLink, NOTE_LINK_DRAG_TYPE } from "~/lib/notes/note-links";
+import { createNoteLink, setDraggedLink } from "~/lib/notes/note-links";
 import type { Note } from "~/schemas/notes/notes";
 
 // dnd-kit follows the pointer without the drag events of the browser, so the text of the open note would not know of a drag from
@@ -18,7 +18,11 @@ const sendDragEvent = ({
   position,
 }: NoteDrag & { type: "dragover" | "dragleave" | "drop" }) => {
   const dataTransfer = new DataTransfer();
-  dataTransfer.setData(NOTE_LINK_DRAG_TYPE, createNoteLink(note));
+  setDraggedLink({
+    data: dataTransfer,
+    id: note.id,
+    link: createNoteLink(note),
+  });
   const event = new DragEvent(type, {
     bubbles: true,
     cancelable: true,
