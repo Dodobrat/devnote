@@ -6,10 +6,15 @@ import Markdown from "markdown-to-jsx";
 import { parseImageAddress } from "~/lib/notes/note-images";
 import { getNoteId, replaceLinksWithTitles } from "~/lib/notes/note-links";
 
+import { FOOTNOTE_CLASS } from "../footnotes/footnotes";
 import { getAppPath, OPENABLE_ADDRESS } from "../links/find-link";
 import { LINK_CLASS } from "../links/link-decorations";
-import type { TaskState } from "../markdown/tasks";
-import { TaskTextContext } from "./task-text-context";
+import type { TaskItem } from "./find-task-lists";
+import { type CardText, findCardTextPart } from "./read-card-text";
+import {
+  TaskTextContext,
+  type TaskTextContextValue,
+} from "./task-text-context";
 
 const ImageDescription = ({ alt }: { alt?: string }) => alt;
 
@@ -25,10 +30,15 @@ const INLINE_OPTIONS = {
   },
 } as const satisfies React.ComponentProps<typeof Markdown>["options"];
 
-const TASK_TEXT_OPTIONS = {
-  ...INLINE_OPTIONS,
-  overrides: { ...INLINE_OPTIONS.overrides, a: TaskLink, img: TaskImage },
-} as const satisfies React.ComponentProps<typeof Markdown>["options"];
+const createTaskTextOptions = ({ parts }: Pick<CardText, "parts">) =>
+  ({
+    ...INLINE_OPTIONS,
+    overrides: {
+      ...INLINE_OPTIONS.overrides,
+      a: TaskLink,
+      img: { component: TaskImage, props: { parts } },
+    },
+  }) satisfies React.ComponentProps<typeof Markdown>["options"];
 
 // For a single line: a link or an image is only its text.
 export function InlineMarkdown({ children }: { children: string }) {
@@ -70,35 +80,69 @@ function TaskLink({
   );
 }
 
+// An image, or a part of the text that is written as one.
 function TaskImage({
   src = "",
   alt = "",
-}: Pick<React.ComponentProps<"img">, "src" | "alt">) {
+  parts,
+}: Pick<React.ComponentProps<"img">, "src" | "alt"> & Pick<CardText, "parts">) {
+  const context = use(TaskTextContext);
+  const part = findCardTextPart({ parts, address: src });
+  if (part?.type === "comment")
+    // As in the text around the board.
+    return <span className="cm-comment">{`// ${part.text}`}</span>;
+  if (part?.type === "footnote")
+    return (
+      <button
+        type="button"
+        // Without a height it could not be clicked.
+        className={cn(FOOTNOTE_CLASS, "leading-none!")}
+        onClick={() => context?.goToFootnote(part.label)}
+      >
+        {part.label}
+      </button>
+    );
+  return part ? (
+    <DrawnImage {...part} />
+  ) : (
+    <DrawnImage {...parseImageAddress(src)} description={alt} />
+  );
+}
+
+// The element that the text has for an image too.
+function DrawnImage({
+  address,
+  layout,
+  description,
+  size,
+}: Parameters<TaskTextContextValue["createImage"]>[0]) {
   const context = use(TaskTextContext);
   const imageRef = useRef<HTMLSpanElement>(null);
-  const { address, layout } = parseImageAddress(src);
+  const { width, height } = size ?? {};
 
-  // The element that the text has for an image too.
   const createImage = useEffectEvent(() =>
-    context?.createImage({ address, layout, description: alt }),
+    context?.createImage({
+      address,
+      layout,
+      description,
+      size: { width, height },
+    }),
   );
   useEffect(() => {
     const image = createImage();
     if (image) imageRef.current?.replaceChildren(image);
-  }, [address, layout, alt]);
+  }, [address, layout, description, width, height]);
 
   return <span ref={imageRef} className="contents" />;
 }
 
 export function TaskText({
   id,
-  text,
+  cardText,
   state,
 }: {
   id?: string;
-  text: string;
-  state: TaskState;
-}) {
+} & Pick<TaskItem, "cardText" | "state">) {
   const { t } = useTranslation();
   return (
     <div
@@ -108,11 +152,13 @@ export function TaskText({
         // Around an image at a side.
         "flow-root min-w-0 wrap-anywhere",
         state === "done" && "text-muted-foreground line-through",
-        !text && "text-muted-foreground italic",
+        !cardText.markdown && "text-muted-foreground italic",
       )}
     >
-      {text ? (
-        <Markdown options={TASK_TEXT_OPTIONS}>{text}</Markdown>
+      {cardText.markdown ? (
+        <Markdown options={createTaskTextOptions(cardText)}>
+          {cardText.markdown}
+        </Markdown>
       ) : (
         t("tasksNoText")
       )}

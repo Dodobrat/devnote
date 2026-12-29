@@ -77,7 +77,10 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
   which lists are boards is kept, exported and undone with it. Nothing else is stored, so the order in a column is that of the lines.
 - A board can have no tasks: then nothing is between the comments. As text it becomes a list with one empty task, or there would be nothing left to switch back.
 - An added task is a line after all the others, so it is the last of its column too. It is in the note right away, and is deleted again when its
-  editor closes without text (`discardEmptyTask`). Whatever closes that editor on purpose has to call it.
+  editor closes without text (`discardEmptyTask`). Whatever closes that editor on purpose has to call it. A nested one is in the middle of the text, so
+  what is known by its place after it has to be mapped (`getOffset`).
+- What is folded (the nested tasks of a card, the column of the done tasks) is in the `BoardMemory` of the board, not in the text: it is there while the note
+  is open. Long ones start folded, and nothing folds by itself later.
 - A card is a task with those nested in it, so what is dragged is what moves in the text. Its own state never follows from theirs. A task nested in an
   item without a checkbox is a card too, and changes places only with its siblings.
 - A comment on the line right above the list is the title of the board. It is an ordinary comment, outside the marks, so it stays with the list when
@@ -91,7 +94,9 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
   to be saved, and the undo history is that of the note. What this editor has of the one around it comes from `code-editor.tsx` through
   `taskEditorFacet`: only what can be a part of a line, and the toolbar acts on it while it is open.
 - The text of a card that is not edited is drawn by React (`task-text.tsx`), not by an editor. What its links and images need of the editor around the
-  board comes through `TaskTextContext`.
+  board comes through `TaskTextContext`. It does not know comments and footnotes, and raw HTML stays unparsed, so `readCardText` finds those and `<img>`
+  tags in the syntax tree, and writes each as an image whose address is its place in `parts`.
+- What a card does not show, as a paragraph or code below its task, has an icon on the card that goes to it in the text. The message below the board is only for text that belongs to no card.
 - While its text is edited, a task is known by where it is (`markOffset`), as its id has the text. When anything else in the board changes, the editor closes.
 - Each change of a board is a new widget to CodeMirror, which has to know how high it is (`estimatedHeight`): it takes what is out of view out of the
   page, also a tall board whose end is in view, with the focus and the editor in it.

@@ -21,11 +21,17 @@ import { listLinkedIds } from "~/lib/notes/note-links";
 import type { Note } from "~/schemas/notes/notes";
 
 import { createKeymap } from "../create-keymap";
+import { goToFootnote } from "../footnotes/footnotes";
 import { getSpaceBeforeBlock } from "../formatting/text-edits";
 import { createImageElement } from "../images/image-widget";
 import { noteLinksFacet } from "../links/note-links";
+import type { TaskState } from "../markdown/tasks";
 import { ReactWidget, type WidgetProps } from "../react-widget";
-import { createTaskAddition, EMPTY_TASK } from "./add-task";
+import {
+  createSubtaskAddition,
+  createTaskAddition,
+  EMPTY_TASK,
+} from "./add-task";
 import {
   BOARD_SELECTOR,
   type BoardSide,
@@ -37,6 +43,7 @@ import { createTaskDeletion } from "./delete-task";
 import {
   BOARD_END,
   BOARD_START,
+  type BoardTask,
   hasOtherText,
   listBoardTasks,
   listTaskLists,
@@ -265,30 +272,58 @@ type BoardContent = Pick<
   "title" | "tasks" | "hasOtherText" | "isSelected"
 > & { deletedNoteIds: readonly Note["id"][] };
 
-// As it was last measured, in pixels, or as its text was. A board keeps it when its content changes.
-type BoardSize = { height: number };
+// What a board keeps when its content changes.
+type BoardMemory = {
+  // As it was last measured, in pixels, or as its text was.
+  height: number;
+  // The cards that hide their nested tasks, and the column of the done tasks.
+  foldedIds: ReadonlySet<string>;
+};
 
 const UNKNOWN_HEIGHT = -1;
+
+// What has more than this starts folded. Later only a click folds it, for nothing to go away while it is worked on.
+const MAX_UNFOLDED = 10;
+
+const listFoldedIds = (tasks: readonly BoardTask[]) => {
+  const doneTasks = tasks.filter(({ state }) => state === "done");
+  return new Set<string>([
+    ...tasks
+      .filter(({ subtasks }) => subtasks.length > MAX_UNFOLDED)
+      .map(({ id }) => id),
+    ...(doneTasks.length > MAX_UNFOLDED ? ["done" satisfies TaskState] : []),
+  ]);
+};
 
 class TaskBoardWidget extends ReactWidget {
   readonly tagName = "div";
   readonly content: BoardContent;
-  readonly size: BoardSize;
+  readonly memory: BoardMemory;
 
-  constructor({ content, size }: Pick<TaskBoardWidget, "content" | "size">) {
+  constructor({
+    content,
+    memory,
+  }: Pick<TaskBoardWidget, "content" | "memory">) {
     super();
     this.content = content;
-    this.size = size;
+    this.memory = memory;
   }
 
   // Each change makes a new widget. Taken to be as high as a line, a tall board that is scrolled down would be out of view to CodeMirror,
   // which then removes it, with the focus and the text that is edited in it.
   get estimatedHeight() {
-    return this.size.height;
+    return this.memory.height;
   }
 
   eq(other: TaskBoardWidget) {
     return JSON.stringify(this.content) === JSON.stringify(other.content);
+  }
+
+  fold({ id, isFolded }: { id: string; isFolded: boolean }) {
+    const { foldedIds } = this.memory;
+    this.memory.foldedIds = isFolded
+      ? foldedIds.union(new Set([id]))
+      : foldedIds.difference(new Set([id]));
   }
 
   render({ view, dom }: WidgetProps) {
@@ -301,6 +336,10 @@ class TaskBoardWidget extends ReactWidget {
         value={{
           deletedNoteIds,
           openPath: (path) => view.state.facet(noteLinksFacet)?.openPath(path),
+          goToFootnote: (label) => {
+            goToFootnote(view, label);
+            view.focus();
+          },
           createImage: (image) => createImageElement({ view, ...image }),
         }}
       >
@@ -316,7 +355,7 @@ class TaskBoardWidget extends ReactWidget {
             })
           }
           onResize={() => {
-            this.size.height = dom.offsetHeight;
+            this.memory.height = dom.offsetHeight;
             view.requestMeasure();
           }}
           onKey={(event) => {
@@ -349,7 +388,7 @@ class TaskBoardWidget extends ReactWidget {
             const { state } = view;
             const markAt = getMarkPosition({ markOffset });
             const { from, to } = getTaskTextRange({ state, markAt });
-            view.dispatch({
+            const transaction = state.update({
               changes: createTextChange({
                 from,
                 before: state.sliceDoc(from, to),
@@ -357,6 +396,30 @@ class TaskBoardWidget extends ReactWidget {
               }),
               userEvent,
             });
+            const isEdited = (task: TaskItem) => task.markOffset === markOffset;
+            const edited = this.content.tasks.find(isEdited);
+            if (edited && this.memory.foldedIds.has(edited.id)) {
+              // Its id has the text.
+              const { state } = transaction;
+              const taskList = findTaskList(state, view.posAtDOM(dom));
+              const renamed =
+                taskList && listBoardTasks({ state, taskList }).find(isEdited);
+              if (renamed) this.fold({ id: renamed.id, isFolded: true });
+            }
+            view.dispatch(transaction);
+          }}
+          foldedIds={this.memory.foldedIds}
+          onFold={(fold) => {
+            this.fold(fold);
+            this.updateDOM(dom, view);
+          }}
+          onShowHiddenText={(offset) => {
+            // With the cursor in it, a board shows its text.
+            view.dispatch({
+              selection: { anchor: view.posAtDOM(dom) + offset },
+              scrollIntoView: true,
+            });
+            view.focus();
           }}
           onMoveTask={({ task, state, beside }) =>
             view.dispatch({
@@ -385,15 +448,27 @@ class TaskBoardWidget extends ReactWidget {
             view.dispatch({ changes, userEvent: "input" });
             return markAt - from;
           }}
-          onDeleteTask={(markOffset) =>
-            view.dispatch({
-              changes: createTaskDeletion({
+          onAddSubtask={(markOffset) => {
+            const addition = createSubtaskAddition({
+              state: view.state,
+              markAt: getMarkPosition({ markOffset }),
+            });
+            if (!addition) return null;
+            const { changes, markAt } = addition;
+            view.dispatch({ changes, userEvent: "input" });
+            return markAt - view.posAtDOM(dom);
+          }}
+          onDeleteTask={(markOffset) => {
+            const from = view.posAtDOM(dom);
+            const changes = view.state.changes(
+              createTaskDeletion({
                 state: view.state,
-                markAt: getMarkPosition({ markOffset }),
+                markAt: from + markOffset,
               }),
-              userEvent: "delete",
-            })
-          }
+            );
+            view.dispatch({ changes, userEvent: "delete" });
+            return (offset) => changes.mapPos(from + offset) - from;
+          }}
         />
       </TaskTextContext>
     );
@@ -401,7 +476,7 @@ class TaskBoardWidget extends ReactWidget {
 }
 
 type TaskBoards = {
-  boards: readonly (TaskList & { size: BoardSize })[];
+  boards: readonly (TaskList & { memory: BoardMemory })[];
   decorations: DecorationSet;
   // Only the boards, which the cursor goes over as one character.
   atomicRanges: DecorationSet;
@@ -411,19 +486,27 @@ type TaskBoards = {
 const createTaskBoards = (
   state: EditorState,
   {
-    findSize,
+    findMemory,
     textHeight = UNKNOWN_HEIGHT,
   }: {
     // Of the board that was at a place before.
-    findSize?: (from: number) => BoardSize | undefined;
+    findMemory?: (from: number) => BoardMemory | undefined;
     textHeight?: number;
   } = {},
 ): TaskBoards => {
   const isEditable = state.facet(EditorView.editable);
-  const taskLists = listTaskLists(state).map((taskList) => ({
-    ...taskList,
-    size: findSize?.(taskList.from) ?? { height: textHeight },
-  }));
+  const taskLists = listTaskLists(state).map((taskList) => {
+    const tasks = taskList.hasBoard ? listBoardTasks({ state, taskList }) : [];
+    return {
+      ...taskList,
+      tasks,
+      memory: findMemory?.(taskList.from) ?? {
+        height: textHeight,
+        // In a preview it could not be shown again.
+        foldedIds: isEditable ? listFoldedIds(tasks) : new Set<string>(),
+      },
+    };
+  });
   // As with the address of a link: a selection that ends in the text shows it, so nothing hidden is typed over. That is where a match of
   // the search is.
   const isTextShown = ({ from, to, hasBoard }: TaskList) =>
@@ -449,8 +532,8 @@ const createTaskBoards = (
         widget: new TaskBoardWidget({
           content: {
             title: taskList.title,
-            tasks: listBoardTasks({ state, taskList }),
-            hasOtherText: hasOtherText({ state, taskList }),
+            tasks: taskList.tasks,
+            hasOtherText: taskList.node !== null && hasOtherText(taskList.node),
             deletedNoteIds: listDeletedNoteIds(taskList),
             isSelected:
               isEditable &&
@@ -458,7 +541,7 @@ const createTaskBoards = (
                 ({ from, to }) => from <= taskList.from && taskList.to <= to,
               ),
           },
-          size: taskList.size,
+          memory: taskList.memory,
         }),
       }).range(taskList.from, taskList.to),
     );
@@ -495,10 +578,10 @@ const taskBoardsField = StateField.define<TaskBoards>({
     )
       return value;
     return createTaskBoards(state, {
-      findSize: (start) =>
+      findMemory: (start) =>
         value.boards.find(
           ({ from }) => transaction.changes.mapPos(from, 1) === start,
-        )?.size,
+        )?.memory,
       textHeight: transaction.effects.find((effect) => effect.is(setTextHeight))
         ?.value,
     });

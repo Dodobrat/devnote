@@ -6,10 +6,13 @@ import {
   ArrowDownIcon,
   ArrowUpIcon,
   EllipsisVerticalIcon,
+  FileTextIcon,
+  ListPlusIcon,
   PencilIcon,
   Trash2Icon,
 } from "lucide-react";
 
+import { IconActionButton } from "~/components/buttons/icon-action-button";
 import { IconMenuTrigger } from "~/components/buttons/icon-menu-trigger";
 import { ITEM_COLORS } from "~/components/notes/item-icon";
 import {
@@ -46,6 +49,10 @@ export function TaskCard({
   tasks,
   dropLine,
   editing,
+  foldedIds,
+  onFold,
+  onShowHiddenText,
+  onAddSubtask,
   onMove,
   onSubtaskChange,
   onEdit,
@@ -62,6 +69,11 @@ export function TaskCard({
   onSubtaskChange: (change: SubtaskChange) => void;
   // Of any card of the board.
   editing: TaskEditing | null;
+  // The cards that hide their nested tasks.
+  foldedIds: ReadonlySet<string>;
+  onFold: (fold: { id: string; isFolded: boolean }) => void;
+  onShowHiddenText: (offset: number) => void;
+  onAddSubtask: (task: BoardTask) => void;
   // Of the task, or of one nested in it.
   onEdit: (edit: {
     markOffset: TaskItem["markOffset"];
@@ -95,8 +107,12 @@ export function TaskCard({
     if (isInTaskEditor(target)) return;
     if (!altKey) {
       const markOffset = getMarkOffset(target);
-      // The browser opens a link that has the focus.
-      if (isKey(event, "Enter") && target.closest("a")) return;
+      // The browser clicks what has the focus itself.
+      if (
+        isKey(event, "Enter") &&
+        target.closest("a, button:not([data-task-menu])")
+      )
+        return;
       if (isKey(event, "Enter") && markOffset !== null)
         onEdit({ markOffset, clickedAt: null });
       else if (
@@ -112,7 +128,7 @@ export function TaskCard({
     else if (isKey(event, "Enter"))
       target
         .closest("[data-mark-offset]")
-        ?.querySelector<HTMLElement>("[data-task-text] a")
+        ?.querySelector<HTMLElement>("[data-task-text] :is(a, button)")
         ?.click();
     else return;
     // Enter and an arrow open the menu, and an arrow with Alt is the history of the browser.
@@ -124,7 +140,7 @@ export function TaskCard({
   const focusOrEdit = (event: React.MouseEvent<HTMLElement>) => {
     const { target, currentTarget, clientX, clientY } = event;
     if (!(target instanceof Element && currentTarget.contains(target))) return;
-    if (isInTaskEditor(target) || target.closest("a")) return;
+    if (isInTaskEditor(target) || target.closest("a, button")) return;
     const markOffset = target.closest("[data-task-text]")
       ? getMarkOffset(target)
       : null;
@@ -150,6 +166,9 @@ export function TaskCard({
         textId={textId}
         task={task}
         editing={editing}
+        isFolded={foldedIds.has(task.id)}
+        onFold={(isFolded) => onFold({ id: task.id, isFolded })}
+        onShowHiddenText={onShowHiddenText}
         onSubtaskChange={onSubtaskChange}
       />
       <DropdownMenu
@@ -160,6 +179,7 @@ export function TaskCard({
         <IconMenuTrigger
           label={t("tasksActions")}
           aria-describedby={textId}
+          data-task-menu
           variant="ghost"
           className="absolute top-1 right-1 size-8 text-muted-foreground"
         >
@@ -199,6 +219,10 @@ export function TaskCard({
             <PencilIcon />
             {t("tasksEdit")}
             <ItemShortcut keys="Enter" />
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => onAddSubtask(task)}>
+            <ListPlusIcon />
+            {t("tasksAddNested")}
           </DropdownMenuItem>
           <DropdownMenuItem
             variant="destructive"
@@ -242,15 +266,22 @@ function ItemShortcut({ keys }: { keys: EditorKey | null }) {
 
 export function TaskCardContent({
   textId,
-  task: { markOffset, state, text, parentText, subtasks },
+  task: { markOffset, state, cardText, parentText, subtasks, hiddenTextOffset },
   editing = null,
+  isFolded,
+  onFold,
+  onShowHiddenText,
   onSubtaskChange,
 }: {
   textId?: string;
   task: BoardTask;
   editing?: TaskEditing | null;
+  isFolded: boolean;
+  onFold?: (isFolded: boolean) => void;
+  onShowHiddenText?: (offset: number) => void;
   onSubtaskChange?: (change: SubtaskChange) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="grid grid-cols-1 gap-1 p-3 text-sm">
       <div className="grid grid-cols-1 gap-1 pr-7">
@@ -262,15 +293,27 @@ export function TaskCardContent({
         {editing?.markOffset === markOffset ? (
           <div id={textId}>{editing.editor}</div>
         ) : (
-          <TaskText id={textId} text={text} state={state} />
+          <TaskText id={textId} cardText={cardText} state={state} />
         )}
       </div>
       {subtasks.length > 0 && (
         <SubtaskList
           subtasks={subtasks}
+          isFolded={isFolded}
+          onFold={onFold}
           editing={editing}
           onChange={onSubtaskChange}
         />
+      )}
+      {hiddenTextOffset !== null && (
+        <IconActionButton
+          label={t("tasksHiddenText")}
+          variant="ghost"
+          className="-mb-1 -ml-1 size-6 text-muted-foreground [&_svg]:size-3.5"
+          onClick={() => onShowHiddenText?.(hiddenTextOffset)}
+        >
+          <FileTextIcon />
+        </IconActionButton>
       )}
     </div>
   );

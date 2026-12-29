@@ -4,8 +4,11 @@
 
 - Task board: a list of tasks has a switch beside its first line that shows it as a board, with the columns `Open`, `In progress` and `Done`. Each list has its own, and the text around it stays as it is. Drag a task to another place or column, use its menu, or click it and press `Alt` with the arrows: it moves and is checked or marked in the text too. The tasks nested in it are in its card, where you can check them, and move with it. A comment on the line right above the list, `<!-- Sprint 12 -->`, is the title of its board. To edit a task in its card, click its text twice, or press `Enter` on it: the formats, shortcuts, completions and links of the editor work there too, and `Enter` or `Esc` ends it. `Cmd/Ctrl + Shift + B` switches the list of the cursor between text and board. The up and down arrows go from the text into a board, from card to card and out again. The note is still markdown: a board is a list between two comments
 - Add tasks on a board: `Add task` below a column opens an empty card. `Enter` goes on with the next one, and `Esc` ends it. `Delete` on a card, or its menu, deletes the task with those nested in it, and undo brings it back
+- Add nested tasks from the menu of a card: `Enter` goes on with the next one there too
+- Fold the long parts of a board: the `Done` column to a narrow strip with its number of tasks, and a card with nested tasks to how many are done. Those with more than 10 start folded
+- A card with more text below its task, such as a paragraph or code, has an icon that shows it in the note
 - A new board: `Task board` in the menu of the tasks button of the toolbar, next to `Task list`, or `- [ ] Task board` in the completions. With the cursor in a list of tasks, the menu shows that list as a board
-- The links in a card open with a click, or with `Alt + Enter` for the first one of the card that has the focus. Its images show in it
+- The links in a card open with a click, or with `Alt + Enter` for the first one of the card that has the focus. Its images show in it, and its comments and footnotes look as in the text
 - Map of notes: all your notes and folders, with a line for each link between two notes. Hover a note to see what it is linked to, click it to open it, and drag it to move it. Scroll to move the map, and pinch or hold `Cmd/Ctrl` to zoom. The arrow keys go from note to note. It is in the menu next to `Notes` and in the command palette
 - A note that others link to has a button with the list of them, next to its save button
 

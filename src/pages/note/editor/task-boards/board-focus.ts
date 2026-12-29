@@ -16,17 +16,20 @@ export function listCards(element: Element | null | undefined) {
   );
 }
 
-// What the arrows stop at in a column: its cards, and the button below them that adds one.
+// What the arrows stop at in a column: its cards, and the button below them that adds one. In a column that is folded, the button that
+// shows its cards.
 const listStops = (column: Element | null | undefined) =>
   Array.from(
     column?.querySelectorAll<HTMLElement>(
-      `${CARD_SELECTOR}, [data-add-task]`,
+      `${CARD_SELECTOR}, [data-add-task], [data-show-cards]`,
     ) ?? [],
   );
 
 // The button of its menu has the focus of a card.
 const focusStop = (stop: HTMLElement | undefined) => {
-  const button = stop?.matches("button") ? stop : stop?.querySelector("button");
+  const button = stop?.matches("button")
+    ? stop
+    : stop?.querySelector<HTMLElement>("[data-task-menu]");
   button?.focus();
   return Boolean(button);
 };
@@ -118,7 +121,7 @@ export function walkCards({
   event,
   onLeave,
 }: {
-  // On a card, or on the button that adds one.
+  // On a card, or on a button that is a stop too.
   event: React.KeyboardEvent<HTMLElement>;
   onLeave: (side: BoardSide) => void;
 }) {
@@ -131,9 +134,9 @@ export function walkCards({
     const columns = listColumns(stop.closest(BOARD_SELECTOR));
     const next = columns[columns.findIndex((other) => other === column) + step];
     const cards = listCards(next);
-    const card = stop.matches(CARD_SELECTOR)
-      ? cards[Math.min(index, cards.length - 1)]
-      : undefined;
+    const card = stop.matches("[data-add-task]")
+      ? undefined
+      : cards[Math.min(index, cards.length - 1)];
     focusStop(card ?? listStops(next).at(-1));
   };
 

@@ -6,10 +6,14 @@ import {
   getChild,
   getChildren,
   isNode,
-  listNodes,
   type SyntaxNode,
   type TextRange,
 } from "../syntax-tree";
+import {
+  type CardText,
+  readCardText,
+  removeCardTextParts,
+} from "./read-card-text";
 
 // A list between these two comments is drawn as a board, and so is nothing between them. The one after it keeps what is typed below the board out of the last task.
 export const BOARD_START = "<!-- task-board -->";
@@ -33,6 +37,7 @@ export type TaskItem = {
   // Where the character in its brackets is, from the start of the board: a change of the text above does not change it.
   markOffset: number;
   text: string;
+  cardText: CardText;
   state: TaskState;
 };
 
@@ -46,6 +51,8 @@ export type BoardTask = TaskItem & {
   parentText: string | null;
   // `depth` is from 0, for those right below the task.
   subtasks: (TaskItem & { depth: number })[];
+  // Where the first text below it is that its card does not show, such as a paragraph.
+  hiddenTextOffset: number | null;
 };
 
 const COMMENT = /^<!--((?:(?!-->)[^])*)-->$/;
@@ -115,11 +122,25 @@ export function listTaskLists(state: EditorState): TaskList[] {
   return taskLists;
 }
 
-const listNestedLists = (item: SyntaxNode) => {
-  const lists: SyntaxNode[] = [];
-  for (let child = item.firstChild; child; child = child.nextSibling)
-    if (isList(child)) lists.push(child);
-  return lists;
+const listChildren = (node: SyntaxNode) => {
+  const children: SyntaxNode[] = [];
+  for (let child = node.firstChild; child; child = child.nextSibling)
+    children.push(child);
+  return children;
+};
+
+const listNestedLists = (item: SyntaxNode) => listChildren(item).filter(isList);
+
+const findHiddenText = (task: SyntaxNode): SyntaxNode | null => {
+  for (const child of listChildren(task)) {
+    if (isNode(child, "ListMark") || isNode(child, "Task")) continue;
+    if (!isList(child)) return child;
+    for (const item of getChildren(child, "ListItem")) {
+      const hidden = getChild(item, "Task") ? findHiddenText(item) : item;
+      if (hidden) return hidden;
+    }
+  }
+  return null;
 };
 
 export function listBoardTasks({
@@ -141,6 +162,10 @@ export function listBoardTasks({
     return {
       markOffset: markAt - from,
       text: readText(marker.to, task.to),
+      cardText: readCardText({
+        state,
+        range: { from: marker.to, to: task.to },
+      }),
       state: getTaskState(state.sliceDoc(markAt, markAt + 1)),
     };
   };
@@ -172,6 +197,7 @@ export function listBoardTasks({
   ): BoardTask[] =>
     getChildren(list, "ListItem").flatMap((item) => {
       const task = readTask(item);
+      const hiddenText = task && findHiddenText(item);
       if (task)
         return {
           ...task,
@@ -179,33 +205,30 @@ export function listBoardTasks({
           listOffset: list.from - from,
           parentText,
           subtasks: listSubtasks(item, 0),
+          hiddenTextOffset: hiddenText && hiddenText.from - from,
         };
       const paragraph = getChild(item, "Paragraph");
-      const text = paragraph && readText(paragraph.from, paragraph.to);
+      const text =
+        paragraph &&
+        removeCardTextParts(readCardText({ state, range: paragraph }));
       return listNestedLists(item).flatMap((nested) => listCards(nested, text));
     });
 
   return node ? listCards(node, null) : [];
 }
 
-// Whether the list has more than tasks, which a board does not show.
-export function hasOtherText({
-  state,
-  taskList: { node },
-}: {
-  state: EditorState;
-  taskList: TaskList;
-}) {
-  if (!node) return false;
-  return listNodes({ state, range: node, names: ["ListItem"] }).some((item) => {
-    if (!getChild(item, "Task")) return true;
-    for (let child = item.firstChild; child; child = child.nextSibling)
-      if (
-        !isNode(child, "ListMark") &&
-        !isNode(child, "Task") &&
-        !isList(child)
-      )
-        return true;
-    return false;
+// Whether a list has text that belongs to no card. The first paragraph of an item without a checkbox is in the cards of its tasks.
+export function hasOtherText(list: SyntaxNode): boolean {
+  return getChildren(list, "ListItem").some((item) => {
+    if (getChild(item, "Task")) return false;
+    const [, ...others] = listChildren(item).filter(
+      (child) => !isNode(child, "ListMark") && !isList(child),
+    );
+    const nestedLists = listNestedLists(item);
+    return (
+      nestedLists.length === 0 ||
+      others.length > 0 ||
+      nestedLists.some(hasOtherText)
+    );
   });
 }
