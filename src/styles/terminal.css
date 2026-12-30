@@ -1,6 +1,7 @@
 /* The terminal style (`styleSchema`), as `data-style` on the root: square, monospaced, black and white with strong borders and
-   hard shadows. The palette only gives it `--primary`, so its surfaces are set again here. The same contrasts hold as in
-   `palettes.css`, and borders have 3:1 too. As specific as the palettes, so it has to be imported after them. */
+   hard shadows. Both themes are an old screen, with scan lines and a glow. The palette only gives it `--primary`, so its surfaces
+   are set again here. The same contrasts hold as in `palettes.css`, also through the glass at the end, and borders have 3:1 too. As
+   specific as the palettes, so it has to be imported after them. */
 :root[data-style="terminal"] {
   --font-app: var(--font-mono);
 
@@ -10,12 +11,13 @@
   --card-foreground: var(--foreground);
   --popover: var(--background);
   --popover-foreground: var(--foreground);
-  --secondary: oklch(0.95 0 0);
+  --secondary: oklch(0.975 0 0);
   --secondary-foreground: var(--foreground);
   --muted: var(--secondary);
   --muted-foreground: oklch(0.42 0 0);
   --accent: var(--secondary);
   --accent-foreground: var(--foreground);
+  --destructive: oklch(0.53 0.215 27.3);
   --border: oklch(0.6 0 0);
   --input: var(--border);
   --ring: var(--primary);
@@ -35,12 +37,22 @@
   --shadow-md: 3px 3px 0 0 var(--primary);
   --shadow-lg: 5px 5px 0 0 var(--primary);
 
+  /* Lighter than the primary color, which would be a shadow. */
+  --glow: oklch(
+    0.75 calc(var(--palette-accent, 0) * 0.8) var(--palette-hue, 0) / 0.55
+  );
+  --scan-line: rgb(0 0 0 / 0.07);
+
   &:where(.dark) {
     --background: oklch(0 0 0);
     --foreground: oklch(1 0 0);
-    --secondary: oklch(0.27 0 0);
+    --secondary: oklch(0.24 0 0);
     --muted-foreground: oklch(0.8 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
     --border: oklch(0.5 0 0);
+
+    --glow: color-mix(in oklab, var(--primary) 75%, transparent);
+    --scan-line: rgb(0 0 0 / 0.2);
   }
 
   /* The logo, also the one of the splash. */
@@ -59,8 +71,92 @@
     scale: 0.75;
   }
 
+  /* A block, as wide as a character: about half as wide as it is high, in every size. */
   & .code-editor .cm-editor .cm-cursor {
-    border-left-color: var(--primary);
+    margin-left: 0;
+    border-left: none;
+    aspect-ratio: 0.517;
+    background: var(--primary);
+    opacity: 0.6;
+  }
+
+  /* The title of a group of settings is in the border of its box. */
+  & section:has(> .rounded-xl.bg-card) > h2 {
+    position: relative;
+    z-index: 1;
+    justify-self: start;
+    margin-block-end: calc(-0.5rem - 0.5lh);
+    margin-inline-start: 0.5rem;
+    padding-inline: 0.5rem;
+    background: var(--card);
+    color: var(--primary);
+  }
+
+  /* The notes of a folder branch off its line, as the `tree` command draws them. Each draws its own part, so the line ends at the
+     last one. */
+  & [data-slot="sidebar-menu"] [data-slot="sidebar-menu"] {
+    &::before {
+      content: none;
+    }
+
+    & > li {
+      position: relative;
+
+      &::before {
+        content: "";
+        position: absolute;
+        z-index: 10;
+        /* From the middle of the row before. */
+        inset-block: -0.25rem 0;
+        left: var(--folder-line);
+        width: 0.5rem;
+        background:
+          linear-gradient(var(--border), var(--border)) 0 0 / 1px
+            var(--line-end, 100%) no-repeat,
+          linear-gradient(var(--border), var(--border)) 0 1.25rem / 100% 1px
+            no-repeat;
+        pointer-events: none;
+      }
+
+      &:last-child {
+        --line-end: 1.25rem;
+      }
+    }
+  }
+
+  /* The title of a page is typed after a prompt, which is not read out. */
+  & main header h1::before {
+    content: ">" / "";
+    margin-inline-end: 0.5ch;
+    color: var(--primary);
+  }
+
+  & :is(main header h1, .cm-heading-1, .cm-heading-2, .cm-heading-3) {
+    text-shadow: 0 0 0.6em var(--glow);
+  }
+
+  & .code-editor .cm-editor .cm-cursor {
+    box-shadow: 0 0 0.75rem var(--glow);
+  }
+
+  /* The glass of the screen: scan lines over everything, and the light of the tube. */
+  @media screen and (not (prefers-contrast: more)) {
+    & body::after {
+      content: "";
+      position: fixed;
+      z-index: 10000;
+      inset: 0;
+      background:
+        repeating-linear-gradient(var(--scan-line) 0 1px, transparent 0 3px),
+        radial-gradient(
+          120% 90% at 50% 0,
+          color-mix(in oklab, var(--primary) 10%, transparent),
+          transparent
+        );
+      box-shadow: inset 0 0 6rem
+        color-mix(in oklab, var(--primary) 12%, transparent);
+      pointer-events: none;
+    }
   }
 }
 

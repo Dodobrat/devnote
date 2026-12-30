@@ -168,18 +168,10 @@ export function CodeEditor({
     if (view) reportReady(view);
   }, [view]);
   const style = useAtomValue(styleAtom);
-  // CodeMirror draws the cursor and the selection itself, and does not see that the font of the text is another one: with another
-  // style, or once the font of that style has loaded. Setting the selection it has draws them again, in the next frame.
+  // CodeMirror draws the cursor and the selection itself, and does not see that another style moved the text. Setting the selection it
+  // has draws them again, in the next frame.
   useEffect(() => {
-    if (!view) return;
-    const redrawSelection = () =>
-      view.dispatch({ selection: view.state.selection });
-    redrawSelection();
-    const controller = new AbortController();
-    document.fonts.addEventListener("loadingdone", redrawSelection, {
-      signal: controller.signal,
-    });
-    return () => controller.abort();
+    view?.dispatch({ selection: view.state.selection });
   }, [view, style]);
   const [activeFormats, setActiveFormats] = useState<Format[]>([]);
   const [taskEditor, setTaskEditor] = useState<TaskEditor | null>(null);

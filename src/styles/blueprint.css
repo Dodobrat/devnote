@@ -66,7 +66,7 @@
   }
 
   /* No grid beside the header either, up to the edges of the page: its margins are as wide. */
-  & [data-slot="sidebar-inset"] > header {
+  & [data-slot="sidebar-inset"] header {
     border-image: conic-gradient(var(--background) 0 0) fill 0 / 0 / 0 1rem;
   }
 

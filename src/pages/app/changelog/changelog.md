@@ -6,9 +6,7 @@
 - Text pasted from a web page or a document keeps its formats, as markdown: headings, lists, tasks, links, tables, code and more. `Cmd/Ctrl + Shift + V` pastes only the text
 - Copy a note as rich text, from its menu or the command palette, to paste it with its formats and images in a mail or a document
 - Palettes: `Neutral`, `Ocean`, `Forest`, `Sepia`, `Lavender` and `Rose` change the colors of the app, each in the light and the dark theme. Pick one in the settings or from the command palette
-- Style `Terminal`, in the settings or from the command palette: square, monospaced, black and white, with strong borders and hard shadows. The palette is its accent color
-- Style `Paper`, for long texts: ink on warm paper, with serifs, thin lines and no shadows. The text of a note has serifs too, but all its characters are as wide, so the cursor stays in its column
-- Style `Soft`: very round, with a rounded font, and cards that float on soft shadows instead of borders. The palette colors its background too
+- Style `Terminal`, in the settings or from the command palette: square, monospaced, black and white, with strong borders, hard shadows and a block cursor, on an old screen with scan lines and glowing headings. The palette is its accent color
 - Style `Blueprint`: a technical drawing in the color of the palette, with a grid on the page, thin lines, square corners and labels in monospace
 - Style `Notebook`: notes are written on ruled paper with a red margin, and highlights look like those of a marker. The sidebar is its cover, bound with rings, in the color of the palette
 

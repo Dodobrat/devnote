@@ -1,8 +1,6 @@
 import type { ParseKeysWithoutVariables } from "i18next";
 import {
   AppWindowIcon,
-  BookOpenIcon,
-  CloudIcon,
   DraftingCompassIcon,
   type LucideIcon,
   NotebookPenIcon,
@@ -15,8 +13,6 @@ import type { Style } from "~/schemas/preferences";
 export const STYLES = [
   { value: "default", label: "styleDefault", Icon: AppWindowIcon },
   { value: "terminal", label: "styleTerminal", Icon: TerminalIcon },
-  { value: "paper", label: "stylePaper", Icon: BookOpenIcon },
-  { value: "soft", label: "styleSoft", Icon: CloudIcon },
   { value: "blueprint", label: "styleBlueprint", Icon: DraftingCompassIcon },
   { value: "notebook", label: "styleNotebook", Icon: NotebookPenIcon },
 ] as const satisfies readonly {

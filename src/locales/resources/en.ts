@@ -590,8 +590,6 @@ Paste or drop an image to add it
   settingsStyleDescription: "Choose the look of the app",
   styleDefault: "Default",
   styleTerminal: "Terminal",
-  stylePaper: "Paper",
-  styleSoft: "Soft",
   styleBlueprint: "Blueprint",
   styleNotebook: "Notebook",
   settingsPalette: "Palette",

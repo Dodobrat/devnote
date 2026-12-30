@@ -10,8 +10,6 @@ export type ResolvedTheme = Exclude<Theme, "system">;
 export const styleSchema = z.enum([
   "default",
   "terminal",
-  "paper",
-  "soft",
   "blueprint",
   "notebook",
 ]);
