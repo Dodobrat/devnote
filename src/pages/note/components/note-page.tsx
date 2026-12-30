@@ -28,7 +28,9 @@ import {
 import type { Note } from "~/schemas/notes/notes";
 import {
   autosaveAtom,
+  hiddenContentsNotesAtom,
   numberedNotesAtom,
+  setContentsHiddenAtom,
   setNoteNumberedAtom,
 } from "~/store/atoms";
 
@@ -89,6 +91,10 @@ function SavedNote({ note }: { note: Note }) {
   const isAutosaveOn = useAtomValue(autosaveAtom);
   const hasLineNumbers = useAtomValue(numberedNotesAtom).includes(note.id);
   const setNoteNumbered = useSetAtom(setNoteNumberedAtom);
+  const isContentsHidden = useAtomValue(hiddenContentsNotesAtom).includes(
+    note.id,
+  );
+  const setContentsHidden = useSetAtom(setContentsHiddenAtom);
   const { draft, setDraft, isDirty, hasConflict, addSentText } = useDraft(
     note.note,
   );
@@ -157,6 +163,10 @@ function SavedNote({ note }: { note: Note }) {
               onUnlock={() => setLockState("unlocked")}
             />
           ) : undefined
+        }
+        isContentsHidden={isContentsHidden}
+        onContentsHiddenChange={(isHidden) =>
+          setContentsHidden({ id: note.id, isHidden })
         }
         value={draft}
         onChange={setDraft}

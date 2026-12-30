@@ -1,3 +1,11 @@
+## 30 Dec 2026
+
+### Added
+
+- Show or hide the contents beside a note with the button in its bar. Each note remembers its own
+
+---
+
 ## 29 Dec 2026
 
 ### Added

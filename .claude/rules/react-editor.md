@@ -115,7 +115,8 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 - The headings come from `listHeadings`, which needs the whole text parsed. Only the lines in view are in the page, so the current heading is
   worked out from the scroll position, never with an observer on the headings.
 - The editor tells what is around it about its headings through `outlineFacet`. The contents are beside the text when the note has room for them,
-  a container query in `note-editor.tsx`, and a menu in the bar when not, or when the setting is off. A locked note never shows them.
+  a container query in `note-editor.tsx`, and a menu in the bar when not, or when the setting is off. With room, the same button shows or hides them for
+  this note only (`hiddenContentsNotesAtom`, in local storage). A locked note never shows them.
 - Beside the text they are a card right after it, also when the width is contained, with a scroll of its own, over the box that scrolls the text: the scrollbar of the text stays at the edge of
   the screen. The room for the card is the padding of the text, the toolbar and the panels (`--text-padding-end`), never a narrower box.
 
