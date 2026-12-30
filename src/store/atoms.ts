@@ -146,30 +146,44 @@ export const backupRemindedAtAtom = atomWithValidatedStorage(
 
 // Setters
 
+const setListed = ({
+  ids,
+  id,
+  isListed,
+}: {
+  ids: readonly string[];
+  id: string;
+  isListed: boolean;
+}) => {
+  const otherIds = ids.filter((other) => other !== id);
+  return isListed ? [...otherIds, id] : otherIds;
+};
+
 export const setNoteNumberedAtom = atom(
   null,
-  (get, set, { id, isNumbered }: { id: Note["id"]; isNumbered: boolean }) => {
-    const otherIds = get(numberedNotesAtom).filter((other) => other !== id);
-    set(numberedNotesAtom, isNumbered ? [...otherIds, id] : otherIds);
-  },
+  (get, set, { id, isNumbered }: { id: Note["id"]; isNumbered: boolean }) =>
+    set(
+      numberedNotesAtom,
+      setListed({ ids: get(numberedNotesAtom), id, isListed: isNumbered }),
+    ),
 );
 
 export const setContentsHiddenAtom = atom(
   null,
-  (get, set, { id, isHidden }: { id: Note["id"]; isHidden: boolean }) => {
-    const otherIds = get(hiddenContentsNotesAtom).filter(
-      (other) => other !== id,
-    );
-    set(hiddenContentsNotesAtom, isHidden ? [...otherIds, id] : otherIds);
-  },
+  (get, set, { id, isHidden }: { id: Note["id"]; isHidden: boolean }) =>
+    set(
+      hiddenContentsNotesAtom,
+      setListed({ ids: get(hiddenContentsNotesAtom), id, isListed: isHidden }),
+    ),
 );
 
 export const setFolderOpenAtom = atom(
   null,
-  (get, set, { id, isOpen }: { id: string; isOpen: boolean }) => {
-    const otherIds = get(openFoldersAtom).filter((other) => other !== id);
-    set(openFoldersAtom, isOpen ? [...otherIds, id] : otherIds);
-  },
+  (get, set, { id, isOpen }: { id: string; isOpen: boolean }) =>
+    set(
+      openFoldersAtom,
+      setListed({ ids: get(openFoldersAtom), id, isListed: isOpen }),
+    ),
 );
 
 // Session atoms

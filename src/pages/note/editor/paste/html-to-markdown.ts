@@ -1,15 +1,17 @@
 // Turns what another app or a web page puts on the clipboard into the markdown that the editor writes itself.
 
-// How a piece of text looks. `href` is the address of the link it is in.
-type Format = {
-  href?: string;
-  isStrong?: boolean;
-  isEmphasis?: boolean;
-  isStruck?: boolean;
-  isHighlighted?: boolean;
-  isCode?: boolean;
-};
-type Run = Format & { text: string };
+import type { InlineFormat } from "../formatting/inline-formats";
+import { TASK_MARKS } from "../markdown/tasks";
+import {
+  createCodeMark,
+  encodeAddress,
+  escapeLineStart,
+  escapeText,
+  prefixNextLines,
+  type Run,
+  type TextStyle,
+  writeRuns,
+} from "./write-markdown";
 
 // A `line` is a paragraph without room around it, as each line is in a mail.
 type Block = { kind: "paragraph" | "line" | "list" | "other"; text: string };
@@ -18,13 +20,20 @@ const HEADINGS = "h1, h2, h3, h4, h5, h6";
 const LISTS = "ul, ol, menu";
 const BLOCKS = `${HEADINGS}, ${LISTS}, address, article, aside, blockquote, dd, details, dialog, div, dl, dt, fieldset, figcaption, figure, footer, form, header, hr, li, main, nav, p, pre, search, section, summary, table`;
 const CODE = "code, kbd, samp, tt";
+const FORMAT_TAGS = [
+  ["bold", "b, strong"],
+  ["italic", "i, em"],
+  ["strikethrough", "s, del, strike"],
+  ["highlight", "mark"],
+  ["inlineCode", CODE],
+] as const satisfies readonly (readonly [InlineFormat, string])[];
 // A heading can be a button that opens what is below it. Any other button only does something on its page.
 const SKIPPED = `script, style, title, template, noscript, svg, select, textarea, input, iframe, object, audio, video, canvas, [hidden], [aria-hidden="true"], button:not(:is(${HEADINGS}, summary) button)`;
 
 // Google Docs writes its formats as styles, all of them in an element with this id. From a web page the styles of the whole text
 // come along, so there they say nothing.
 const GOOGLE_DOCS = '[id^="docs-internal-guid"]';
-const FORMATTED = `a[href], b, strong, i, em, s, del, strike, mark, ${CODE}, ${HEADINGS}, ${LISTS}, blockquote, hr, img, pre, table, ${GOOGLE_DOCS}`;
+const FORMATTED = `a[href], ${FORMAT_TAGS.map(([, tags]) => tags).join(", ")}, ${HEADINGS}, ${LISTS}, blockquote, hr, img, pre, table, ${GOOGLE_DOCS}`;
 
 const WEB_ADDRESS = /^(?:https?:\/\/|mailto:)/i;
 const LANGUAGE_CLASS = /(?:^|\s)(?:language|lang|highlight-source)-([\w+#-]+)/;
@@ -32,118 +41,30 @@ const LANGUAGE_CLASS = /(?:^|\s)(?:language|lang|highlight-source)-([\w+#-]+)/;
 const isBlock = (element: Element) =>
   element.matches(BLOCKS) || element.querySelector(BLOCKS) !== null;
 
-const prefixLines = (text: string, prefix: string) =>
-  text.replace(/^(?=.)/gm, prefix);
+const readStyle = (element: Element, style: TextStyle): TextStyle => {
+  // Colors and the like in the code.
+  if (style.formats.has("inlineCode")) return style;
+  const address = element.matches("a")
+    ? (element.getAttribute("href")?.trim() ?? "")
+    : "";
+  const formats = new Set(style.formats);
+  for (const [name, tags] of FORMAT_TAGS)
+    if (element.matches(tags)) formats.add(name);
 
-// Only what would be read as markdown: the editor shows the backslash.
-const escapeText = (text: string, { href }: Format) => {
-  const escaped = text
-    .replace(/\\(?=[!-/:-@[-`{-~])/g, "\\\\")
-    .replace(
-      /\*|`|~~|==|(?<![\p{L}\p{N}])_|_(?![\p{L}\p{N}])/gu,
-      (mark, offset: number) => {
-        const isAlone =
-          /(?:^|\s)$/.test(text.slice(0, offset)) &&
-          /^(?:\s|$)/.test(text.slice(offset + mark.length));
-        const hasPartner = text.split(mark).length > 2;
-        return hasPartner && !isAlone ? `\\${mark}` : mark;
-      },
-    )
-    .replace(/<(?=[a-z/!?][^<]*>)/gi, "\\<")
-    .replace(/&(?=#?\w+;)/g, "\\&");
-  return href
-    ? escaped.replace(/[[\]]/g, "\\$&")
-    : escaped.replace(/\[(?=\^|[^\]]*\][[(])/g, "\\[");
-};
-
-const escapeLineStart = (line: string) =>
-  line.replace(/^(?=#{1,6}\s|>|(?:-{3,}|={3,})\s*$)/, "\\");
-
-const encodeAddress = (address: string) =>
-  address
-    .trim()
-    .replace(
-      /[\s()<>]/g,
-      (character) =>
-        `%${character.charCodeAt(0).toString(16).padStart(2, "0").toUpperCase()}`,
-    );
-
-const wrapInCode = (text: string) => {
-  const longestMark = Math.max(
-    0,
-    ...Array.from(text.matchAll(/`+/g), ([mark]) => mark.length),
-  );
-  const mark = "`".repeat(longestMark + 1);
-  const space = /^`|`$/.test(text) ? " " : "";
-  return mark + space + text + space + mark;
-};
-
-const wrapInLink = (text: string, href: string) => {
-  const address = encodeAddress(href);
-  return text.replace(/\\(.)/g, "$1") === href.trim()
-    ? address
-    : `[${text}](${address})`;
-};
-
-// From the outside in.
-const WRAPPERS = [
-  ["href", wrapInLink],
-  ["isStrong", (text) => `**${text}**`],
-  ["isEmphasis", (text) => `*${text}*`],
-  ["isStruck", (text) => `~~${text}~~`],
-  ["isHighlighted", (text) => `==${text}==`],
-  ["isCode", wrapInCode],
-] as const satisfies readonly [
-  keyof Format,
-  (text: string, href: string) => string,
-][];
-
-// Marks go around the words, on each line: with a space or a line break inside them they would be text.
-const wrapLines = (text: string, wrap: (words: string) => string) =>
-  text.replace(/\S(?:.*\S)?/g, wrap);
-
-const writeRuns = (
-  runs: readonly Run[],
-  [wrapper, ...others]: readonly (typeof WRAPPERS)[number][] = WRAPPERS,
-): string => {
-  if (!wrapper) return runs.map(({ text }) => text).join("");
-  const [name, wrap] = wrapper;
-  const groups: Run[][] = [];
-  for (const run of runs) {
-    const group = groups.at(-1);
-    if (group && group[0]?.[name] === run[name]) group.push(run);
-    else groups.push([run]);
-  }
-  return groups
-    .map((group) => {
-      const value = group[0]?.[name];
-      const text = writeRuns(group, others);
-      return value
-        ? wrapLines(text, (words) => wrap(words, String(value)))
-        : text;
-    })
-    .join("");
-};
-
-const readFormat = (element: Element, format: Format): Format => {
-  if (format.isCode) return format;
-  const next = { ...format };
-  const href = element.matches("a") && element.getAttribute("href")?.trim();
-  if (href && WEB_ADDRESS.test(href)) next.href = href;
-  if (element.matches("b, strong")) next.isStrong = true;
-  if (element.matches("i, em")) next.isEmphasis = true;
-  if (element.matches("s, del, strike")) next.isStruck = true;
-  if (element.matches("mark")) next.isHighlighted = true;
-  if (element.matches(CODE)) next.isCode = true;
   if (element instanceof HTMLElement && element.closest(GOOGLE_DOCS)) {
     const { fontWeight, fontStyle, textDecoration } = element.style;
-    if (fontWeight) next.isStrong = /^(?:bold|[6-9]00)$/.test(fontWeight);
-    if (fontStyle) next.isEmphasis = /italic/.test(fontStyle);
-    if (textDecoration) next.isStruck = /line-through/.test(textDecoration);
+    const styles = [
+      ["bold", fontWeight, /^(?:bold|[6-9]00)$/],
+      ["italic", fontStyle, /italic/],
+      ["strikethrough", textDecoration, /line-through/],
+    ] as const satisfies readonly (readonly [InlineFormat, string, RegExp])[];
+    for (const [name, value, isOn] of styles)
+      if (isOn.test(value)) formats.add(name);
+      else if (value) formats.delete(name);
   }
   // These are bold by themselves.
-  if (element.closest(`${HEADINGS}, th`)) next.isStrong = false;
-  return next;
+  if (element.closest(`${HEADINGS}, th`)) formats.delete("bold");
+  return { href: WEB_ADDRESS.test(address) ? address : style.href, formats };
 };
 
 const writeImage = (image: Element) => {
@@ -156,44 +77,46 @@ const writeImage = (image: Element) => {
   return `![${description}](${encodeAddress(address)})`;
 };
 
-const addRuns = (node: Node, format: Format, runs: Run[]) => {
+const addRuns = (node: Node, style: TextStyle, runs: Run[]) => {
   if (node instanceof Text) {
     const isAfterSpace = /(?:^|\s)$/.test(runs.at(-1)?.text ?? "");
     const words = node.data.replace(/[\u200b\ufeff]/g, "").replace(/\s+/g, " ");
     const text = isAfterSpace ? words.trimStart() : words;
-    if (text)
-      runs.push({
-        ...format,
-        text: format.isCode ? text : escapeText(text, format),
-      });
+    if (text) runs.push({ ...style, text: escapeText(text, style) });
     return;
   }
   if (!(node instanceof Element) || node.matches(SKIPPED)) return;
   if (node.matches("br")) {
-    runs.push({ ...format, text: "\n" });
+    runs.push({ ...style, text: "\n" });
     return;
   }
   if (node.matches("img")) {
     const text = writeImage(node);
-    if (text) runs.push({ ...format, isCode: false, text });
+    if (text) runs.push({ href: style.href, formats: new Set(), text });
     return;
   }
-  const innerFormat = readFormat(node, format);
-  for (const child of node.childNodes) addRuns(child, innerFormat, runs);
+  const innerStyle = readStyle(node, style);
+  for (const child of node.childNodes) addRuns(child, innerStyle, runs);
 };
 
-const joinBlocks = (blocks: readonly Block[], isInItem = false) =>
+const joinBlocks = (
+  blocks: readonly Block[],
+  { isInItem = false }: { isInItem?: boolean } = {},
+) =>
   blocks
     .map(({ kind, text }, index) => {
       const before = blocks[index - 1];
       if (!before) return text;
       const isTight =
         (kind === "line" && before.kind === "line") ||
-        (isInItem && kind === "list");
+        (kind === "list" && isInItem) ||
+        // An empty line is the room between two blocks.
+        !text ||
+        !before.text;
       return (isTight ? "\n" : "\n\n") + text;
     })
     .join("")
-    .trimEnd();
+    .trim();
 
 const joinInOneLine = (blocks: readonly Block[]) =>
   joinBlocks(blocks).replace(/\s*\n\s*/g, " ");
@@ -219,119 +142,119 @@ const writeCodeBlock = (pre: Element) => {
     .join(" ");
   const language =
     LANGUAGE_CLASS.exec(classes)?.[1] ?? pre.getAttribute("data-language");
-  let mark = "```";
-  while (code.includes(mark)) mark += "`";
+  const mark = createCodeMark(code, 3);
   return code && `${mark}${language ?? ""}\n${code}\n${mark}`;
 };
 
 const getTaskMark = (item: Element) => {
-  const checkbox = item.querySelector('input[type="checkbox"]');
-  const isOwn = checkbox?.closest("li") === item;
   // Google Docs has it on the item itself.
-  if (!isOwn && !item.matches('[role="checkbox"]')) return "";
-  const isDone =
-    (isOwn && checkbox?.hasAttribute("checked")) ||
-    item.matches('[aria-checked="true"]');
-  return isDone ? "[x] " : "[ ] ";
+  const checkbox = item.matches('[role="checkbox"]')
+    ? item
+    : item.querySelector('input[type="checkbox"]');
+  // Not that of a nested item.
+  if (checkbox?.closest("li") !== item) return "";
+  const isDone = checkbox.matches('[checked], [aria-checked="true"]');
+  return `[${isDone ? TASK_MARKS.done : TASK_MARKS.open}] `;
 };
 
-const writeList = (list: Element, format: Format) => {
-  const items: { mark: string; blocks: Block[] }[] = [];
+const writeList = (list: Element, style: TextStyle) => {
+  const items: { mark: string; taskMark: string; blocks: Block[] }[] = [];
   let number = Number(list.getAttribute("start") ?? 1);
   for (const child of list.children) {
-    const isNestedList = child.matches(LISTS);
+    const blocks = readBlock(child, style);
     const lastItem = items.at(-1);
     // Some apps put a nested list after its item, instead of in it.
-    if (isNestedList && lastItem) {
-      lastItem.blocks.push(...readBlock(child, format));
+    if (lastItem && child.matches(LISTS)) {
+      lastItem.blocks.push(...blocks);
       continue;
     }
-    const mark = list.matches("ol") ? `${number++}. ` : "- ";
-    const blocks = isNestedList
-      ? readBlock(child, format)
-      : readBlocks(child, readFormat(child, format));
     const taskMark = getTaskMark(child);
-    if (blocks.length > 0 || taskMark)
-      items.push({ mark: mark + taskMark, blocks });
+    if (blocks.length === 0 && !taskMark) continue;
+    const mark = list.matches("ol") ? `${number++}. ` : "- ";
+    items.push({ mark, taskMark, blocks });
   }
   return items
-    .map(({ mark, blocks }) => {
-      const indent = " ".repeat(mark.search(/\s/) + 1);
-      const text = prefixLines(joinBlocks(blocks, true), indent);
-      return mark + text.slice(indent.length);
+    .map(({ mark, taskMark, blocks }) => {
+      const indent = " ".repeat(mark.length);
+      const text = joinBlocks(blocks, { isInItem: true });
+      return mark + taskMark + prefixNextLines(text, indent);
     })
     .join("\n");
 };
 
-// A table has no cells over several rows or columns in markdown: the others of such a cell are empty.
-const readRows = (table: HTMLTableElement, format: Format) => {
-  const rows: string[][] = Array.from(table.rows, () => []);
-  Array.from(table.rows).forEach((row, rowIndex) => {
+// A cell over several rows or columns is not there in markdown: its other places are empty.
+const readRows = (table: HTMLTableElement, style: TextStyle) => {
+  const rows = Array.from(table.rows, (): string[] => []);
+  for (const [rowIndex, { cells }] of Array.from(table.rows).entries()) {
     let column = 0;
-    for (const cell of row.cells) {
+    for (const cell of cells) {
+      // Taken by a cell of a row above.
       while (rows[rowIndex]?.[column] !== undefined) column++;
-      const text = joinInOneLine(
-        readBlocks(cell, readFormat(cell, format)),
-      ).replaceAll("|", "\\|");
-      for (let down = 0; down < cell.rowSpan; down++)
-        for (let right = 0; right < cell.colSpan; right++) {
-          const cells = rows[rowIndex + down];
-          if (cells) cells[column + right] = down + right === 0 ? text : "";
-        }
+      // Zero is all the rows below it.
+      const coveredRows = rows.slice(
+        rowIndex,
+        rowIndex + (cell.rowSpan || rows.length),
+      );
+      for (const row of coveredRows)
+        for (let offset = 0; offset < cell.colSpan; offset++)
+          row[column + offset] = "";
+      const text = joinInOneLine(readBlock(cell, style));
+      const [firstRow] = coveredRows;
+      if (firstRow) firstRow[column] = text.replaceAll("|", "\\|");
       column += cell.colSpan;
     }
-  });
+  }
   return rows.filter((row) => row.some(Boolean));
 };
 
-const readTable = (table: HTMLTableElement, format: Format): Block[] => {
+const writeRow = (cells: readonly string[]) => `| ${cells.join(" | ")} |`;
+
+const readTable = (table: HTMLTableElement, style: TextStyle): Block[] => {
   const cells = Array.from(table.rows).flatMap((row) => [...row.cells]);
   // Only there to place what is in it.
   const isLayout =
     cells.length === 1 ||
     table.querySelector(`table, pre, ${HEADINGS}`) !== null;
-  if (isLayout)
-    return cells.flatMap((cell) => readBlocks(cell, readFormat(cell, format)));
-  const rows = readRows(table, format);
+  if (isLayout) return cells.flatMap((cell) => readBlock(cell, style));
+  const rows = readRows(table, style);
   const width = Math.max(0, ...rows.map((row) => row.length));
   if (width === 0) return [];
-  const [header, ...others] = rows.map(
-    (row) =>
-      `| ${Array.from({ length: width }, (_, index) => row[index] ?? "").join(" | ")} |`,
+  const [header, ...others] = rows.map((row) =>
+    writeRow(Array.from({ length: width }, (_, index) => row[index] ?? "")),
   );
-  const separator = `|${" --- |".repeat(width)}`;
-  const caption = table.caption ? readBlocks(table.caption, format) : [];
+  const separator = writeRow(Array.from({ length: width }, () => "---"));
+  const caption = table.caption ? readBlock(table.caption, style) : [];
   return [
     ...caption,
-    { kind: "other", text: [header, separator, ...others].join("\n") },
+    ...createBlock([header, separator, ...others].join("\n")),
   ];
 };
 
-function readBlock(element: Element, format: Format): Block[] {
-  if (element.matches(SKIPPED)) return [];
-  const createBlock = (text: string, kind: Block["kind"] = "other") =>
-    text ? [{ kind, text }] : [];
+const createBlock = (text: string, kind: Block["kind"] = "other"): Block[] =>
+  text ? [{ kind, text }] : [];
 
+function readBlock(element: Element, style: TextStyle): Block[] {
+  if (element.matches(SKIPPED)) return [];
   if (element.matches("hr")) return createBlock("---");
   if (element.matches("pre")) return createBlock(writeCodeBlock(element));
   if (element.matches(LISTS))
-    return createBlock(writeList(element, format), "list");
-  if (element instanceof HTMLTableElement) return readTable(element, format);
+    return createBlock(writeList(element, style), "list");
+  if (element instanceof HTMLTableElement) return readTable(element, style);
 
-  const blocks = readBlocks(element, readFormat(element, format));
+  const blocks = readBlocks(element, readStyle(element, style));
   if (element.matches(HEADINGS)) {
     const text = joinInOneLine(blocks);
     const level = Number(element.localName.slice(1));
     return createBlock(text && `${"#".repeat(level)} ${text}`);
   }
-  if (element.matches("blockquote"))
-    return createBlock(joinBlocks(blocks).replace(/^(.?)/gm, quoteLine));
+  if (element.matches("blockquote")) {
+    const text = joinBlocks(blocks);
+    return createBlock(text && `> ${prefixNextLines(text, "> ")}`);
+  }
   return blocks;
 }
 
-const quoteLine = (start: string) => (start ? `> ${start}` : ">");
-
-function readBlocks(parent: Element, format: Format): Block[] {
+function readBlocks(parent: Element, style: TextStyle): Block[] {
   const blocks: Block[] = [];
   let runs: Run[] = [];
   const kind = parent.matches("div") ? "line" : "paragraph";
@@ -344,8 +267,11 @@ function readBlocks(parent: Element, format: Format): Block[] {
       .split("\n")
       .map(escapeLineStart)
       .join("\n");
-    // An empty line between two others.
-    const isEmptyLine = kind === "line" && runs.length > 0;
+    const isEmptyLine =
+      kind === "line" &&
+      blocks.length === 0 &&
+      // Only a line break, or a space that does not collapse.
+      (runs.length > 0 || parent.textContent.includes("\u00a0"));
     if (text || isEmptyLine) blocks.push({ kind, text });
     runs = [];
   };
@@ -354,8 +280,8 @@ function readBlocks(parent: Element, format: Format): Block[] {
     if (child instanceof Element && isBlock(child)) {
       if (runs.some(({ text }) => text.trim())) endParagraph();
       runs = [];
-      blocks.push(...readBlock(child, format));
-    } else addRuns(child, format, runs);
+      blocks.push(...readBlock(child, style));
+    } else addRuns(child, style, runs);
   }
   endParagraph();
   return blocks;
@@ -367,14 +293,13 @@ export function convertHtmlToMarkdown(html: string) {
   const { body } = new DOMParser().parseFromString(html, "text/html");
   if (!body.querySelector(FORMATTED)) return null;
   const text = body.textContent.trim();
-  const isOnlyCode = Array.from(
-    body.querySelectorAll(`pre, ${CODE}`),
+  const isOnlyCode = Array.from(body.querySelectorAll(`pre, ${CODE}`)).some(
     (code) => code.textContent.trim() === text,
-  ).some(Boolean);
-  if (text && isOnlyCode) return null;
+  );
+  if (isOnlyCode) return null;
 
-  const blocks = readBlocks(body, {});
-  const markdown = joinBlocks(blocks).replace(/^\n+/, "");
+  const blocks = readBlocks(body, { href: "", formats: new Set() });
+  const markdown = joinBlocks(blocks);
   if (!markdown) return null;
   const isInline =
     !markdown.includes("\n") &&

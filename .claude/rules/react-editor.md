@@ -171,7 +171,7 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 
 ## Pasting and copying with formats
 
-- Pasted HTML becomes markdown (`paste/html-to-markdown.ts`). It is pasted as plain text when it has no formats, is only code or an address, comes from
+- Pasted HTML becomes markdown (`paste/html-to-markdown.ts` reads it, `paste/write-markdown.ts` writes its text). It is pasted as plain text when it has no formats, is only code or an address, comes from
   VS Code, or lands in code or in a card of a board. The formats that Google Docs writes as styles count only there: every web page has such styles.
 - Text is escaped only where it would be read as a format, as the editor shows the backslashes. An image that is all in its address is left out.
 - `Copy as rich text` (`lib/notes/rich-text.ts`) is for other apps: links into the app are only their text, and images come along as data, drawings as PNG. The
