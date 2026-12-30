@@ -7,6 +7,7 @@ import {
   autosaveSchema,
   containedWidthSchema,
   contentsSchema,
+  hiddenContentsNotesSchema,
   installButtonSchema,
   lastOpenedNoteSchema,
   numberedNotesSchema,
@@ -36,6 +37,7 @@ const storeKeys = {
   containedWidth: "devnote.editor.containedWidth",
   contents: "devnote.editor.contents",
   numberedNotes: "devnote.editor.numberedNotes",
+  hiddenContentsNotes: "devnote.editor.hiddenContentsNotes",
   passkeyId: "devnote.notes.passkeyId",
   lastBackupAt: "devnote.notes.lastBackupAt",
   backupRemindedAt: "devnote.notes.backupRemindedAt",
@@ -115,6 +117,13 @@ export const numberedNotesAtom = atomWithValidatedStorage(
   [],
 );
 
+// The ids of the notes whose headings are not beside them, although `contentsAtom` is on.
+export const hiddenContentsNotesAtom = atomWithValidatedStorage(
+  storeKeys.hiddenContentsNotes,
+  hiddenContentsNotesSchema,
+  [],
+);
+
 // The passkey that opens locked notes. Empty until the first note is locked.
 export const passkeyIdAtom = atomWithValidatedStorage(
   storeKeys.passkeyId,
@@ -137,20 +146,44 @@ export const backupRemindedAtAtom = atomWithValidatedStorage(
 
 // Setters
 
+const setListed = ({
+  ids,
+  id,
+  isListed,
+}: {
+  ids: readonly string[];
+  id: string;
+  isListed: boolean;
+}) => {
+  const otherIds = ids.filter((other) => other !== id);
+  return isListed ? [...otherIds, id] : otherIds;
+};
+
 export const setNoteNumberedAtom = atom(
   null,
-  (get, set, { id, isNumbered }: { id: Note["id"]; isNumbered: boolean }) => {
-    const otherIds = get(numberedNotesAtom).filter((other) => other !== id);
-    set(numberedNotesAtom, isNumbered ? [...otherIds, id] : otherIds);
-  },
+  (get, set, { id, isNumbered }: { id: Note["id"]; isNumbered: boolean }) =>
+    set(
+      numberedNotesAtom,
+      setListed({ ids: get(numberedNotesAtom), id, isListed: isNumbered }),
+    ),
+);
+
+export const setContentsHiddenAtom = atom(
+  null,
+  (get, set, { id, isHidden }: { id: Note["id"]; isHidden: boolean }) =>
+    set(
+      hiddenContentsNotesAtom,
+      setListed({ ids: get(hiddenContentsNotesAtom), id, isListed: isHidden }),
+    ),
 );
 
 export const setFolderOpenAtom = atom(
   null,
-  (get, set, { id, isOpen }: { id: string; isOpen: boolean }) => {
-    const otherIds = get(openFoldersAtom).filter((other) => other !== id);
-    set(openFoldersAtom, isOpen ? [...otherIds, id] : otherIds);
-  },
+  (get, set, { id, isOpen }: { id: string; isOpen: boolean }) =>
+    set(
+      openFoldersAtom,
+      setListed({ ids: get(openFoldersAtom), id, isListed: isOpen }),
+    ),
 );
 
 // Session atoms

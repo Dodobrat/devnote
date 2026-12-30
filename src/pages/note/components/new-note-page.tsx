@@ -12,7 +12,11 @@ import { FORMATTING_KEYS } from "~/constants/keyboard";
 import { BUILT_IN_TEMPLATES } from "~/constants/note-templates";
 import { getShortcutLabel, SHORTCUT_LABELS } from "~/lib/keyboard";
 import { noteQueryKeys, noteQueryOptions } from "~/queries/notes/notes";
-import { setFolderOpenAtom, setNoteNumberedAtom } from "~/store/atoms";
+import {
+  setContentsHiddenAtom,
+  setFolderOpenAtom,
+  setNoteNumberedAtom,
+} from "~/store/atoms";
 
 import { useDraft } from "../hooks/use-draft";
 import { leaveSavedNewNote } from "../lib/saved-new-note";
@@ -54,8 +58,10 @@ function NewNote({ templateText }: { templateText: string }) {
   const { folderId = ROOT_FOLDER_ID } = routeApi.useSearch();
   const setFolderOpen = useSetAtom(setFolderOpenAtom);
   const setNoteNumbered = useSetAtom(setNoteNumberedAtom);
-  // The note keeps it when it is saved and gets an id.
+  const setContentsHidden = useSetAtom(setContentsHiddenAtom);
+  // The note keeps these when it is saved and gets an id.
   const [hasLineNumbers, setHasLineNumbers] = useState(false);
+  const [isContentsHidden, setIsContentsHidden] = useState(false);
   const { draft, setDraft, isDirty } = useDraft(templateText);
   const viewRef = useRef<EditorView>(null);
 
@@ -65,6 +71,7 @@ function NewNote({ templateText }: { templateText: string }) {
     onSuccess: async (note) => {
       setFolderOpen({ id: note.folderId, isOpen: true });
       if (hasLineNumbers) setNoteNumbered({ id: note.id, isNumbered: true });
+      if (isContentsHidden) setContentsHidden({ id: note.id, isHidden: true });
       void queryClient.invalidateQueries({ queryKey: noteQueryKeys.all() });
       toast.add({
         type: "success",
@@ -102,6 +109,8 @@ function NewNote({ templateText }: { templateText: string }) {
           </>
         }
         saveError={createMutation.error}
+        isContentsHidden={isContentsHidden}
+        onContentsHiddenChange={setIsContentsHidden}
         value={draft}
         onChange={setDraft}
         onSave={create}

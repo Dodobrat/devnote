@@ -21,6 +21,7 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 - `headings/`: folds the sections of a note, and shows its contents beside the text.
 - `footnotes/`: their syntax, the commands and the preview.
 - `code-runner/`: runs the JavaScript blocks and shows their results.
+- `paste/`: turns pasted text with formats into markdown.
 
 - The two note pages (a note, a new one) are each a `NoteEditor` with their own way to save. What differs
   between them is in the page, never a check of the route inside a shared component.
@@ -115,7 +116,8 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 - The headings come from `listHeadings`, which needs the whole text parsed. Only the lines in view are in the page, so the current heading is
   worked out from the scroll position, never with an observer on the headings.
 - The editor tells what is around it about its headings through `outlineFacet`. The contents are beside the text when the note has room for them,
-  a container query in `note-editor.tsx`, and a menu in the bar when not, or when the setting is off. A locked note never shows them.
+  a container query in `note-editor.tsx`, and a menu in the bar when not, or when the setting is off. With room, the same button shows or hides them for
+  this note only (`hiddenContentsNotesAtom`, in local storage). A locked note never shows them.
 - Beside the text they are a card right after it, also when the width is contained, with a scroll of its own, over the box that scrolls the text: the scrollbar of the text stays at the edge of
   the screen. The room for the card is the padding of the text, the toolbar and the panels (`--text-padding-end`), never a narrower box.
 
@@ -166,6 +168,14 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 - Excalidraw is loaded when a drawing is opened, and only by `loadBoard` and `board-canvas.tsx`. Its fonts come from the app
   (`excalidraw-fonts.ts`), never from its CDN. Mermaid, which it can convert, is replaced by a stub (`lib/notes/no-mermaid.ts`).
 - While a drawing is open, no key reaches the shortcuts of the app (`board-dialog.tsx`).
+
+## Pasting and copying with formats
+
+- Pasted HTML becomes markdown (`paste/html-to-markdown.ts` reads it, `paste/write-markdown.ts` writes its text). It is pasted as plain text when it has no formats, is only code or an address, comes from
+  VS Code, or lands in code or in a card of a board. The formats that Google Docs writes as styles count only there: every web page has such styles.
+- Text is escaped only where it would be read as a format, as the editor shows the backslashes. An image that is all in its address is left out.
+- `Copy as rich text` (`lib/notes/rich-text.ts`) is for other apps: links into the app are only their text, and images come along as data, drawings as PNG. The
+  plain text beside it is the markdown, and `RICH_TEXT_MARK` tells the editor to take that one when it is pasted back.
 
 ## Running code
 

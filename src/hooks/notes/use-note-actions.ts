@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import {
   ArrowUpRightIcon,
+  ClipboardTypeIcon,
   CopyPlusIcon,
   DownloadIcon,
   FolderInputIcon,
@@ -27,6 +28,7 @@ import { normalizeError } from "~/lib/errors";
 import { exportNote, getExportFileName } from "~/lib/notes/export-notes";
 import { listImageIds } from "~/lib/notes/note-images";
 import { removeNoteLock } from "~/lib/notes/note-lock";
+import { copyAsRichText } from "~/lib/notes/rich-text";
 import { deviceUnlockQueryOptions } from "~/queries/notes/note-lock";
 import { noteQueryKeys } from "~/queries/notes/notes";
 import type { Note } from "~/schemas/notes/notes";
@@ -120,6 +122,13 @@ export function useNoteActions({
     }
   };
 
+  const copyRichTextMutation = useMutation({
+    mutationFn: copyAsRichText,
+    onSuccess: () =>
+      toast.add({ type: "success", title: t("noteRichTextCopied") }),
+    onError: showError(t("noteRichTextCopyFailed")),
+  });
+
   const fileName = getExportFileName(note);
   const hasImages = listImageIds(note.note).length > 0;
   const downloadMutation = useMutation({
@@ -198,6 +207,11 @@ export function useNoteActions({
         label: t("noteCopyLink"),
         Icon: LinkIcon,
         run: () => void copyLink(),
+      },
+      {
+        label: t("noteCopyRichText"),
+        Icon: ClipboardTypeIcon,
+        run: () => copyRichTextMutation.mutate(note),
       },
       {
         label: t("noteOpenInNewTab"),

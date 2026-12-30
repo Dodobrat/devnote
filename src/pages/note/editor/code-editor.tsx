@@ -46,6 +46,7 @@ import { markdownPreview } from "./markdown/markdown-preview";
 import { startedTasks } from "./markdown/tasks";
 import { goToLinePanel } from "./panels/go-to-line-panel";
 import { searchPanel } from "./panels/search-panel";
+import { pasteAsMarkdown } from "./paste/paste-as-markdown";
 import { taskEditorFacet } from "./task-boards/task-text-editor";
 import { EditorToolbar } from "./toolbar/editor-toolbar";
 import { useEditorText } from "./use-editor-text";
@@ -213,6 +214,7 @@ export function CodeEditor({
           markdownLanguageSupport,
           markdownPreview,
           ...inlineExtensions,
+          pasteAsMarkdown,
           footnotes,
           footnotePreviews,
           startedTasks,

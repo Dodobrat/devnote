@@ -20,6 +20,7 @@ export const containedWidthSchema = z.boolean();
 export const contentsSchema = z.boolean();
 export const lastOpenedNoteSchema = z.string();
 export const numberedNotesSchema = z.array(z.string());
+export const hiddenContentsNotesSchema = z.array(z.string());
 export const passkeyIdSchema = z.string();
 // In milliseconds, as `Date.now()`.
 export const timestampSchema = z.number().nonnegative();

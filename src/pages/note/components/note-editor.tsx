@@ -2,8 +2,9 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "cn";
 import { useAtomValue } from "jotai";
-import { PencilIcon, StickyNoteIcon } from "lucide-react";
+import { PencilIcon, StickyNoteIcon, TableOfContentsIcon } from "lucide-react";
 
+import { IconActionButton } from "~/components/buttons/icon-action-button";
 import { MutationError } from "~/components/feedback/mutation-error";
 import { FolderPath } from "~/components/notes/folder-path";
 import { ItemIcon } from "~/components/notes/item-icon";
@@ -31,6 +32,9 @@ type NoteEditorProps = {
   notice?: React.ReactNode;
   // Takes the place of the editor while the text is hidden.
   lockedNote?: React.ReactNode;
+  // Of this note only. Counts where the contents can be beside the text.
+  isContentsHidden: boolean;
+  onContentsHiddenChange: (isHidden: boolean) => void;
 } & Omit<React.ComponentProps<typeof CodeEditor>, "onOutlineChange">;
 
 // The page of a note: its bar, then the editor over the rest of the screen.
@@ -43,6 +47,8 @@ export function NoteEditor({
   saveError,
   notice,
   lockedNote,
+  isContentsHidden,
+  onContentsHiddenChange,
   ...editorProps
 }: NoteEditorProps) {
   const { t } = useTranslation();
@@ -53,7 +59,7 @@ export function NoteEditor({
   useSectionsRequest(outline?.view ?? null);
   // One heading is only the title of the note.
   const hasContents = !lockedNote && outline && outline.headings.length > 1;
-  const hasPanel = hasContents && canHavePanel;
+  const hasPanel = hasContents && canHavePanel && !isContentsHidden;
 
   return (
     <div className="@container flex h-[calc(var(--screen-height)-var(--twsa-inset-top)-var(--twsa-inset-bottom))] flex-col">
@@ -84,8 +90,19 @@ export function NoteEditor({
           {hasContents && (
             <ContentsMenu
               outline={outline}
-              className={cn(hasPanel && "@min-[68rem]:hidden")}
+              className={cn(canHavePanel && "@min-[68rem]:hidden")}
             />
+          )}
+          {/* Takes the place of the menu where there is room beside the text. */}
+          {hasContents && canHavePanel && (
+            <IconActionButton
+              label={t("contentsTitle")}
+              aria-pressed={!isContentsHidden}
+              className="hidden aria-pressed:bg-muted @min-[68rem]:inline-flex"
+              onClick={() => onContentsHiddenChange(!isContentsHidden)}
+            >
+              <TableOfContentsIcon />
+            </IconActionButton>
           )}
           {actions}
         </div>
