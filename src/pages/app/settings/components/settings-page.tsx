@@ -5,6 +5,7 @@ import { useAtom, useAtomValue } from "jotai";
 import {
   AppWindowIcon,
   BookOpenIcon,
+  CloudIcon,
   LaptopMinimalIcon,
   MoonIcon,
   PanelLeftIcon,
@@ -50,6 +51,7 @@ const STYLES = [
   { value: "default", label: "settingsStyleDefault", Icon: AppWindowIcon },
   { value: "terminal", label: "settingsStyleTerminal", Icon: TerminalIcon },
   { value: "paper", label: "settingsStylePaper", Icon: BookOpenIcon },
+  { value: "soft", label: "settingsStyleSoft", Icon: CloudIcon },
 ] as const satisfies readonly Choice<Style>[];
 
 const SIDEBAR_SIDES = [

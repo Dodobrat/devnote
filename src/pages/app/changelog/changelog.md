@@ -8,6 +8,7 @@
 - Palettes: `Neutral`, `Ocean`, `Forest`, `Sepia`, `Lavender` and `Rose` change the colors of the app, each in the light and the dark theme. Pick one in the settings or from the command palette
 - Style `Terminal`, in the settings or from the command palette: square, monospaced, black and white, with strong borders and hard shadows. The palette is its accent color
 - Style `Paper`, for long texts: ink on warm paper, with serifs, thin lines and no shadows. The text of a note has serifs too, but all its characters are as wide, so the cursor stays in its column
+- Style `Soft`: very round, with a rounded font, and cards that float on soft shadows instead of borders. The palette colors its background too
 
 ---
 

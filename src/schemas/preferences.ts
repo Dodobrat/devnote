@@ -7,7 +7,7 @@ export const themeSchema = z.enum(["light", "dark", "system"]);
 export type Theme = z.infer<typeof themeSchema>;
 export type ResolvedTheme = Exclude<Theme, "system">;
 // The look of the app apart from its colors: corners, font, borders and shadows.
-export const styleSchema = z.enum(["default", "terminal", "paper"]);
+export const styleSchema = z.enum(["default", "terminal", "paper", "soft"]);
 export type Style = z.infer<typeof styleSchema>;
 export const paletteSchema = z.enum([
   "neutral",

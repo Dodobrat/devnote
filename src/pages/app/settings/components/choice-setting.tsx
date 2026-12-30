@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { cn } from "cn";
 import type { ParseKeysWithoutVariables } from "i18next";
 import type { LucideIcon } from "lucide-react";
 
@@ -26,6 +27,8 @@ export function ChoiceSetting<Value extends string>({
   onChange: (value: Value) => void;
 }) {
   const { t } = useTranslation();
+  // More of them do not fit in one row on a phone, and joined ones cannot wrap: two in each there.
+  const isJoined = choices.length <= 3;
 
   return (
     <SettingRow
@@ -36,7 +39,10 @@ export function ChoiceSetting<Value extends string>({
       <ToggleGroup
         aria-label={title}
         variant="outline"
-        spacing={0}
+        spacing={isJoined ? 0 : 1}
+        className={cn(
+          !isJoined && "flex-wrap *:basis-2/5 @md/field-group:*:basis-auto",
+        )}
         value={[value]}
         onValueChange={([pressed]) => {
           // Nothing is pressed after a click on the current choice, which stays.

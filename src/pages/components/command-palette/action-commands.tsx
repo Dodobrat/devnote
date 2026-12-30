@@ -8,6 +8,7 @@ import {
   ArchiveIcon,
   ArchiveRestoreIcon,
   BookOpenIcon,
+  CloudIcon,
   DownloadIcon,
   FolderPlusIcon,
   FoldHorizontalIcon,
@@ -271,6 +272,12 @@ export function ActionCommands({
             Icon: BookOpenIcon,
             run: () => setStyle("paper"),
             isChecked: style === "paper",
+          },
+          {
+            label: t("commandStyleSoft"),
+            Icon: CloudIcon,
+            run: () => setStyle("soft"),
+            isChecked: style === "soft",
           },
           ...PALETTES.map(({ value, label }) => ({
             label: t("commandPalette", { name: t(label) }),
