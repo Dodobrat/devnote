@@ -17,6 +17,7 @@ import {
   sidebarOpenSchema,
   sidebarSideSchema,
   sidebarWidthSchema,
+  styleSchema,
   themeSchema,
   timestampSchema,
 } from "~/schemas/preferences";
@@ -28,6 +29,7 @@ export const jotaiStore = createStore();
 // Keys of the persisted atoms in `localStorage`. Users have their settings under them, so they never change.
 const storeKeys = {
   theme: "devnote.theme",
+  style: "devnote.style",
   palette: "devnote.palette",
   sidebarOpen: "devnote.sidebar",
   sidebarWidth: "devnote.sidebar.width",
@@ -51,6 +53,12 @@ export const themeAtom = atomWithValidatedStorage(
   storeKeys.theme,
   themeSchema,
   "system",
+);
+
+export const styleAtom = atomWithValidatedStorage(
+  storeKeys.style,
+  styleSchema,
+  "default",
 );
 
 export const paletteAtom = atomWithValidatedStorage(

@@ -59,7 +59,7 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 
-  &:is(.dark, .dark *) {
+  &:where(.dark, .dark *) {
     --background: oklch(0.17 var(--palette-tint) var(--palette-hue));
     --foreground: oklch(
       0.96 calc(var(--palette-tint) * 0.5) var(--palette-hue)

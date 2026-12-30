@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMatchRoute, useNavigate } from "@tanstack/react-router";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import {
+  AppWindowIcon,
   AppWindowMacIcon,
   ArchiveIcon,
   ArchiveRestoreIcon,
@@ -24,6 +25,7 @@ import {
   StickyNotePlusIcon,
   SunIcon,
   TableOfContentsIcon,
+  TerminalIcon,
   TextSearchIcon,
   Trash2Icon,
   UnfoldVerticalIcon,
@@ -57,6 +59,7 @@ import {
   sectionsRequestAtom,
   showInstallPromptAtom,
   sidebarSideAtom,
+  styleAtom,
 } from "~/store/atoms";
 
 import { useFocusNotesSearch } from "../sidebar/use-focus-notes-search";
@@ -92,6 +95,7 @@ export function ActionCommands({
   const openSidebar = useOpenSidebar();
   const focusNotesSearch = useFocusNotesSearch();
   const { theme, setTheme } = useTheme();
+  const [style, setStyle] = useAtom(styleAtom);
   const [palette, setPalette] = useAtom(paletteAtom);
   const { mutate: backUp } = useBackup();
   const { builtInTemplates, ownTemplates } = useTemplates();
@@ -248,6 +252,18 @@ export function ActionCommands({
             Icon: LaptopMinimalIcon,
             run: () => setTheme("system"),
             isChecked: theme === "system",
+          },
+          {
+            label: t("commandStyleDefault"),
+            Icon: AppWindowIcon,
+            run: () => setStyle("default"),
+            isChecked: style === "default",
+          },
+          {
+            label: t("commandStyleTerminal"),
+            Icon: TerminalIcon,
+            run: () => setStyle("terminal"),
+            isChecked: style === "terminal",
           },
           ...PALETTES.map(({ value, label }) => ({
             label: t("commandPalette", { name: t(label) }),

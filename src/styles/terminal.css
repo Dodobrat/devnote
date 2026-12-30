@@ -1,0 +1,75 @@
+/* The terminal style (`styleSchema`), as `data-style` on the root: square, monospaced, black and white with strong borders and
+   hard shadows. The palette only gives it `--primary`, so its surfaces are set again here. The same contrasts hold as in
+   `palettes.css`, and borders have 3:1 too. As specific as the palettes, so it has to be imported after them. */
+:root[data-style="terminal"] {
+  --font-app: var(--font-mono);
+
+  --background: oklch(1 0 0);
+  --foreground: oklch(0 0 0);
+  --card: var(--background);
+  --card-foreground: var(--foreground);
+  --popover: var(--background);
+  --popover-foreground: var(--foreground);
+  --secondary: oklch(0.95 0 0);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: oklch(0.42 0 0);
+  --accent: var(--secondary);
+  --accent-foreground: var(--foreground);
+  --border: oklch(0.6 0 0);
+  --input: var(--border);
+  --ring: var(--primary);
+  --field: var(--background);
+  --sidebar: var(--background);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--secondary);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  /* Not `none`, which would end the ring in the same list of shadows. */
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 2px 2px 0 0 var(--border);
+  --shadow-md: 3px 3px 0 0 var(--primary);
+  --shadow-lg: 5px 5px 0 0 var(--primary);
+
+  &:where(.dark) {
+    --background: oklch(0 0 0);
+    --foreground: oklch(1 0 0);
+    --secondary: oklch(0.27 0 0);
+    --muted-foreground: oklch(0.8 0 0);
+    --border: oklch(0.5 0 0);
+  }
+
+  /* The logo, also the one of the splash. */
+  & :is(#splash svg, [data-splash-target]) rect {
+    rx: 0;
+  }
+
+  /* What floats has a ring for a border, too faint without a soft shadow. Dialogs have no shadow of their own. */
+  & [class*="ring-foreground/10"] {
+    --tw-ring-color: var(--border);
+    --tw-shadow: var(--shadow-lg);
+  }
+
+  /* Smaller than its track, which it would otherwise look like a hole in. */
+  & [data-slot="switch-thumb"] {
+    scale: 0.75;
+  }
+
+  & .code-editor .cm-editor .cm-cursor {
+    border-left-color: var(--primary);
+  }
+}
+
+/* Every corner, also the round ones and those with a size of their own. Important in this layer wins over the important utilities,
+   which it would not outside of one. */
+@layer base {
+  :root[data-style="terminal"] *,
+  :root[data-style="terminal"] ::before,
+  :root[data-style="terminal"] ::after {
+    border-radius: 0 !important;
+  }
+}

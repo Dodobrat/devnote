@@ -3,11 +3,13 @@ import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { useAtom, useAtomValue } from "jotai";
 import {
+  AppWindowIcon,
   LaptopMinimalIcon,
   MoonIcon,
   PanelLeftIcon,
   PanelRightIcon,
   SunIcon,
+  TerminalIcon,
 } from "lucide-react";
 
 import { ButtonLink } from "~/components/buttons/button-link";
@@ -19,7 +21,7 @@ import { ShortcutsDialog } from "~/components/shortcuts/shortcuts-dialog";
 import { Button } from "~/components/ui/button";
 import { useBackup } from "~/hooks/notes/use-backup";
 import { useTheme } from "~/hooks/use-theme";
-import type { SidebarSide, Theme } from "~/schemas/preferences";
+import type { SidebarSide, Style, Theme } from "~/schemas/preferences";
 import {
   autosaveAtom,
   containedWidthAtom,
@@ -28,6 +30,7 @@ import {
   installPromptAtom,
   lastBackupAtAtom,
   sidebarSideAtom,
+  styleAtom,
 } from "~/store/atoms";
 
 import { type Choice, ChoiceSetting } from "./choice-setting";
@@ -42,6 +45,11 @@ const THEMES = [
   { value: "system", label: "settingsThemeSystem", Icon: LaptopMinimalIcon },
 ] as const satisfies readonly Choice<Theme>[];
 
+const STYLES = [
+  { value: "default", label: "settingsStyleDefault", Icon: AppWindowIcon },
+  { value: "terminal", label: "settingsStyleTerminal", Icon: TerminalIcon },
+] as const satisfies readonly Choice<Style>[];
+
 const SIDEBAR_SIDES = [
   { value: "left", label: "settingsSidebarLeft", Icon: PanelLeftIcon },
   { value: "right", label: "settingsSidebarRight", Icon: PanelRightIcon },
@@ -50,6 +58,7 @@ const SIDEBAR_SIDES = [
 export function SettingsPage() {
   const { t } = useTranslation();
   const { theme, setTheme } = useTheme();
+  const [style, setStyle] = useAtom(styleAtom);
   const [sidebarSide, setSidebarSide] = useAtom(sidebarSideAtom);
   const installPrompt = useAtomValue(installPromptAtom);
 
@@ -65,6 +74,13 @@ export function SettingsPage() {
               choices={THEMES}
               value={theme}
               onChange={setTheme}
+            />
+            <ChoiceSetting
+              title={t("settingsStyle")}
+              description={t("settingsStyleDescription")}
+              choices={STYLES}
+              value={style}
+              onChange={setStyle}
             />
             <PaletteSetting />
             <ChoiceSetting

@@ -41,13 +41,15 @@
     <!-- Also imported by main.tsx. Linked, it is there before the first paint in development too. -->
     <link rel="stylesheet" href="/src/styles/index.css" />
 
-    <!-- The stored theme and palette before the first paint, as hooks/use-theme.ts applies them, so dark never flashes light. -->
+    <!-- The stored theme, style and palette before the first paint, as hooks/use-theme.ts applies them, so dark never flashes light. -->
     <script>
       try {
         const theme = JSON.parse(localStorage.getItem("devnote.theme"));
         const isSystemDark = matchMedia("(prefers-color-scheme: dark)").matches;
         if (theme === "dark" || (theme !== "light" && isSystemDark))
           document.documentElement.classList.add("dark");
+        const style = JSON.parse(localStorage.getItem("devnote.style"));
+        if (style) document.documentElement.dataset.style = style;
         const palette = JSON.parse(localStorage.getItem("devnote.palette"));
         if (palette) document.documentElement.dataset.palette = palette;
       } catch {}
