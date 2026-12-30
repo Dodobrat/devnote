@@ -593,6 +593,7 @@ Paste or drop an image to add it
   stylePaper: "Paper",
   styleSoft: "Soft",
   styleBlueprint: "Blueprint",
+  styleNotebook: "Notebook",
   settingsPalette: "Palette",
   settingsPaletteDescription: "Choose the colors of the app",
   paletteNeutral: "Neutral",

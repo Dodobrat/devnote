@@ -13,6 +13,7 @@ export const styleSchema = z.enum([
   "paper",
   "soft",
   "blueprint",
+  "notebook",
 ]);
 export type Style = z.infer<typeof styleSchema>;
 export const paletteSchema = z.enum([

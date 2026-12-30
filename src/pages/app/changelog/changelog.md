@@ -10,6 +10,7 @@
 - Style `Paper`, for long texts: ink on warm paper, with serifs, thin lines and no shadows. The text of a note has serifs too, but all its characters are as wide, so the cursor stays in its column
 - Style `Soft`: very round, with a rounded font, and cards that float on soft shadows instead of borders. The palette colors its background too
 - Style `Blueprint`: a technical drawing in the color of the palette, with a grid on the page, thin lines, square corners and labels in monospace
+- Style `Notebook`: notes are written on ruled paper with a red margin, and highlights look like those of a marker. The sidebar is its cover, bound with rings, in the color of the palette
 
 ---
 
