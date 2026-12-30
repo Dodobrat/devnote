@@ -6,6 +6,15 @@ import { SIDEBAR_MAX_WIDTH, SIDEBAR_MIN_WIDTH } from "~/constants/sidebar";
 export const themeSchema = z.enum(["light", "dark", "system"]);
 export type Theme = z.infer<typeof themeSchema>;
 export type ResolvedTheme = Exclude<Theme, "system">;
+export const paletteSchema = z.enum([
+  "neutral",
+  "ocean",
+  "forest",
+  "sepia",
+  "lavender",
+  "rose",
+]);
+export type Palette = z.infer<typeof paletteSchema>;
 export const sidebarOpenSchema = z.boolean();
 export const sidebarWidthSchema = z
   .number()

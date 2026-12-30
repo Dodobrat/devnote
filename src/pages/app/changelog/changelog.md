@@ -5,6 +5,7 @@
 - Show or hide the contents beside a note with the button in its bar. Each note remembers its own
 - Text pasted from a web page or a document keeps its formats, as markdown: headings, lists, tasks, links, tables, code and more. `Cmd/Ctrl + Shift + V` pastes only the text
 - Copy a note as rich text, from its menu or the command palette, to paste it with its formats and images in a mail or a document
+- Palettes: `Neutral`, `Ocean`, `Forest`, `Sepia`, `Lavender` and `Rose` change the colors of the app, each in the light and the dark theme. Pick one in the settings or from the command palette
 
 ---
 

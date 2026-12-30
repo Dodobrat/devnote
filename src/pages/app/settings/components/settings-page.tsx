@@ -31,6 +31,7 @@ import {
 } from "~/store/atoms";
 
 import { type Choice, ChoiceSetting } from "./choice-setting";
+import { PaletteSetting } from "./palette-setting";
 import { SettingRow } from "./setting-row";
 import { SettingsGroup } from "./settings-group";
 import { SwitchSetting } from "./switch-setting";
@@ -65,6 +66,7 @@ export function SettingsPage() {
               value={theme}
               onChange={setTheme}
             />
+            <PaletteSetting />
             <ChoiceSetting
               title={t("settingsSidebar")}
               description={t("settingsSidebarDescription")}

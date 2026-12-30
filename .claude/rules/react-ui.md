@@ -51,6 +51,8 @@ paths:
 - No `dark:` classes; ESLint fails on them. Light and dark differ only in the values of the tokens in `styles/index.css`.
 - `styles/index.css` keeps the shape the shadcn CLI writes: every variable in both `:root` and `.dark`, stock values. App tokens
   are only what shadcn lacks. No token that is another one at some opacity (`bg-primary/10`).
+- The palettes the user picks from are in `styles/palettes.css`, which sets the same tokens again. A new one is a hue there, an
+  entry in `paletteSchema` and one in `constants/palettes.ts`.
 - `styles/typeset.css` is shadcn's typeset, for rendered markdown (`className="typeset"`): do not edit it, except that its text
   size follows the container. App-wide `@utility`
   go in `utilities.css`, the CSS of a feature in `<feature>.css`.

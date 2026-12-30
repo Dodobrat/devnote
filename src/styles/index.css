@@ -3,6 +3,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
+@import "./palettes.css";
 @import "./typeset.css";
 @import "./utilities.css";
 @import "./view-transitions.css";
