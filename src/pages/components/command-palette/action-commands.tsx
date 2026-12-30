@@ -7,6 +7,7 @@ import {
   AppWindowMacIcon,
   ArchiveIcon,
   ArchiveRestoreIcon,
+  BookOpenIcon,
   DownloadIcon,
   FolderPlusIcon,
   FoldHorizontalIcon,
@@ -264,6 +265,12 @@ export function ActionCommands({
             Icon: TerminalIcon,
             run: () => setStyle("terminal"),
             isChecked: style === "terminal",
+          },
+          {
+            label: t("commandStylePaper"),
+            Icon: BookOpenIcon,
+            run: () => setStyle("paper"),
+            isChecked: style === "paper",
           },
           ...PALETTES.map(({ value, label }) => ({
             label: t("commandPalette", { name: t(label) }),

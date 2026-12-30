@@ -4,6 +4,7 @@ import { format } from "date-fns";
 import { useAtom, useAtomValue } from "jotai";
 import {
   AppWindowIcon,
+  BookOpenIcon,
   LaptopMinimalIcon,
   MoonIcon,
   PanelLeftIcon,
@@ -48,6 +49,7 @@ const THEMES = [
 const STYLES = [
   { value: "default", label: "settingsStyleDefault", Icon: AppWindowIcon },
   { value: "terminal", label: "settingsStyleTerminal", Icon: TerminalIcon },
+  { value: "paper", label: "settingsStylePaper", Icon: BookOpenIcon },
 ] as const satisfies readonly Choice<Style>[];
 
 const SIDEBAR_SIDES = [

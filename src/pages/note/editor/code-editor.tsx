@@ -12,7 +12,7 @@ import { useAtomValue } from "jotai";
 
 import { APP_HOTKEYS } from "~/constants/keyboard";
 import { useTheme } from "~/hooks/use-theme";
-import { containedWidthAtom } from "~/store/atoms";
+import { containedWidthAtom, styleAtom } from "~/store/atoms";
 
 import { BoardDialog } from "./boards/board-dialog";
 import { openBoardFacet, type OpenedBoard } from "./boards/note-boards";
@@ -167,6 +167,20 @@ export function CodeEditor({
   useEffect(() => {
     if (view) reportReady(view);
   }, [view]);
+  const style = useAtomValue(styleAtom);
+  // CodeMirror draws the cursor and the selection itself, and does not see that the font of the text is another one: with another
+  // style, or once the font of that style has loaded. Setting the selection it has draws them again, in the next frame.
+  useEffect(() => {
+    if (!view) return;
+    const redrawSelection = () =>
+      view.dispatch({ selection: view.state.selection });
+    redrawSelection();
+    const controller = new AbortController();
+    document.fonts.addEventListener("loadingdone", redrawSelection, {
+      signal: controller.signal,
+    });
+    return () => controller.abort();
+  }, [view, style]);
   const [activeFormats, setActiveFormats] = useState<Format[]>([]);
   const [taskEditor, setTaskEditor] = useState<TaskEditor | null>(null);
 
