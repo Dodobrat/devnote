@@ -3,15 +3,11 @@ import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { useAtom, useAtomValue } from "jotai";
 import {
-  AppWindowIcon,
-  BookOpenIcon,
-  CloudIcon,
   LaptopMinimalIcon,
   MoonIcon,
   PanelLeftIcon,
   PanelRightIcon,
   SunIcon,
-  TerminalIcon,
 } from "lucide-react";
 
 import { ButtonLink } from "~/components/buttons/button-link";
@@ -23,7 +19,7 @@ import { ShortcutsDialog } from "~/components/shortcuts/shortcuts-dialog";
 import { Button } from "~/components/ui/button";
 import { useBackup } from "~/hooks/notes/use-backup";
 import { useTheme } from "~/hooks/use-theme";
-import type { SidebarSide, Style, Theme } from "~/schemas/preferences";
+import type { SidebarSide, Theme } from "~/schemas/preferences";
 import {
   autosaveAtom,
   containedWidthAtom,
@@ -32,13 +28,13 @@ import {
   installPromptAtom,
   lastBackupAtAtom,
   sidebarSideAtom,
-  styleAtom,
 } from "~/store/atoms";
 
 import { type Choice, ChoiceSetting } from "./choice-setting";
 import { PaletteSetting } from "./palette-setting";
 import { SettingRow } from "./setting-row";
 import { SettingsGroup } from "./settings-group";
+import { StyleSetting } from "./style-setting";
 import { SwitchSetting } from "./switch-setting";
 
 const THEMES = [
@@ -46,13 +42,6 @@ const THEMES = [
   { value: "dark", label: "settingsThemeDark", Icon: MoonIcon },
   { value: "system", label: "settingsThemeSystem", Icon: LaptopMinimalIcon },
 ] as const satisfies readonly Choice<Theme>[];
-
-const STYLES = [
-  { value: "default", label: "settingsStyleDefault", Icon: AppWindowIcon },
-  { value: "terminal", label: "settingsStyleTerminal", Icon: TerminalIcon },
-  { value: "paper", label: "settingsStylePaper", Icon: BookOpenIcon },
-  { value: "soft", label: "settingsStyleSoft", Icon: CloudIcon },
-] as const satisfies readonly Choice<Style>[];
 
 const SIDEBAR_SIDES = [
   { value: "left", label: "settingsSidebarLeft", Icon: PanelLeftIcon },
@@ -62,7 +51,6 @@ const SIDEBAR_SIDES = [
 export function SettingsPage() {
   const { t } = useTranslation();
   const { theme, setTheme } = useTheme();
-  const [style, setStyle] = useAtom(styleAtom);
   const [sidebarSide, setSidebarSide] = useAtom(sidebarSideAtom);
   const installPrompt = useAtomValue(installPromptAtom);
 
@@ -79,13 +67,7 @@ export function SettingsPage() {
               value={theme}
               onChange={setTheme}
             />
-            <ChoiceSetting
-              title={t("settingsStyle")}
-              description={t("settingsStyleDescription")}
-              choices={STYLES}
-              value={style}
-              onChange={setStyle}
-            />
+            <StyleSetting />
             <PaletteSetting />
             <ChoiceSetting
               title={t("settingsSidebar")}

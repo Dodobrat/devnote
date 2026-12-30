@@ -7,6 +7,7 @@
 @import "./terminal.css";
 @import "./paper.css";
 @import "./soft.css";
+@import "./blueprint.css";
 @import "./typeset.css";
 @import "./utilities.css";
 @import "./view-transitions.css";
@@ -145,7 +146,7 @@
   --search-match: oklch(0.828 0.189 84.429);
 }
 
-/* What a style can change besides the colors (`terminal.css`, `paper.css`, `soft.css`). The shadows are the stock ones of Tailwind. */
+/* What a style can change besides the colors (as `terminal.css`). The shadows are the stock ones of Tailwind. */
 :root {
   --font-app: "Inter Variable", sans-serif;
   --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);

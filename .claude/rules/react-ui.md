@@ -53,7 +53,8 @@ paths:
   are only what shadcn lacks. No token that is another one at some opacity (`bg-primary/10`).
 - The palettes the user picks from are in `styles/palettes.css`, which sets the same tokens again. A new one is a hue there, an
   entry in `paletteSchema` and one in `constants/palettes.ts`.
-- A style of the user is the look apart from light, dark and palette: a file in `styles/`, as `terminal.css` and `paper.css`, and an entry in `styleSchema`.
+- A style of the user is the look apart from light, dark and palette: a file in `styles/`, as `terminal.css` and `paper.css`, an entry in `styleSchema` and one
+  in `constants/styles.ts`.
   It changes tokens, not components, so shadows are `shadow-xs` to `shadow-lg` and never written out in a class.
 - `styles/typeset.css` is shadcn's typeset, for rendered markdown (`className="typeset"`): do not edit it, except that its text
   size follows the container. App-wide `@utility`
@@ -96,7 +97,8 @@ paths:
 
 ## Accessibility and performance
 
-- A setting that is on or off is a `Switch`. A choice of a few is a `ToggleGroup`, not tabs: tabs switch panels.
+- A setting that is on or off is a `Switch`. A choice of a few is a `ToggleGroup`, not tabs: tabs switch panels. One of more than
+  fit beside each other on a phone is a `Select`.
 - Everything works with the keyboard alone: this is an app for people who avoid the mouse.
 - Interactive elements are real `button`/`a`, with visible focus. Icon-only buttons have an accessible name; decorative icons
   need nothing.

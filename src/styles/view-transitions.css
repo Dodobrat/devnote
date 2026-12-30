@@ -13,6 +13,7 @@
   [data-slot="alert-dialog-content"],
   [data-slot="sheet-content"],
   [data-slot="dropdown-menu-content"],
+  [data-slot="select-content"],
   [data-slot="tooltip-content"]
 ) {
   view-transition-name: match-element !important;
@@ -35,6 +36,7 @@
     [data-slot="alert-dialog-content"],
     [data-slot="sheet-content"],
     [data-slot="dropdown-menu-content"],
+    [data-slot="select-content"],
     [data-slot="tooltip-content"],
     [data-slot="toast"]
   )

@@ -3,12 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useMatchRoute, useNavigate } from "@tanstack/react-router";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import {
-  AppWindowIcon,
   AppWindowMacIcon,
   ArchiveIcon,
   ArchiveRestoreIcon,
-  BookOpenIcon,
-  CloudIcon,
   DownloadIcon,
   FolderPlusIcon,
   FoldHorizontalIcon,
@@ -27,7 +24,6 @@ import {
   StickyNotePlusIcon,
   SunIcon,
   TableOfContentsIcon,
-  TerminalIcon,
   TextSearchIcon,
   Trash2Icon,
   UnfoldVerticalIcon,
@@ -40,6 +36,7 @@ import { useSidebar } from "~/components/ui/sidebar";
 import { EDITOR_KEYS } from "~/constants/keyboard";
 import { SAVE_NOTE_BUTTON_ID } from "~/constants/note-editor";
 import { PALETTES } from "~/constants/palettes";
+import { STYLES } from "~/constants/styles";
 import { useBackup } from "~/hooks/notes/use-backup";
 import { useNoteActions } from "~/hooks/notes/use-note-actions";
 import { useTemplates } from "~/hooks/notes/use-templates";
@@ -255,30 +252,12 @@ export function ActionCommands({
             run: () => setTheme("system"),
             isChecked: theme === "system",
           },
-          {
-            label: t("commandStyleDefault"),
-            Icon: AppWindowIcon,
-            run: () => setStyle("default"),
-            isChecked: style === "default",
-          },
-          {
-            label: t("commandStyleTerminal"),
-            Icon: TerminalIcon,
-            run: () => setStyle("terminal"),
-            isChecked: style === "terminal",
-          },
-          {
-            label: t("commandStylePaper"),
-            Icon: BookOpenIcon,
-            run: () => setStyle("paper"),
-            isChecked: style === "paper",
-          },
-          {
-            label: t("commandStyleSoft"),
-            Icon: CloudIcon,
-            run: () => setStyle("soft"),
-            isChecked: style === "soft",
-          },
+          ...STYLES.map(({ value, label, Icon }) => ({
+            label: t("commandStyle", { name: t(label) }),
+            Icon,
+            run: () => setStyle(value),
+            isChecked: style === value,
+          })),
           ...PALETTES.map(({ value, label }) => ({
             label: t("commandPalette", { name: t(label) }),
             Icon: PaletteIcon,
