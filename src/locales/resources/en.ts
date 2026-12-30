@@ -593,6 +593,7 @@ Paste or drop an image to add it
   styleBlueprint: "Blueprint",
   styleNotebook: "Notebook",
   styleDesktop: "Desktop",
+  styleChalkboard: "Chalkboard",
   settingsPalette: "Palette",
   settingsPaletteDescription: "Choose the colors of the app",
   paletteNeutral: "Neutral",

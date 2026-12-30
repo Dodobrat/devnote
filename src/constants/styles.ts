@@ -5,6 +5,7 @@ import {
   type LucideIcon,
   MonitorIcon,
   NotebookPenIcon,
+  PresentationIcon,
   TerminalIcon,
 } from "lucide-react";
 
@@ -17,6 +18,7 @@ export const STYLES = [
   { value: "blueprint", label: "styleBlueprint", Icon: DraftingCompassIcon },
   { value: "notebook", label: "styleNotebook", Icon: NotebookPenIcon },
   { value: "desktop", label: "styleDesktop", Icon: MonitorIcon },
+  { value: "chalkboard", label: "styleChalkboard", Icon: PresentationIcon },
 ] as const satisfies readonly {
   value: Style;
   label: ParseKeysWithoutVariables;

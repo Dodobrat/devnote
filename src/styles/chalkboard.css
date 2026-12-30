@@ -1,0 +1,317 @@
+/* The chalkboard style (`styleSchema`), as `data-style` on the root: a board in a frame, with a tray for what writes on it. The dark
+   theme is a slate and chalk, green for the neutral palette, and the light one a whiteboard and markers. What is drawn on it has no
+   straight corners. The same contrasts hold as in `palettes.css`. As specific as the palettes, so it has to be imported after them. */
+:root[data-style="chalkboard"] {
+  /* Systems have one each: Apple, Windows, Android. */
+  --font-hand:
+    "Chalkboard SE", Chalkboard, "Segoe Print", casual, var(--font-app);
+  --drawn: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  /* For a box with text up to its corners. */
+  --drawn-box: 255px 6px 225px 6px / 6px 225px 6px 255px;
+
+  --hue: var(--palette-hue, 250);
+  --tint: calc(var(--palette-accent, 0.05) * 0.05);
+
+  --background: oklch(0.985 var(--tint) var(--hue));
+  --foreground: oklch(0.23 0.02 var(--hue));
+  --card: oklch(0.995 0 0);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --secondary: oklch(0.945 calc(var(--tint) * 2) var(--hue));
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: oklch(0.48 0.02 var(--hue));
+  --accent: var(--secondary);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.55 0.225 27.3);
+  --border: oklch(0.72 0.01 var(--hue));
+  --input: var(--border);
+  --ring: var(--primary);
+  --field: transparent;
+  --sidebar: var(--background);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--secondary);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+
+  /* The colors of notes and folders (`ITEM_COLORS`), as a set of markers or of chalks. */
+  --stick: 0.55;
+  --stick-chroma: 1;
+  --color-red-500: oklch(var(--stick) calc(var(--stick-chroma) * 0.2) 27);
+  --color-orange-600: oklch(var(--stick) calc(var(--stick-chroma) * 0.14) 50);
+  --color-emerald-600: oklch(var(--stick) calc(var(--stick-chroma) * 0.13) 155);
+  --color-cyan-600: oklch(var(--stick) calc(var(--stick-chroma) * 0.1) 215);
+  --color-blue-500: oklch(var(--stick) calc(var(--stick-chroma) * 0.18) 260);
+  --color-violet-500: oklch(var(--stick) calc(var(--stick-chroma) * 0.2) 295);
+  --color-pink-500: oklch(var(--stick) calc(var(--stick-chroma) * 0.2) 355);
+
+  /* The frame, lit from above, and the tray, which is its lower side. */
+  --frame: oklch(0.8 0.005 250);
+  --frame-light: oklch(0.9 0.004 250);
+  --frame-dark: oklch(0.68 0.006 250);
+  --frame-width: 0.5rem;
+  --tray: 1.125rem;
+  /* On the page these insets have the frame in them, so its content stays clear of it. */
+  --safe-top: var(--twsa-inset-top);
+  --safe-bottom: var(--twsa-inset-bottom);
+
+  /* The grain of what is written, as a mask. A marker has none. */
+  --grain: none;
+
+  /* On the tray: markers with their caps, and a sponge. */
+  --stick-1: linear-gradient(
+    90deg,
+    var(--color-blue-500) 35%,
+    oklch(0.99 0 0) 0 92%,
+    var(--color-blue-500) 0
+  );
+  --stick-2: linear-gradient(
+    90deg,
+    var(--color-red-500) 35%,
+    oklch(0.99 0 0) 0 92%,
+    var(--color-red-500) 0
+  );
+  --stick-3: linear-gradient(
+    90deg,
+    oklch(0.99 0 0) 8%,
+    var(--foreground) 0 12%,
+    oklch(0.99 0 0) 0 65%,
+    var(--foreground) 0
+  );
+
+  &:where(.dark) {
+    --hue: var(--palette-hue, 165);
+    --tint: calc(var(--palette-accent, 0.1) * 0.3);
+
+    --background: oklch(0.29 var(--tint) var(--hue));
+    --foreground: oklch(0.96 0.008 var(--hue));
+    --card: oklch(0.32 var(--tint) var(--hue));
+    --secondary: oklch(0.355 var(--tint) var(--hue));
+    --muted-foreground: oklch(0.81 0.015 var(--hue));
+    --destructive: oklch(0.77 0.13 22.216);
+    --border: oklch(0.56 var(--tint) var(--hue));
+
+    --stick: 0.8;
+    --stick-chroma: 0.65;
+
+    --frame: oklch(0.45 0.06 55);
+    --frame-light: oklch(0.52 0.065 60);
+    --frame-dark: oklch(0.36 0.05 50);
+
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 0 0 0 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+    --stick-1: linear-gradient(oklch(0.98 0 0), oklch(0.78 0 0));
+    --stick-2: linear-gradient(
+      var(--color-orange-600),
+      color-mix(in oklab, var(--color-orange-600), black 25%)
+    );
+    --stick-3: linear-gradient(
+      var(--color-cyan-600),
+      color-mix(in oklab, var(--color-cyan-600), black 25%)
+    );
+  }
+
+  /* The room around the sidebar is the frame of its own board. */
+  & [data-slot="sidebar-container"] {
+    background: var(--frame);
+    box-shadow:
+      inset 1px 1px 0 var(--frame-light),
+      inset -1px -1px 0 var(--frame-dark);
+  }
+
+  & [data-slot="sidebar-inner"] {
+    border-radius: 0.125rem;
+    box-shadow: 0 0 0 1px var(--frame-dark);
+  }
+
+  & [data-slot="sidebar-inset"] {
+    --twsa-inset-top: calc(var(--safe-top) + var(--frame-width));
+    --twsa-inset-right: calc(env(safe-area-inset-right) + var(--frame-width));
+    --twsa-inset-bottom: calc(var(--safe-bottom) + var(--tray));
+    --twsa-inset-left: calc(env(safe-area-inset-left) + var(--frame-width));
+
+    /* As high as the screen, and stays there while the page scrolls below it. It takes no room. */
+    &::before {
+      content: "";
+      position: sticky;
+      z-index: 45;
+      top: 0;
+      flex: none;
+      height: var(--screen-height);
+      margin: calc(var(--twsa-inset-top) * -1)
+        calc(var(--twsa-inset-right) * -1)
+        calc(var(--twsa-inset-top) - var(--screen-height))
+        calc(var(--twsa-inset-left) * -1);
+      border: solid;
+      border-color: var(--frame) var(--frame-dark) var(--frame)
+        var(--frame-light);
+      border-width: var(--twsa-inset-top) var(--twsa-inset-right)
+        var(--twsa-inset-bottom) var(--twsa-inset-left);
+      box-shadow: inset 0 0 0.5rem rgb(0 0 0 / 0.25);
+      pointer-events: none;
+    }
+
+    &::after {
+      content: "";
+      position: sticky;
+      z-index: 45;
+      bottom: 0;
+      flex: none;
+      height: var(--twsa-inset-bottom);
+      margin-block: auto calc(var(--twsa-inset-bottom) * -1);
+      border-block-start: 1px solid var(--frame-light);
+      background:
+        linear-gradient(
+            oklch(0.35 0.01 250) 45%,
+            oklch(0.6 0.08 60) 0 90%,
+            transparent 0
+          )
+          right 1.5rem top 0.125rem / 3.25rem 0.75rem no-repeat,
+        var(--stick-1) right 6.5rem top 0.375rem / 2.75rem 0.375rem no-repeat,
+        var(--stick-2) right 10rem top 0.375rem / 2.25rem 0.375rem no-repeat,
+        var(--stick-3) right 13rem top 0.375rem / 1.5rem 0.375rem no-repeat;
+      pointer-events: none;
+    }
+
+    /* The frame covers what scrolls above it, and it is as wide as the board. */
+    & header {
+      border-image: conic-gradient(var(--background) 0 0) fill 0 / 0 / 0 1rem;
+      box-shadow: none;
+    }
+  }
+
+  /* Written by hand. */
+  &
+    :is(
+      main header h1,
+      main h2:not(.typeset *),
+      [data-splash-target] + span,
+      [data-slot="sidebar-group-label"],
+      [data-slot="dialog-title"],
+      [data-slot="alert-dialog-title"],
+      .cm-heading-1,
+      .cm-heading-2,
+      .cm-heading-3
+    ) {
+    font-family: var(--font-hand);
+    mask: var(--grain);
+    /* Or the arrow of a section is gone, which is outside of its line. */
+    mask-clip: no-clip;
+  }
+
+  /* Room for the tails of the letters: the title of a page is cut off below its line, and so is what has the mask. */
+  & main header h1 {
+    line-height: 1.5;
+  }
+
+  & .code-editor .cm-editor :is(.cm-heading-1, .cm-heading-2, .cm-heading-3) {
+    line-height: 1.65;
+  }
+
+  & .code-editor .cm-editor .cm-heading-1 {
+    text-decoration: underline 0.08em var(--primary);
+    text-underline-offset: 0.2em;
+  }
+
+  /* Drawn by hand. Not what is joined to another one. */
+  &
+    :is(
+      .group\/button:not([data-slot="button-group"] *, [role="toolbar"] *),
+      [data-slot="input"],
+      [data-slot="sidebar-input"],
+      [data-slot="textarea"],
+      [data-slot="select-trigger"]
+    ) {
+    border-radius: var(--drawn);
+  }
+
+  &
+    :is(
+      [data-slot="dialog-content"],
+      [data-slot="alert-dialog-content"],
+      [data-slot="dropdown-menu-content"],
+      [data-slot="select-content"],
+      [data-slot="toast"],
+      [data-task-board] .rounded-xl,
+      .rounded-xl.bg-card
+    ) {
+    border-radius: var(--drawn-box);
+  }
+
+  & [class*="ring-foreground/10"] {
+    --tw-ring-color: var(--border);
+  }
+
+  /* The note that is open has a circle around it. */
+  & [data-tree-item][data-active] {
+    border-radius: var(--drawn);
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+    background: transparent;
+  }
+
+  /* The side of a chalk, which skips the hollows of the board, or a wide marker. */
+  & .code-editor .cm-editor .cm-highlight {
+    padding-inline: 0.15em;
+    margin-inline: -0.15em;
+    border-radius: 0.4em 0.1em 0.5em 0.2em;
+    background: repeating-linear-gradient(
+      172deg,
+      color-mix(in oklab, var(--search-match) 45%, transparent) 0 2px,
+      color-mix(in oklab, var(--search-match) 30%, transparent) 3px 5px
+    );
+    box-decoration-break: clone;
+  }
+
+  & .code-editor .cm-editor .cm-done-task {
+    text-decoration: line-through 0.12em
+      color-mix(in oklab, var(--primary) 70%, transparent);
+  }
+
+  /* A stroke pressed harder here than there. */
+  & .code-editor .cm-editor .cm-rule {
+    background: linear-gradient(
+        90deg,
+        var(--border),
+        var(--muted-foreground) 12% 30%,
+        var(--border) 45%,
+        var(--muted-foreground) 70% 85%,
+        transparent
+      )
+      center / 100% 3px no-repeat;
+  }
+
+  /* A sheet, held by a magnet. */
+  & [data-task-board] [data-task] {
+    border-radius: 0.125rem;
+    box-shadow:
+      0 2px 4px rgb(0 0 0 / 0.2),
+      var(--tw-ring-shadow);
+
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      top: -0.3rem;
+      left: calc(50% - 0.375rem);
+      width: 0.75rem;
+      height: 0.75rem;
+      border-radius: 50%;
+      background: radial-gradient(
+          circle at 35% 30%,
+          oklch(1 0 0 / 0.7),
+          transparent 45%
+        )
+        var(--color-red-500);
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+      pointer-events: none;
+    }
+  }
+}
