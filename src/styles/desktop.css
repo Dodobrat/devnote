@@ -1,0 +1,571 @@
+/* The desktop style (`styleSchema`), as `data-style` on the root: windows of an old computer, gray and beveled, over a dithered
+   desktop. The page is a maximized window and the sidebar one beside it. The palette colors the title bars, what is selected and the
+   desktop; the neutral one has the navy and teal these had. The same contrasts hold as in `palettes.css`. As specific as the
+   palettes, so it has to be imported after them. */
+:root[data-style="desktop"] {
+  --font-app: Tahoma, Geneva, Verdana, sans-serif;
+  --radius: 0rem;
+
+  --title: oklch(0.42 var(--palette-accent, 0.15) var(--palette-hue, 264));
+  --title-foreground: oklch(1 0 0);
+  --desktop: oklch(
+    0.55 calc(var(--palette-accent, 0.13) * 0.6) var(--palette-hue, 195)
+  );
+  --desktop-dots: oklch(
+    0.48 calc(var(--palette-accent, 0.13) * 0.6) var(--palette-hue, 195)
+  );
+  /* What is written on, and the gray around it. */
+  --paper: oklch(1 0 0);
+  --face: oklch(0.86 0.004 90);
+
+  --background: var(--face);
+  --foreground: oklch(0 0 0);
+  --card: var(--face);
+  --card-foreground: var(--foreground);
+  --popover: var(--face);
+  --popover-foreground: var(--foreground);
+  --primary: var(--title);
+  --primary-foreground: var(--title-foreground);
+  --secondary: oklch(0.81 0.005 90);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: oklch(0.4 0 0);
+  --accent: var(--secondary);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.46 0.19 27.3);
+  --border: oklch(0.62 0.004 90);
+  --input: var(--border);
+  --ring: var(--foreground);
+  --field: var(--paper);
+  --sidebar: var(--face);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(0.93 0.004 90);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  /* The colors of notes and folders (`ITEM_COLORS`): those of Tailwind are too light on the gray, and too dark on that of the dark
+     theme. */
+  --item: 0.5;
+  --color-red-500: oklch(var(--item) 0.19 27);
+  --color-orange-600: oklch(var(--item) 0.13 45);
+  --color-emerald-600: oklch(var(--item) 0.11 160);
+  --color-cyan-600: oklch(var(--item) 0.09 215);
+  --color-blue-500: oklch(var(--item) 0.17 260);
+  --color-violet-500: oklch(var(--item) 0.18 293);
+  --color-pink-500: oklch(var(--item) 0.19 355);
+
+  /* See-through, for a bevel on any color. */
+  --bevel-light: rgb(255 255 255 / 0.85);
+  --bevel-shade: rgb(0 0 0 / 0.35);
+  --bevel-edge: rgb(0 0 0 / 0.85);
+  --raised:
+    inset -1px -1px 0 0 var(--bevel-edge), inset 1px 1px 0 0 var(--bevel-light),
+    inset -2px -2px 0 0 var(--bevel-shade);
+  --sunken:
+    inset -1px -1px 0 0 var(--bevel-light),
+    inset 1px 1px 0 0 var(--bevel-shade), inset 2px 2px 0 0 var(--bevel-edge);
+
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: var(--raised);
+  --shadow-md: var(--raised), 3px 3px 0 0 rgb(0 0 0 / 0.3);
+  --shadow-lg: var(--raised), 5px 5px 0 0 rgb(0 0 0 / 0.3);
+
+  &:where(.dark) {
+    --desktop: oklch(
+      0.3 calc(var(--palette-accent, 0.13) * 0.45) var(--palette-hue, 195)
+    );
+    --desktop-dots: oklch(
+      0.24 calc(var(--palette-accent, 0.13) * 0.45) var(--palette-hue, 195)
+    );
+    --paper: oklch(0.19 0 0);
+    --face: oklch(0.32 0.004 90);
+
+    --foreground: oklch(0.96 0 0);
+    --primary: oklch(
+      0.8 calc(var(--palette-accent, 0.13) * 0.7) var(--palette-hue, 250)
+    );
+    --primary-foreground: oklch(0 0 0);
+    --secondary: oklch(0.38 0.005 90);
+    --muted-foreground: oklch(0.8 0 0);
+    --destructive: oklch(0.77 0.14 22.216);
+    --border: oklch(0.52 0.004 90);
+    --sidebar-accent: oklch(0.28 0.004 90);
+
+    --item: 0.7;
+
+    --bevel-light: rgb(255 255 255 / 0.28);
+    --bevel-shade: rgb(0 0 0 / 0.4);
+    --bevel-edge: rgb(0 0 0 / 0.9);
+  }
+
+  /* The desktop, seen around the sidebar, and the splash, which is all of it. */
+  & :is([data-slot="sidebar-container"], #splash::before) {
+    background: repeating-conic-gradient(
+        var(--desktop-dots) 0 25%,
+        var(--desktop) 0 50%
+      )
+      0 0 / 4px 4px;
+  }
+
+  /* Title bars: of the page, of the sidebar, and the logo, which flies from the splash to the latter. */
+  &
+    :is(
+      [data-slot="sidebar-inset"] header,
+      [data-slot="sidebar-header"],
+      #splash
+    ) {
+    --background: var(--title);
+    --foreground: var(--title-foreground);
+    --muted-foreground: var(--title-foreground);
+    --muted: transparent;
+    --border: rgb(255 255 255 / 0.4);
+    --sidebar-accent: rgb(255 255 255 / 0.15);
+    --sidebar-accent-foreground: var(--title-foreground);
+    --ring: var(--title-foreground);
+    --sidebar-ring: var(--title-foreground);
+
+    color: var(--foreground);
+  }
+
+  & [data-slot="sidebar-header"] {
+    margin: 3px 3px 0;
+    background: var(--title);
+  }
+
+  & [data-slot="sidebar-inset"] header {
+    border-image: conic-gradient(var(--title) 0 0) fill 0 / 0 / 0 1rem;
+  }
+
+  /* The icon of the note, which can have a color. */
+  & [data-slot="sidebar-inset"] header > .bg-muted {
+    background: var(--paper);
+    color: var(--card-foreground);
+  }
+
+  & :is(#splash svg, [data-splash-target]) rect {
+    rx: 0;
+  }
+
+  /* The title bar of a dialog, with its button to close. That of drawings has its title in a bar of its own. */
+  &
+    :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])
+    > :is([data-slot="dialog-header"], [data-slot="alert-dialog-header"])
+    > :is([data-slot="dialog-title"], [data-slot="alert-dialog-title"]) {
+    justify-self: stretch;
+    margin: calc(3px - 1.5rem) calc(3px - 1.5rem) 0.75rem;
+    padding: 0.5rem 2.5rem 0.5rem 0.625rem;
+    background: var(--title);
+    color: var(--title-foreground);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 700;
+    text-align: start;
+  }
+
+  & [data-slot="dialog-content"] > [data-slot="dialog-close"] {
+    top: 9px;
+    right: 9px;
+    width: 1.5rem;
+    height: 1.5rem;
+    background: var(--face);
+    box-shadow: var(--raised);
+  }
+
+  /* A group of settings is a window too, with stripes in what its title leaves of the bar. */
+  & section:has(> .rounded-xl.bg-card) > h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin-block-end: -0.5rem;
+    padding: 0.375rem 0.625rem;
+    background: var(--title);
+    color: var(--title-foreground);
+    font-weight: 700;
+
+    &::after {
+      content: "";
+      flex: 1;
+      height: 0.625rem;
+      background: repeating-linear-gradient(
+        rgb(255 255 255 / 0.45) 0 1px,
+        transparent 0 3px
+      );
+    }
+  }
+
+  & .rounded-xl.bg-card {
+    border-color: transparent;
+    box-shadow: var(--raised);
+  }
+
+  /* What floats. Dialogs have no shadow of their own. */
+  & [class*="ring-foreground/10"] {
+    --tw-ring-color: var(--bevel-edge);
+    --tw-shadow: var(--shadow-lg);
+  }
+
+  /* It fills its dialog, over the bevel of that. */
+  & [data-slot="command"] {
+    box-shadow: var(--raised);
+  }
+
+  /* A dithered shade over the page instead of a blur, as when it shut down. */
+  &
+    :is(
+      [data-slot="dialog-overlay"],
+      [data-slot="alert-dialog-overlay"],
+      [data-slot="sheet-overlay"]
+    ) {
+    background: repeating-conic-gradient(
+        rgb(0 0 0 / 0.6) 0 25%,
+        transparent 0 50%
+      )
+      0 0 / 2px 2px;
+    backdrop-filter: none;
+  }
+
+  /* Buttons. A ghost one is flat until it is pointed at. */
+  & .group\/button {
+    --field: var(--face);
+  }
+
+  & [data-slot="sidebar-inset"] header .group\/button.bg-field {
+    --foreground: var(--card-foreground);
+    --muted: var(--secondary);
+    --ring: var(--card-foreground);
+
+    color: var(--foreground);
+  }
+
+  &
+    :is(
+      .group\/button:is(
+        .bg-field,
+        .bg-primary,
+        .bg-secondary,
+        [class~="bg-destructive/10"],
+        :hover
+      ),
+      [data-slot="toggle-group-item"]
+    ) {
+    border-color: transparent;
+    box-shadow: var(--raised);
+  }
+
+  &
+    :is(.group\/button, [data-slot="toggle-group-item"]):is(
+      :active,
+      [aria-pressed="true"],
+      [aria-expanded="true"],
+      [data-popup-open]
+    ) {
+    box-shadow: var(--sunken);
+    translate: none;
+  }
+
+  & :is(.group\/button, [data-slot="toggle-group-item"]):focus-visible {
+    border-color: var(--ring);
+    outline: 1px dotted currentcolor;
+    outline-offset: -5px;
+  }
+
+  /* Fields. The focus keeps its ring. */
+  &
+    :is(
+      [data-slot="input"],
+      [data-slot="sidebar-input"],
+      [data-slot="textarea"],
+      [data-slot="input-group"],
+      [data-slot="select-trigger"]
+    ) {
+    border-color: transparent;
+    background-color: var(--paper);
+    box-shadow: var(--sunken), var(--tw-ring-shadow);
+  }
+
+  /* The button of a select. */
+  & [data-slot="select-trigger"] > svg:last-child {
+    width: 1.25rem;
+    height: 1.5rem;
+    margin-inline-end: -0.25rem;
+    padding: 0.125rem;
+    background: var(--face);
+    box-shadow: var(--raised);
+    color: var(--foreground);
+  }
+
+  /* A switch is a checkbox. */
+  & [data-slot="switch"] {
+    width: 1.25rem;
+    height: 1.25rem;
+    justify-content: center;
+    border-color: transparent;
+    border-radius: 0;
+    background: var(--paper);
+    box-shadow: var(--sunken), var(--tw-ring-shadow);
+
+    & > [data-slot="switch-thumb"] {
+      width: 0.75rem;
+      height: 0.75rem;
+      translate: none;
+      border-radius: 0;
+      background: var(--foreground);
+      clip-path: polygon(0 40%, 35% 70%, 100% 5%, 100% 40%, 35% 100%, 0 70%);
+
+      &[data-unchecked] {
+        visibility: hidden;
+      }
+    }
+  }
+
+  /* What is picked in a menu is in the color of the title bars. */
+  &
+    :is(
+      [data-slot="dropdown-menu-content"],
+      [data-slot="dropdown-menu-sub-content"],
+      [data-slot="select-content"]
+    ) {
+    --accent: var(--title);
+    --accent-foreground: var(--title-foreground);
+  }
+
+  & [data-slot="command-item"][data-selected="true"] {
+    --muted: var(--title);
+    --foreground: var(--title-foreground);
+    --muted-foreground: var(--title-foreground);
+  }
+
+  /* The yellow notes. */
+  & [data-slot="tooltip-content"] {
+    --foreground: oklch(0.97 0.06 105);
+    --background: oklch(0 0 0);
+
+    border: 1px solid var(--background);
+
+    & > .rotate-45 {
+      display: none;
+    }
+  }
+
+  /* The notes, as the folders of a disk: on paper, with dotted lines. */
+  & [data-slot="sidebar-content"] {
+    margin: 3px;
+    background: var(--paper);
+    box-shadow: var(--sunken);
+    mask: none;
+  }
+
+  & [data-tree-item]:is([data-active], [data-active]:hover) {
+    background: var(--title);
+    color: var(--title-foreground);
+
+    & ~ :is(.group\/button, [role="img"]):not(:hover) {
+      color: var(--title-foreground);
+    }
+  }
+
+  & [data-tree-item]:focus-visible {
+    outline: 1px dotted currentcolor;
+    outline-offset: -2px;
+  }
+
+  & [data-slot="sidebar-menu"] [data-slot="sidebar-menu"] {
+    &::before {
+      content: none;
+    }
+
+    & > li {
+      position: relative;
+
+      /* From the row before to the middle of this one, and on to the next. */
+      &::before,
+      &:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        z-index: 10;
+        left: var(--folder-line);
+        border-inline-start: 1px dotted var(--muted-foreground);
+        pointer-events: none;
+      }
+
+      &::before {
+        top: -0.25rem;
+        width: 0.5rem;
+        height: 1.25rem;
+        border-block-end: 1px dotted var(--muted-foreground);
+      }
+
+      &::after {
+        inset-block: 1rem 0;
+      }
+    }
+  }
+
+  /* A plus for a closed folder and a minus for an open one, instead of the arrow. */
+  & [data-tree-item][aria-expanded] > svg:first-child {
+    z-index: 11;
+    width: 0.6875rem;
+    height: 0.6875rem;
+    margin-inline: 0.15625rem 0;
+    border: 1px solid var(--muted-foreground);
+    rotate: none;
+    background:
+      linear-gradient(var(--foreground), var(--foreground)) center / 5px 1px
+        no-repeat,
+      linear-gradient(var(--foreground), var(--foreground)) center / 1px
+        var(--plus, 5px) no-repeat,
+      var(--paper);
+
+    & > * {
+      display: none;
+    }
+  }
+
+  & [data-tree-item][aria-expanded="true"] > svg:first-child {
+    --plus: 0;
+  }
+
+  /* The text of a note is on paper, in the gray window. */
+  & [data-slot="sidebar-inset"] .code-editor:not(.code-editor *) {
+    --background: var(--paper);
+
+    background: var(--paper);
+    box-shadow: var(--sunken);
+  }
+
+  /* The columns of a task board are sunken, and its cards lie on them. */
+  & [data-task-board] .rounded-xl {
+    border-color: transparent;
+    box-shadow: var(--sunken);
+  }
+
+  & [data-task-board] .bg-card {
+    border-color: transparent;
+    box-shadow: var(--raised), var(--tw-ring-shadow);
+  }
+
+  /* A groove. */
+  & .code-editor .cm-editor .cm-rule {
+    background:
+      linear-gradient(var(--border), var(--border)) center / 100% 1px no-repeat,
+      linear-gradient(var(--bevel-light), var(--bevel-light)) center
+        calc(50% + 1px) / 100% 1px no-repeat;
+  }
+
+  /* Scrollbars with a beveled thumb, a dithered track and buttons at the ends. Not on a touch screen, where they take no room. */
+  @media (pointer: fine) {
+    &::-webkit-scrollbar,
+    & ::-webkit-scrollbar {
+      width: 16px;
+      height: 16px;
+    }
+
+    &::-webkit-scrollbar-track,
+    & ::-webkit-scrollbar-track {
+      background: repeating-conic-gradient(
+          var(--face) 0 25%,
+          var(--paper) 0 50%
+        )
+        0 0 / 2px 2px;
+    }
+
+    &::-webkit-scrollbar-corner,
+    & ::-webkit-scrollbar-corner {
+      background: var(--face);
+    }
+
+    &::-webkit-scrollbar-thumb,
+    & ::-webkit-scrollbar-thumb {
+      background: var(--face);
+      box-shadow: var(--raised);
+    }
+  }
+
+  /* Where they cannot be drawn. */
+  @supports not selector(::-webkit-scrollbar) {
+    &,
+    & * {
+      scrollbar-color: var(--border) var(--face);
+    }
+  }
+}
+
+/* The buttons at the ends of a scrollbar, one at each: systems differ in how many there are. Not in the rule above, as Chromium matches
+   nothing after them, such as `:start`, in a selector with `:root`. */
+@media (pointer: fine) {
+  [data-style="desktop"]::-webkit-scrollbar-button:start:decrement,
+  [data-style="desktop"] ::-webkit-scrollbar-button:start:decrement,
+  [data-style="desktop"]::-webkit-scrollbar-button:end:increment,
+  [data-style="desktop"] ::-webkit-scrollbar-button:end:increment {
+    display: block;
+    width: 16px;
+    height: 16px;
+    background: var(--arrow) center / var(--arrow-size, 8px 4px) no-repeat
+      var(--face);
+    box-shadow: var(--raised);
+  }
+
+  [data-style="desktop"]::-webkit-scrollbar-button:start:increment,
+  [data-style="desktop"] ::-webkit-scrollbar-button:start:increment,
+  [data-style="desktop"]::-webkit-scrollbar-button:end:decrement,
+  [data-style="desktop"] ::-webkit-scrollbar-button:end:decrement {
+    display: none;
+  }
+
+  [data-style="desktop"]::-webkit-scrollbar-button:vertical:decrement,
+  [data-style="desktop"] ::-webkit-scrollbar-button:vertical:decrement {
+    --arrow: conic-gradient(
+      from 135deg at 50% 0,
+      var(--card-foreground) 90deg,
+      transparent 0
+    );
+  }
+
+  [data-style="desktop"]::-webkit-scrollbar-button:vertical:increment,
+  [data-style="desktop"] ::-webkit-scrollbar-button:vertical:increment {
+    --arrow: conic-gradient(
+      from -45deg at 50% 100%,
+      var(--card-foreground) 90deg,
+      transparent 0
+    );
+  }
+
+  [data-style="desktop"]::-webkit-scrollbar-button:horizontal:decrement,
+  [data-style="desktop"] ::-webkit-scrollbar-button:horizontal:decrement {
+    --arrow-size: 4px 8px;
+    --arrow: conic-gradient(
+      from 45deg at 0 50%,
+      var(--card-foreground) 90deg,
+      transparent 0
+    );
+  }
+
+  [data-style="desktop"]::-webkit-scrollbar-button:horizontal:increment,
+  [data-style="desktop"] ::-webkit-scrollbar-button:horizontal:increment {
+    --arrow-size: 4px 8px;
+    --arrow: conic-gradient(
+      from 225deg at 100% 50%,
+      var(--card-foreground) 90deg,
+      transparent 0
+    );
+  }
+}
+
+/* Icons on the color of the title bars, also those with a color. Those are important utilities, which only something important in an
+   earlier layer wins over. */
+@layer base {
+  :root[data-style="desktop"]
+    :is(
+      [data-slot="sidebar-inset"] header :not(.bg-muted),
+      [data-tree-item][data-active],
+      [data-slot="command-item"][data-selected="true"],
+      [data-slot="command-item"][data-selected="true"] *,
+      [data-slot="dropdown-menu-item"]:focus
+    )
+    > svg {
+    color: inherit !important;
+  }
+}

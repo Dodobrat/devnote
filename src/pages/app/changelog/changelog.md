@@ -5,6 +5,16 @@
 - Show or hide the contents beside a note with the button in its bar. Each note remembers its own
 - Text pasted from a web page or a document keeps its formats, as markdown: headings, lists, tasks, links, tables, code and more. `Cmd/Ctrl + Shift + V` pastes only the text
 - Copy a note as rich text, from its menu or the command palette, to paste it with its formats and images in a mail or a document
+- Palettes: `Neutral`, `Ocean`, `Forest`, `Sepia`, `Lavender` and `Rose` change the colors of the app, each in the light and the dark theme. Pick one in the settings or from the command palette
+- Style `Terminal`, in the settings or from the command palette: square, monospaced, black and white, with strong borders, hard shadows and a block cursor, on an old screen with scan lines and glowing headings. The palette is its accent color
+- Style `Blueprint`: a technical drawing in the color of the palette, with a grid on the page, thin lines, square corners and labels in monospace
+- Style `Notebook`: notes are written on ruled paper with a red margin, and highlights look like those of a marker. The sidebar is its cover, bound with rings, in the color of the palette
+- Style `Desktop`: an old computer, with gray beveled windows, title bars, a dithered desktop and scrollbars with arrows. Folders open with a plus, and switches are checkboxes. The palette colors the title bars and the desktop
+- Style `Chalkboard`: a green chalkboard in the dark theme and a whiteboard in the light one, or a board in the color of the palette, in a frame with a tray. Headings are written by hand, the note that is open is circled, and the cards of a task board hang on magnets
+
+### Changed
+
+- Scrolling a long note is smoother, most of all on slow devices
 
 ---
 

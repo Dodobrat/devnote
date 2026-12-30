@@ -1,0 +1,187 @@
+/* The notebook style (`styleSchema`), as `data-style` on the root: ruled paper with a red margin, bound by rings to a cover, which is
+   the sidebar. The cover is dark in both themes and in the hue of the palette, as the rules are. The same contrasts hold as in
+   `palettes.css`. As specific as the palettes, so it has to be imported after them. */
+:root[data-style="notebook"] {
+  --rule: oklch(
+    0.86 calc(var(--palette-accent, 0.1) * 0.45) var(--palette-hue, 240)
+  );
+  --margin-line: oklch(0.72 0.14 20);
+  --marker: 55%;
+
+  --background: oklch(0.985 0.008 95);
+  --foreground: oklch(0.27 0.04 265);
+  --card: oklch(0.995 0.004 95);
+  --secondary: oklch(0.947 0.01 95);
+  --muted-foreground: oklch(0.48 0.03 265);
+  --destructive: oklch(0.55 0.225 27.3);
+  --border: oklch(0.86 0.012 95);
+
+  &:where(.dark) {
+    --rule: oklch(
+      0.38 calc(var(--palette-accent, 0.1) * 0.4) var(--palette-hue, 240)
+    );
+    --margin-line: oklch(0.52 0.12 20);
+    --marker: 38%;
+
+    --background: oklch(0.25 0.008 265);
+    --foreground: oklch(0.94 0.01 95);
+    --card: oklch(0.275 0.009 265);
+    --secondary: oklch(0.3 0.01 265);
+    --muted-foreground: oklch(0.77 0.015 265);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(0.39 0.012 265);
+  }
+
+  /* The cover, and the splash, which is the cover that opens. */
+  & :is([data-slot="sidebar"], #splash) {
+    --ink: var(--palette-accent, 0);
+    --hue: var(--palette-hue, 0);
+
+    --background: oklch(0.235 calc(var(--ink) * 0.4) var(--hue));
+    --foreground: oklch(0.96 calc(var(--ink) * 0.12) var(--hue));
+    --card: var(--background);
+    /* Nearly white for the neutral palette, which has no color to tell it from the texts around it. */
+    --primary: oklch(calc(0.92 - var(--ink)) calc(var(--ink) * 0.7) var(--hue));
+    --primary-foreground: var(--background);
+    --secondary: oklch(0.285 calc(var(--ink) * 0.45) var(--hue));
+    --muted-foreground: oklch(0.8 calc(var(--ink) * 0.35) var(--hue));
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(0.42 calc(var(--ink) * 0.45) var(--hue));
+
+    color: var(--foreground);
+    color-scheme: dark;
+  }
+
+  /* On both, as each has its own of the colors above. */
+  &,
+  & :is([data-slot="sidebar"], #splash) {
+    --card-foreground: var(--foreground);
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
+    --secondary-foreground: var(--foreground);
+    --muted: var(--secondary);
+    --accent: var(--secondary);
+    --accent-foreground: var(--foreground);
+    --input: var(--border);
+    --ring: var(--primary);
+    --field: var(--card);
+    --sidebar: var(--background);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: var(--secondary);
+    --sidebar-accent-foreground: var(--foreground);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
+  }
+
+  /* The stitches along the edge of the cover. */
+  & [data-slot="sidebar-inner"] {
+    outline: 1px dashed var(--border);
+    outline-offset: -5px;
+  }
+
+  /* The rings, from the cover to the page. */
+  & [data-state="expanded"] > [data-slot="sidebar-container"]::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset-block: 2rem;
+    width: 1.125rem;
+    background: linear-gradient(
+      90deg,
+      oklch(0.55 0 0),
+      oklch(0.92 0 0) 45%,
+      oklch(0.6 0 0)
+    );
+    mask: repeating-linear-gradient(#000 0 3px, transparent 3px 1.5rem);
+    pointer-events: none;
+  }
+
+  & [data-slot="sidebar-container"][data-side="left"]::after {
+    right: -0.25rem;
+  }
+
+  & [data-slot="sidebar-container"][data-side="right"]::after {
+    left: -0.25rem;
+  }
+
+  /* A card is the top one of some sheets. */
+  & .rounded-xl.bg-card {
+    box-shadow:
+      0 4px 0 -1px var(--card),
+      0 4px 0 0 var(--border),
+      0 8px 0 -2px var(--card),
+      0 8px 0 -1px var(--border);
+  }
+
+  /* The text of a note. Not that of the editors in it, as in a card of a task board. */
+  & .code-editor > .cm-editor > .cm-scroller {
+    /* The headings below are as high as one or two of these lines. */
+    line-height: 1.75;
+
+    & > .cm-content {
+      /* Only what is drawn after the last line is cut off. */
+      overflow-y: clip;
+      /* Room for the arrows of the headings between the red line and the text. */
+      padding-inline-start: 1.25rem;
+      /* The red line starts below the toolbar, and the text stays where it is. */
+      margin-block-start: -1.25rem;
+      padding-block-start: 1.25rem;
+      background: linear-gradient(var(--margin-line), var(--margin-line)) 0 0 /
+        1px 100% no-repeat;
+    }
+
+    & .cm-heading-1 {
+      line-height: calc(3.5 / 2.25);
+    }
+
+    & .cm-heading-2 {
+      line-height: calc(1.75 / 1.5);
+    }
+
+    & .cm-heading-3 {
+      line-height: calc(1.75 / 1.25);
+    }
+
+    /* Drawn by each line, also below every row of one that wraps, so they stay with the text after an image or a table. Just below what the
+       letters stand on: that is about a third of their size below the middle of the row. */
+    &
+      > .cm-content
+      > .cm-line:not(.cm-code-line, .cm-table-separator, :has(.cm-image)),
+    & > .cm-content::after {
+      /* Rounded, or the line is blurred over two pixels. */
+      --rule-top: round(0.5lh + 0.35em + 2px, 1px);
+
+      background-image: linear-gradient(
+        transparent var(--rule-top),
+        var(--rule) var(--rule-top) calc(var(--rule-top) + 1px),
+        transparent 0
+      );
+      background-origin: content-box;
+      background-size: 100% 1lh;
+    }
+
+    /* The empty rows below the text, to the end of the page. They take no room. */
+    & > .cm-content::after {
+      content: "";
+      display: block;
+      height: 100lvh;
+      margin-block-end: -100lvh;
+    }
+  }
+
+  /* A stroke of a marker. */
+  & .code-editor .cm-editor .cm-highlight {
+    padding-inline: 0.15em;
+    margin-inline: -0.15em;
+    border-radius: 0.5em 0.2em 0.6em 0.3em;
+    background: linear-gradient(
+      100deg,
+      color-mix(in oklab, var(--search-match) 20%, transparent),
+      color-mix(in oklab, var(--search-match) var(--marker), transparent) 8% 90%,
+      color-mix(in oklab, var(--search-match) 25%, transparent)
+    );
+    box-decoration-break: clone;
+  }
+}

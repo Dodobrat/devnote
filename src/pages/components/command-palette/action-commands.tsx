@@ -16,6 +16,7 @@ import {
   ListChevronsDownUpIcon,
   ListChevronsUpDownIcon,
   MoonIcon,
+  PaletteIcon,
   PanelLeftIcon,
   PanelRightIcon,
   SaveIcon,
@@ -34,6 +35,8 @@ import type { NoteDialog } from "~/components/notes/note-dialogs";
 import { useSidebar } from "~/components/ui/sidebar";
 import { EDITOR_KEYS } from "~/constants/keyboard";
 import { SAVE_NOTE_BUTTON_ID } from "~/constants/note-editor";
+import { PALETTES } from "~/constants/palettes";
+import { STYLES } from "~/constants/styles";
 import { useBackup } from "~/hooks/notes/use-backup";
 import { useNoteActions } from "~/hooks/notes/use-note-actions";
 import { useTemplates } from "~/hooks/notes/use-templates";
@@ -51,9 +54,11 @@ import {
   type NotesSelection,
   notesSelectionAtom,
   openFoldersAtom,
+  paletteAtom,
   sectionsRequestAtom,
   showInstallPromptAtom,
   sidebarSideAtom,
+  styleAtom,
 } from "~/store/atoms";
 
 import { useFocusNotesSearch } from "../sidebar/use-focus-notes-search";
@@ -89,6 +94,8 @@ export function ActionCommands({
   const openSidebar = useOpenSidebar();
   const focusNotesSearch = useFocusNotesSearch();
   const { theme, setTheme } = useTheme();
+  const [style, setStyle] = useAtom(styleAtom);
+  const [palette, setPalette] = useAtom(paletteAtom);
   const { mutate: backUp } = useBackup();
   const { builtInTemplates, ownTemplates } = useTemplates();
   // Not suspense: the other actions do not need the folders.
@@ -245,6 +252,18 @@ export function ActionCommands({
             run: () => setTheme("system"),
             isChecked: theme === "system",
           },
+          ...STYLES.map(({ value, label, Icon }) => ({
+            label: t("commandStyle", { name: t(label) }),
+            Icon,
+            run: () => setStyle(value),
+            isChecked: style === value,
+          })),
+          ...PALETTES.map(({ value, label }) => ({
+            label: t("commandPalette", { name: t(label) }),
+            Icon: PaletteIcon,
+            run: () => setPalette(value),
+            isChecked: palette === value,
+          })),
           {
             label: t("sidebarToggle"),
             Icon: PanelLeftIcon,

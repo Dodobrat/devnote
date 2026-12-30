@@ -1,0 +1,85 @@
+/* The palettes the user can pick (`paletteSchema`), as `data-palette` on the root. The stock theme of `index.css` is the neutral
+   one. Each other one is a hue with two chromas, `tint` for the surfaces and texts and `accent` for the primary color, and shares
+   the lightness below, so all have the same contrast: text at least 4.5:1, the ring and the colors of notes and folders at least
+   3:1. Check that again after a change. What is not set here stays as in `index.css`. */
+[data-palette="ocean"] {
+  --palette-hue: 240;
+  --palette-tint: 0.014;
+  --palette-accent: 0.115;
+}
+[data-palette="forest"] {
+  --palette-hue: 155;
+  --palette-tint: 0.012;
+  --palette-accent: 0.105;
+}
+[data-palette="sepia"] {
+  --palette-hue: 75;
+  --palette-tint: 0.022;
+  --palette-accent: 0.09;
+}
+[data-palette="lavender"] {
+  --palette-hue: 295;
+  --palette-tint: 0.016;
+  --palette-accent: 0.17;
+}
+[data-palette="rose"] {
+  --palette-hue: 10;
+  --palette-tint: 0.014;
+  --palette-accent: 0.16;
+}
+
+[data-palette]:not([data-palette="neutral"]) {
+  --background: oklch(0.985 calc(var(--palette-tint) * 0.5) var(--palette-hue));
+  --foreground: oklch(0.2 var(--palette-tint) var(--palette-hue));
+  --card: oklch(0.995 calc(var(--palette-tint) * 0.2) var(--palette-hue));
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.5 var(--palette-accent) var(--palette-hue));
+  --primary-foreground: var(--background);
+  --secondary: oklch(0.95 var(--palette-tint) var(--palette-hue));
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: oklch(
+    0.5 calc(var(--palette-tint) * 1.5) var(--palette-hue)
+  );
+  --accent: var(--secondary);
+  --accent-foreground: var(--foreground);
+  --border: oklch(0.9 calc(var(--palette-tint) * 1.2) var(--palette-hue));
+  --input: var(--border);
+  --ring: oklch(0.64 calc(var(--palette-accent) * 0.8) var(--palette-hue));
+  --sidebar: oklch(0.965 var(--palette-tint) var(--palette-hue));
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(
+    0.945 calc(var(--palette-tint) * 1.5) var(--palette-hue)
+  );
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  &:where(.dark, .dark *) {
+    --background: oklch(0.17 var(--palette-tint) var(--palette-hue));
+    --foreground: oklch(
+      0.96 calc(var(--palette-tint) * 0.5) var(--palette-hue)
+    );
+    --card: oklch(0.215 calc(var(--palette-tint) * 1.2) var(--palette-hue));
+    --primary: oklch(0.78 calc(var(--palette-accent) * 0.7) var(--palette-hue));
+    --secondary: oklch(0.28 calc(var(--palette-tint) * 1.4) var(--palette-hue));
+    --muted-foreground: oklch(
+      0.73 calc(var(--palette-tint) * 1.4) var(--palette-hue)
+    );
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.58 calc(var(--palette-accent) * 0.8) var(--palette-hue));
+    --sidebar: oklch(0.205 calc(var(--palette-tint) * 1.2) var(--palette-hue));
+    --sidebar-accent: var(--secondary);
+  }
+}
+
+/* The choice of the neutral palette in the settings, while the page has another one. */
+[data-palette="neutral"]:not(:root) {
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+}

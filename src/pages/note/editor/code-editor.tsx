@@ -12,7 +12,7 @@ import { useAtomValue } from "jotai";
 
 import { APP_HOTKEYS } from "~/constants/keyboard";
 import { useTheme } from "~/hooks/use-theme";
-import { containedWidthAtom } from "~/store/atoms";
+import { containedWidthAtom, styleAtom } from "~/store/atoms";
 
 import { BoardDialog } from "./boards/board-dialog";
 import { openBoardFacet, type OpenedBoard } from "./boards/note-boards";
@@ -167,6 +167,12 @@ export function CodeEditor({
   useEffect(() => {
     if (view) reportReady(view);
   }, [view]);
+  const style = useAtomValue(styleAtom);
+  // CodeMirror draws the cursor and the selection itself, and does not see that another style moved the text. Setting the selection it
+  // has draws them again, in the next frame.
+  useEffect(() => {
+    view?.dispatch({ selection: view.state.selection });
+  }, [view, style]);
   const [activeFormats, setActiveFormats] = useState<Format[]>([]);
   const [taskEditor, setTaskEditor] = useState<TaskEditor | null>(null);
 

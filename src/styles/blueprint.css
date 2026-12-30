@@ -1,0 +1,107 @@
+/* The blueprint style (`styleSchema`), as `data-style` on the root: a technical drawing, with a grid on the page, thin lines and square
+   corners, and labels in monospace. All of it is in the hue of the palette: light is ink on white, dark is light lines on a deep color.
+   The same contrasts hold as in `palettes.css`. As specific as the palettes, so it has to be imported after them. */
+:root[data-style="blueprint"] {
+  --radius: 0rem;
+
+  /* The neutral palette has none. */
+  --ink: var(--palette-accent, 0);
+  --hue: var(--palette-hue, 0);
+
+  --background: oklch(0.985 calc(var(--ink) * 0.04) var(--hue));
+  --foreground: oklch(0.27 calc(var(--ink) * 0.45) var(--hue));
+  --card: var(--background);
+  --card-foreground: var(--foreground);
+  --popover: var(--background);
+  --popover-foreground: var(--foreground);
+  --secondary: oklch(0.947 calc(var(--ink) * 0.14) var(--hue));
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: oklch(0.48 calc(var(--ink) * 0.5) var(--hue));
+  --accent: var(--secondary);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.55 0.225 27.3);
+  --border: oklch(0.75 calc(var(--ink) * 0.5) var(--hue));
+  --input: var(--border);
+  --ring: var(--primary);
+  --field: var(--background);
+  --sidebar: var(--background);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--secondary);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  /* Not `none`, which would end the ring in the same list of shadows. */
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
+
+  &:where(.dark) {
+    --background: oklch(0.235 calc(var(--ink) * 0.4) var(--hue));
+    --foreground: oklch(0.96 calc(var(--ink) * 0.12) var(--hue));
+    --secondary: oklch(0.285 calc(var(--ink) * 0.45) var(--hue));
+    --muted-foreground: oklch(0.8 calc(var(--ink) * 0.35) var(--hue));
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(0.5 calc(var(--ink) * 0.5) var(--hue));
+  }
+
+  /* The grid, with a stronger line after every five. */
+  & [data-slot="sidebar-inset"] {
+    --line: color-mix(in oklab, var(--primary) 7%, transparent);
+
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px),
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:
+      5rem 5rem,
+      5rem 5rem,
+      1rem 1rem,
+      1rem 1rem;
+  }
+
+  /* No grid beside the header either, up to the edges of the page: its margins are as wide. */
+  & [data-slot="sidebar-inset"] header {
+    border-image: conic-gradient(var(--background) 0 0) fill 0 / 0 / 0 1rem;
+  }
+
+  /* The second line around a sheet. */
+  & .rounded-xl.bg-card {
+    outline: 1px solid var(--border);
+    outline-offset: 3px;
+  }
+
+  /* Labels, but no text of the user. */
+  &
+    :is(
+      [data-slot="button"],
+      [data-slot="toggle-group-item"],
+      [data-slot="select-trigger"],
+      [data-slot="field-title"],
+      [data-slot="field-label"],
+      [data-slot="sidebar-group-label"],
+      main h2
+    ):not(.typeset *) {
+    font-family: var(--font-mono);
+  }
+
+  & :is([data-slot="sidebar-group-label"], main h2):not(.typeset *) {
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* The logo, also the one of the splash. */
+  & :is(#splash svg, [data-splash-target]) rect {
+    rx: 0;
+  }
+
+  /* What floats has a ring for a border, too faint without a shadow. */
+  & [class*="ring-foreground/10"] {
+    --tw-ring-color: var(--border);
+  }
+}
