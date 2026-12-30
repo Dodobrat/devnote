@@ -592,6 +592,7 @@ Paste or drop an image to add it
   styleTerminal: "Terminal",
   styleBlueprint: "Blueprint",
   styleNotebook: "Notebook",
+  styleDesktop: "Desktop",
   settingsPalette: "Palette",
   settingsPaletteDescription: "Choose the colors of the app",
   paletteNeutral: "Neutral",
