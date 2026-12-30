@@ -12,6 +12,10 @@
 - Style `Desktop`: an old computer, with gray beveled windows, title bars, a dithered desktop and scrollbars with arrows. Folders open with a plus, and switches are checkboxes. The palette colors the title bars and the desktop
 - Style `Chalkboard`: a green chalkboard in the dark theme and a whiteboard in the light one, or a board in the color of the palette, in a frame with a tray. Headings are written by hand, the note that is open is circled, and the cards of a task board hang on magnets
 
+### Changed
+
+- Scrolling a long note is smoother, most of all on slow devices
+
 ---
 
 ## 29 Dec 2026

@@ -146,8 +146,9 @@
       position: fixed;
       z-index: 10000;
       inset: 0;
+      /* The lines are a small tile: as a `repeating-linear-gradient()` they made Firefox drop frames while scrolling. */
       background:
-        repeating-linear-gradient(var(--scan-line) 0 1px, transparent 0 3px),
+        linear-gradient(var(--scan-line) 1px, transparent 0) 0 0 / 100% 3px,
         radial-gradient(
           120% 90% at 50% 0,
           color-mix(in oklab, var(--primary) 10%, transparent),

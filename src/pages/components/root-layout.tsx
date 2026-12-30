@@ -47,8 +47,10 @@ export function RootLayout() {
           }
           className={cn(
             "min-h-(--screen-height)",
-            // While it is resized the sidebar follows the pointer, without the animation it opens and closes with.
-            "has-[[data-sidebar=rail]:active]:**:data-[slot=sidebar-container]:transition-none has-[[data-sidebar=rail]:active]:**:data-[slot=sidebar-gap]:transition-none",
+            // While it is resized the sidebar follows the pointer, without the animation it opens and closes with. `:has()` is on the
+            // sidebar, not on this: here each line the editor draws made the browser style the whole page again, 100,000 elements
+            // instead of 30,000 for a scroll through a long note.
+            "[&>[data-slot=sidebar]:has([data-sidebar=rail]:active)>*]:transition-none",
             // Not another order in the document: the link that skips the sidebar stays the first one.
             sidebarSide === "right" && "flex-row-reverse",
           )}
