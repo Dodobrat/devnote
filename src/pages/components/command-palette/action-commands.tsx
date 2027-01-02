@@ -15,6 +15,7 @@ import {
   LayoutTemplateIcon,
   ListChevronsDownUpIcon,
   ListChevronsUpDownIcon,
+  Maximize2Icon,
   MoonIcon,
   PaletteIcon,
   PanelLeftIcon,
@@ -59,6 +60,7 @@ import {
   showInstallPromptAtom,
   sidebarSideAtom,
   styleAtom,
+  zenModeAtom,
 } from "~/store/atoms";
 
 import { useFocusNotesSearch } from "../sidebar/use-focus-notes-search";
@@ -121,8 +123,16 @@ export function ActionCommands({
     openSidebar();
   };
 
+  const [isZenMode, setIsZenMode] = useAtom(zenModeAtom);
   const setSectionsRequest = useSetAtom(sectionsRequestAtom);
-  const sectionActions: Action[] = [
+  const viewActions: Action[] = [
+    {
+      label: t("commandToggleZenMode"),
+      Icon: Maximize2Icon,
+      run: () => setIsZenMode(!isZenMode),
+      shortcut: SHORTCUT_LABELS.zenMode,
+      isChecked: isZenMode,
+    },
     {
       label: t("commandCollapseSections"),
       Icon: ListChevronsDownUpIcon,
@@ -148,7 +158,7 @@ export function ActionCommands({
       {note && (
         <NoteActionGroup
           note={note}
-          editorActions={[saveAction, ...sectionActions]}
+          editorActions={[saveAction, ...viewActions]}
           onDone={onDone}
           onOpenDialog={onOpenNoteDialog}
         />
@@ -156,7 +166,7 @@ export function ActionCommands({
       {matchRoute({ to: "/note/new" }) && (
         <ActionGroup
           heading={t("commandThisNote")}
-          actions={[saveAction, ...sectionActions]}
+          actions={[saveAction, ...viewActions]}
           onDone={onDone}
         />
       )}

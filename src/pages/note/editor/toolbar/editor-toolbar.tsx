@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Toolbar } from "@base-ui/react/toolbar";
 import type { EditorView } from "@uiw/react-codemirror";
@@ -86,16 +87,18 @@ type EditorToolbarProps = {
   activeFormats: readonly Format[];
 };
 
-// A panel over the top of the text, as wide as the text is.
+// A panel over the top of the text, as wide as the text is. In a `slot` only its buttons, which look as those beside it.
 export function EditorToolbar({
   view,
   activeFormats,
   isInline,
+  slot,
   hasLineNumbers,
   onLineNumbersChange,
 }: EditorToolbarProps & {
   // The text is part of a line, as that of a task in a board.
   isInline: boolean;
+  slot: HTMLElement | null;
 } & Pick<
     React.ComponentProps<typeof CodeEditor>,
     "hasLineNumbers" | "onLineNumbersChange"
@@ -110,6 +113,102 @@ export function EditorToolbar({
     view.focus();
   };
 
+  const toolbar = (
+    <Toolbar.Root
+      aria-label={t("editorToolbar")}
+      className={cn(
+        "font-sans",
+        !slot &&
+          "pointer-events-auto overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-md",
+      )}
+      // The text keeps the focus and its selection, and a phone its keyboard.
+      onMouseDown={(event) => event.preventDefault()}
+    >
+      {/* What scrolls is in the box, not the box itself: the edges that fade would fade its border too. */}
+      <div
+        className={cn(
+          "flex scroll-fade-x scroll-px-10 scrollbar-none items-center gap-0.5 overflow-x-auto p-1 transition-[padding,margin]",
+          // Room for the hints, over the text: nothing in it moves.
+          heldModifiers && "pb-5 delay-300",
+          heldModifiers && slot && "-mb-4 bg-background",
+        )}
+      >
+        <Toolbar.Group inert={isInline} className={GROUP_CLASS}>
+          <TextStyleMenu
+            view={view}
+            activeFormats={activeFormats}
+            heldModifiers={heldModifiers}
+            onRun={run}
+          />
+        </Toolbar.Group>
+        {[INLINE_FORMATS, LINE_FORMATS].map((items) => (
+          <Toolbar.Group
+            key={items[0].action}
+            inert={isInline && items === LINE_FORMATS}
+            className={GROUP_CLASS}
+          >
+            <ToolbarSeparator />
+            {items === LINE_FORMATS && (
+              <TaskMenu
+                view={view}
+                activeFormats={activeFormats}
+                heldModifiers={heldModifiers}
+                onRun={run}
+              />
+            )}
+            {items.map(({ action, ...item }) => (
+              <ToolbarButton
+                key={action}
+                {...item}
+                action={action}
+                heldModifiers={heldModifiers}
+                aria-pressed={activeFormats.includes(action)}
+                onClick={() => run(action)}
+              />
+            ))}
+          </Toolbar.Group>
+        ))}
+        <ToolbarSeparator />
+        <Toolbar.Group inert={isInline} className={GROUP_CLASS}>
+          <CodeBlockMenu view={view} activeFormats={activeFormats} />
+          <ToolbarButton
+            action="runnableCode"
+            label="formatRunnableCode"
+            Icon={SquarePlayIcon}
+            heldModifiers={heldModifiers}
+            onClick={() => run("runnableCode")}
+          />
+        </Toolbar.Group>
+        <ImageButton view={view} />
+        <Toolbar.Group inert={isInline} className={GROUP_CLASS}>
+          <ToolbarButton
+            label="formatBoard"
+            Icon={ShapesIcon}
+            onClick={() =>
+              view?.state.facet(openBoardFacet)?.({ view, imageId: null })
+            }
+          />
+          {INSERTS.map((item) => (
+            <ToolbarButton
+              key={item.action}
+              {...item}
+              heldModifiers={heldModifiers}
+              onClick={() => run(item.action)}
+            />
+          ))}
+        </Toolbar.Group>
+        <ToolbarSeparator />
+        <ToolbarButton
+          label="editorLineNumbers"
+          Icon={HashIcon}
+          aria-pressed={hasLineNumbers}
+          onClick={() => onLineNumbersChange(!hasLineNumbers)}
+        />
+      </div>
+    </Toolbar.Root>
+  );
+  if (slot) return createPortal(toolbar, slot);
+
   return (
     // The same padding, scrollbar gutter and font (for `ch`) as the text has. The padding is set in note-editor.tsx.
     <div className="pointer-events-none absolute inset-x-0 top-0 z-10 scrollbar-gutter-stable overflow-hidden ps-(--text-padding-start) pe-(--text-padding-end) pb-4 font-mono">
@@ -119,93 +218,7 @@ export function EditorToolbar({
           isContainedWidth && "max-w-[80ch]",
         )}
       >
-        <Toolbar.Root
-          aria-label={t("editorToolbar")}
-          className="pointer-events-auto overflow-hidden rounded-lg border bg-popover font-sans text-popover-foreground shadow-md"
-          // The text keeps the focus and its selection, and a phone its keyboard.
-          onMouseDown={(event) => event.preventDefault()}
-        >
-          {/* What scrolls is in the box, not the box itself: the edges that fade would fade its border too. */}
-          <div
-            className={cn(
-              "flex scroll-fade-x scroll-px-10 scrollbar-none items-center gap-0.5 overflow-x-auto p-1 transition-[padding]",
-              // Room for the hints, over the text: nothing in it moves.
-              heldModifiers && "pb-5 delay-300",
-            )}
-          >
-            <Toolbar.Group inert={isInline} className={GROUP_CLASS}>
-              <TextStyleMenu
-                view={view}
-                activeFormats={activeFormats}
-                heldModifiers={heldModifiers}
-                onRun={run}
-              />
-            </Toolbar.Group>
-            {[INLINE_FORMATS, LINE_FORMATS].map((items) => (
-              <Toolbar.Group
-                key={items[0].action}
-                inert={isInline && items === LINE_FORMATS}
-                className={GROUP_CLASS}
-              >
-                <ToolbarSeparator />
-                {items === LINE_FORMATS && (
-                  <TaskMenu
-                    view={view}
-                    activeFormats={activeFormats}
-                    heldModifiers={heldModifiers}
-                    onRun={run}
-                  />
-                )}
-                {items.map(({ action, ...item }) => (
-                  <ToolbarButton
-                    key={action}
-                    {...item}
-                    action={action}
-                    heldModifiers={heldModifiers}
-                    aria-pressed={activeFormats.includes(action)}
-                    onClick={() => run(action)}
-                  />
-                ))}
-              </Toolbar.Group>
-            ))}
-            <ToolbarSeparator />
-            <Toolbar.Group inert={isInline} className={GROUP_CLASS}>
-              <CodeBlockMenu view={view} activeFormats={activeFormats} />
-              <ToolbarButton
-                action="runnableCode"
-                label="formatRunnableCode"
-                Icon={SquarePlayIcon}
-                heldModifiers={heldModifiers}
-                onClick={() => run("runnableCode")}
-              />
-            </Toolbar.Group>
-            <ImageButton view={view} />
-            <Toolbar.Group inert={isInline} className={GROUP_CLASS}>
-              <ToolbarButton
-                label="formatBoard"
-                Icon={ShapesIcon}
-                onClick={() =>
-                  view?.state.facet(openBoardFacet)?.({ view, imageId: null })
-                }
-              />
-              {INSERTS.map((item) => (
-                <ToolbarButton
-                  key={item.action}
-                  {...item}
-                  heldModifiers={heldModifiers}
-                  onClick={() => run(item.action)}
-                />
-              ))}
-            </Toolbar.Group>
-            <ToolbarSeparator />
-            <ToolbarButton
-              label="editorLineNumbers"
-              Icon={HashIcon}
-              aria-pressed={hasLineNumbers}
-              onClick={() => onLineNumbersChange(!hasLineNumbers)}
-            />
-          </div>
-        </Toolbar.Root>
+        {toolbar}
       </div>
     </div>
   );

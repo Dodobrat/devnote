@@ -89,6 +89,7 @@ export const en = {
   commandToggleAutosave: "Toggle note autosave",
   commandToggleContainedWidth: "Toggle contained width",
   commandToggleContents: "Toggle contents beside the note",
+  commandToggleZenMode: "Toggle zen mode",
   commandCollapseSections: "Collapse all sections",
   commandExpandSections: "Expand all sections",
   commandSidebarLeft: "Move the sidebar to the left",
@@ -419,6 +420,8 @@ Paste or drop an image to add it
   editorUnsavedDescription:
     "You will lose your changes if you don't save them.",
   editorKeepEditing: "Keep editing",
+  editorZenMode: "Zen mode",
+  editorZenModeLeave: "Leave zen mode",
 
   // Editor toolbar
   editorToolbar: "Formatting",

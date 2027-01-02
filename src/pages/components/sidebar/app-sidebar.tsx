@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useRouter } from "@tanstack/react-router";
-import { useAtomValue } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
 
 import { AnimatedSuspense } from "~/components/feedback/animated-suspense";
 import { SectionErrorBoundary } from "~/components/feedback/section-error-boundary";
@@ -13,7 +13,11 @@ import {
   useSidebar,
 } from "~/components/ui/sidebar";
 import { APP_HOTKEYS } from "~/constants/keyboard";
-import { notesSelectionAtom, sidebarSideAtom } from "~/store/atoms";
+import {
+  notesSelectionAtom,
+  sidebarSideAtom,
+  zenModeAtom,
+} from "~/store/atoms";
 
 import { InstallButton } from "./install-button";
 import { NotesSelectionFooter } from "./notes-selection-footer";
@@ -40,6 +44,7 @@ export function AppSidebar() {
   const focusNotesSearch = useFocusNotesSearch();
   const selection = useAtomValue(notesSelectionAtom);
   const side = useAtomValue(sidebarSideAtom);
+  const setIsZenMode = useSetAtom(zenModeAtom);
 
   useHotkey(
     APP_HOTKEYS.searchNotes,
@@ -60,6 +65,15 @@ export function AppSidebar() {
         if (pathChanged) setOpenMobile(false);
       }),
     [router, setOpenMobile],
+  );
+
+  // Zen mode goes from note to note, and ends on any other page.
+  useEffect(
+    () =>
+      router.subscribe("onResolved", ({ toLocation }) => {
+        if (!toLocation.pathname.startsWith("/note/")) setIsZenMode(false);
+      }),
+    [router, setIsZenMode],
   );
 
   return (

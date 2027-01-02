@@ -67,10 +67,22 @@ export const paletteAtom = atomWithValidatedStorage(
   "neutral",
 );
 
-export const sidebarOpenAtom = atomWithValidatedStorage(
+const storedSidebarOpenAtom = atomWithValidatedStorage(
   storeKeys.sidebarOpen,
   sidebarOpenSchema,
   true,
+);
+
+// Only the text of the note is on the screen. Not persisted: the app never opens without its sidebar and bar.
+export const zenModeAtom = atom(false);
+
+// Closed in zen mode, which leaves what is stored as it is. Whatever opens the sidebar ends zen mode.
+export const sidebarOpenAtom = atom(
+  (get) => get(storedSidebarOpenAtom) && !get(zenModeAtom),
+  (_get, set, isOpen: boolean) => {
+    if (isOpen) set(zenModeAtom, false);
+    set(storedSidebarOpenAtom, isOpen);
+  },
 );
 
 // In rem.

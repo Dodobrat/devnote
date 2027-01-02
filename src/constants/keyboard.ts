@@ -20,6 +20,7 @@ export const APP_HOTKEYS = {
   newNote: "Mod+Enter",
   saveNote: "Mod+S",
   toggleSidebar: "Mod+B",
+  zenMode: "Mod+.",
   searchNotes: "/",
 } as const satisfies Record<string, HotkeyChord>;
 

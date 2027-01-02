@@ -150,6 +150,25 @@ function SavedNote({ note }: { note: Note }) {
             </ButtonGroup>
           </>
         }
+        zenActions={
+          <>
+            {isUnlocked && (
+              <IconActionButton
+                label={t("noteLockNow")}
+                variant="ghost"
+                onClick={hideText}
+              >
+                <LockIcon />
+              </IconActionButton>
+            )}
+            <SaveNoteButton
+              // With autosave the mark would come and go beside the text all the time.
+              isDirty={isDirty && !canAutosave}
+              variant="ghost"
+              onSave={save}
+            />
+          </>
+        }
         saveError={saveMutation.error}
         notice={
           hasConflict && (
