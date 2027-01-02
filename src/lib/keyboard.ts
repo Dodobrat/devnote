@@ -84,5 +84,6 @@ export const SHORTCUT_LABELS = {
   newNote: getShortcutLabel(APP_HOTKEYS.newNote),
   saveNote: getShortcutLabel(APP_HOTKEYS.saveNote),
   toggleSidebar: getShortcutLabel(APP_HOTKEYS.toggleSidebar),
+  zenMode: getShortcutLabel(APP_HOTKEYS.zenMode),
   searchNotes: getShortcutLabel(APP_HOTKEYS.searchNotes),
 } as const;

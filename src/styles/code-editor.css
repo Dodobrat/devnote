@@ -1023,6 +1023,18 @@
   }
 }
 
+/* With the toolbar elsewhere, the text and the panels need no room for it. */
+.code-editor-bare > .cm-editor {
+  & > .cm-scroller {
+    padding-top: 1rem;
+    scroll-padding-top: 1rem;
+  }
+
+  & > .cm-panels-top {
+    margin-top: 0;
+  }
+}
+
 @keyframes cm-code-status {
   from {
     visibility: hidden;

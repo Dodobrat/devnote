@@ -1,3 +1,11 @@
+## 2 Jan 2027
+
+### Added
+
+- Zen mode: the text of the note with only a slim toolbar above it, without the sidebar, the bar and the contents. `Cmd/Ctrl + .` turns it on and off, and so do the button in the bar of a note and the command palette
+
+---
+
 ## 30 Dec 2026
 
 ### Added

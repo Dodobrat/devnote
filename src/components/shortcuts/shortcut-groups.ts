@@ -31,6 +31,7 @@ export const SHORTCUT_GROUPS = [
       { label: "editorSave", keys: [APP_HOTKEYS.saveNote] },
       { label: "notesSearch", keys: [APP_HOTKEYS.searchNotes] },
       { label: "sidebarToggle", keys: [APP_HOTKEYS.toggleSidebar] },
+      { label: "commandToggleZenMode", keys: [APP_HOTKEYS.zenMode] },
     ],
   },
   {

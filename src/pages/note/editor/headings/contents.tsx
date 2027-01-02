@@ -19,13 +19,11 @@ import {
 } from "~/components/ui/dropdown-menu";
 import { containedWidthAtom } from "~/store/atoms";
 
+import { canFocusText } from "../../lib/can-focus-text";
 import type { Heading } from "./list-headings";
 import { collapseAll, expandAll, goToHeading, type Outline } from "./sections";
 
 type ContentsProps = { outline: Outline; className?: string };
-
-// On a touch screen the focus would open the keyboard, over the section to read.
-const canFocusText = () => !window.matchMedia("(pointer: coarse)").matches;
 
 const getIndent = ({ outline: { headings } }: ContentsProps, level: number) =>
   level - Math.min(...headings.map((heading) => heading.level));

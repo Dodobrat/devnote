@@ -133,6 +133,8 @@ type CodeEditorProps = {
   folderId: string;
   hasLineNumbers: boolean;
   onLineNumbersChange: (hasLineNumbers: boolean) => void;
+  // Where the toolbar goes instead of over the text.
+  toolbarSlot: HTMLElement | null;
   // Can have several lines.
   placeholder?: string;
   // The editor is focused by then, with its cursor at the start.
@@ -148,6 +150,7 @@ export function CodeEditor({
   folderId,
   hasLineNumbers,
   onLineNumbersChange,
+  toolbarSlot,
   placeholder,
   onReady,
   onOutlineChange,
@@ -196,6 +199,7 @@ export function CodeEditor({
         view={taskEditor?.view ?? view}
         activeFormats={taskEditor?.activeFormats ?? activeFormats}
         isInline={taskEditor !== null}
+        slot={toolbarSlot}
         hasLineNumbers={hasLineNumbers}
         onLineNumbersChange={onLineNumbersChange}
       />
@@ -203,6 +207,7 @@ export function CodeEditor({
         className={cn(
           "code-editor",
           isContainedWidth && "code-editor-contained",
+          toolbarSlot && "code-editor-bare",
         )}
         {...editorText}
         onUpdate={({ state }) => {

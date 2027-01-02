@@ -38,6 +38,15 @@ itself is `pages/note/editor/`, and the paths below start there unless they name
 - Line numbers are per note, in local storage (`numberedNotesAtom`). They hang in the margin, drawn by `line-numbers.ts` and
   not by CodeMirror's gutter, which is a column of its own. Only where the margin is too narrow for them does the text make room.
 
+## Zen mode
+
+- `zenModeAtom` hides the sidebar, the bar of the note and the contents. It is not stored, goes from note to note, and ends on
+  any other page or when something opens the sidebar. It never writes the settings of what it hides, so leaving it brings back
+  what was there.
+- What can cost text stays: the errors of a save and the conflict of two windows. Of the actions only `zenActions` do.
+- The toolbar moves from over the text to the strip that takes the place of the bar (`zen-bar.tsx`), through a portal
+  (`toolbarSlot`), and looks as the buttons beside it.
+
 ## Links to notes
 
 - A link is stored as `[@Title](/note/<id>)` (`lib/notes/note-links.ts`), and the id is what counts. The editor shows it as a path

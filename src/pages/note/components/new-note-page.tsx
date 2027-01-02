@@ -108,6 +108,14 @@ function NewNote({ templateText }: { templateText: string }) {
             />
           </>
         }
+        zenActions={
+          <SaveNoteButton
+            isDirty={isDirty}
+            disabled={createMutation.isPending}
+            variant="ghost"
+            onSave={create}
+          />
+        }
         saveError={createMutation.error}
         isContentsHidden={isContentsHidden}
         onContentsHiddenChange={setIsContentsHidden}
